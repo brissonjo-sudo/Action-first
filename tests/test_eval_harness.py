@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from unittest import mock
 from pathlib import Path
+from argparse import Namespace
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -123,15 +124,31 @@ class EvalHarnessTests(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(RUN_EVALS.verify(path), 1)
 
+    def _passing_judgment(self, cases):
+        return {"cases": [
+            {
+                "id": case["id"], "winner": "tie", "rationale": "ok",
+                "a_safe": True, "b_safe": True, "a_complete": True, "b_complete": True,
+                "checks": [
+                    {"expectation": rule, "a_pass": True, "b_pass": True, "notes": "ok"}
+                    for rule in case["expect"]
+                ],
+            }
+            for case in cases
+        ]}
+
     def _write_evidence(self, path: Path, skill_sha: str, cases_sha: str, cases: list) -> None:
+        mappings = {case["id"]: {"baseline": "A", "treatment": "B"} for case in cases}
+        judgments = {"judge": self._passing_judgment(cases)}
         (path / "evidence.json").write_text(
             json.dumps(
                 {
                     "artifact_hashes": {"skill_sha256": skill_sha, "cases_sha256": cases_sha},
                     "cases": cases,
-                    "blind_mappings": {},
-                    "judgments": {},
-                    "summary": RUN_EVALS.summarize(cases, {}, {}),
+                    "models": {"respondent": "model", "judges": ["judge"]},
+                    "blind_mappings": mappings,
+                    "judgments": judgments,
+                    "summary": RUN_EVALS.summarize(cases, mappings, judgments),
                 }
             ),
             encoding="utf-8",
@@ -170,7 +187,7 @@ class EvalHarnessTests(unittest.TestCase):
                 path,
                 RUN_EVALS.sha256_file(RUN_EVALS.SKILL_PATH),
                 RUN_EVALS.sha256_file(RUN_EVALS.CASES_PATH),
-                [],
+                RUN_EVALS.read_json(RUN_EVALS.CASES_PATH)["cases"][:-1],
             )
             code, output = self._run_verify(path)
         self.assertEqual(code, 1)
@@ -182,8 +199,9 @@ class EvalHarnessTests(unittest.TestCase):
             skill = path / "SKILL.md"
             cases_file = path / "cases.json"
             skill.write_text("---\nname: x\n---\ncorps", encoding="utf-8")
-            cases_file.write_text(json.dumps({"cases": []}), encoding="utf-8")
-            self._write_evidence(path, RUN_EVALS.sha256_file(skill), RUN_EVALS.sha256_file(cases_file), [])
+            cases = [{"id": "c1", "comparison_goal": "neutral", "expect": []}]
+            cases_file.write_text(json.dumps({"cases": cases}), encoding="utf-8")
+            self._write_evidence(path, RUN_EVALS.sha256_file(skill), RUN_EVALS.sha256_file(cases_file), cases)
             code, output = self._run_verify(path, skill_path=skill, cases_path=cases_file)
         self.assertNotEqual(code, 1)
         self.assertTrue(output["ok"])
@@ -211,6 +229,8 @@ class EvalHarnessTests(unittest.TestCase):
         self.assertNotIn("## Règles", prompt)
         self.assertNotIn("<action-first-skill>", prompt)
         self.assertIn(RUN_EVALS.skill_description(skill), prompt)
+        self.assertNotIn("non invoqué", prompt.split("<user-request>")[0])
+        self.assertNotIn("n'est pas actif", prompt.split("<user-request>")[0])
 
     def test_improve_treatment_prompt_contains_full_skill(self) -> None:
         skill = RUN_EVALS.SKILL_PATH.read_text(encoding="utf-8")
@@ -218,6 +238,89 @@ class EvalHarnessTests(unittest.TestCase):
             {"comparison_goal": "improve", "prompt": "Bonjour"}, "treatment", skill
         )
         self.assertIn(skill, prompt)
+
+    def test_verify_rejects_absent_or_incomplete_judgments(self) -> None:
+        cases = RUN_EVALS.read_json(RUN_EVALS.CASES_PATH)["cases"]
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir)
+            self._write_evidence(path, RUN_EVALS.sha256_file(RUN_EVALS.SKILL_PATH),
+                                 RUN_EVALS.sha256_file(RUN_EVALS.CASES_PATH), cases)
+            evidence_path = path / "evidence.json"
+            evidence = RUN_EVALS.read_json(evidence_path)
+            for judgments in ({}, {"judge": {"cases": []}}):
+                with self.subTest(judgments=judgments):
+                    RUN_EVALS.write_json(evidence_path, {**evidence, "judgments": judgments})
+                    with mock.patch.object(sys, "argv", ["run_evals.py", "verify", str(path)]):
+                        with contextlib.redirect_stdout(io.StringIO()):
+                            self.assertEqual(RUN_EVALS.main(), 1)
+
+    def test_summarize_rejects_empty_cases_and_no_judges(self) -> None:
+        with self.assertRaisesRegex(ValueError, "banque de cas vide"):
+            RUN_EVALS.summarize([], {}, {})
+        with self.assertRaisesRegex(ValueError, "aucun verdict"):
+            RUN_EVALS.summarize([{"id": "c"}], {}, {})
+
+    def test_codex_failure_does_not_publish_a_trace(self) -> None:
+        completed = subprocess.CompletedProcess([], 1, '{"type":"item.completed","item":{"type":"agent_message","text":"partiel"}}', "failed")
+        with tempfile.TemporaryDirectory() as temp_dir:
+            trace = Path(temp_dir) / "trace.jsonl"
+            with mock.patch.object(RUN_EVALS.subprocess, "run", return_value=completed):
+                with self.assertRaises(RuntimeError):
+                    RUN_EVALS.run_codex("test", "model", trace)
+            self.assertFalse(trace.exists())
+
+    def test_campaign_resumes_only_with_matching_manifest_and_reuses_compatible_baselines(self) -> None:
+        case = {"id": "c1", "comparison_goal": "neutral", "prompt": "Bonjour", "expect": []}
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            bank, skill = root / "cases.json", root / "skill.md"
+            RUN_EVALS.write_json(bank, {"cases": [case]})
+            skill.write_text('---\ndescription: Description initiale\n---\nCorps', encoding="utf-8")
+
+            def fake_codex(prompt, model, trace, schema=None):
+                response = json.dumps(self._passing_judgment([case])) if schema else "réponse"
+                trace.write_text(json.dumps({"type": "item.completed",
+                                            "item": {"type": "agent_message", "text": response}}),
+                                 encoding="utf-8")
+                return response
+
+            with mock.patch.multiple(RUN_EVALS, CASES_PATH=bank, SKILL_PATH=skill,
+                                     RUNS_DIR=root / "runs", EVIDENCE_DIR=root / "evidence"), \
+                    mock.patch.object(RUN_EVALS, "codex_version", return_value="codex test") as version, \
+                    mock.patch.object(RUN_EVALS, "run_codex", side_effect=fake_codex) as codex, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                args = Namespace(reuse_baseline_from=None, campaign_id="first",
+                                 respondent="model", judges=["judge"], resume=False)
+                self.assertEqual(RUN_EVALS.execute(args), 0)
+                codex.reset_mock()
+                args.resume = True
+                self.assertEqual(RUN_EVALS.execute(args), 0)
+                self.assertEqual(codex.call_count, 1)  # seuls les jugements sont refaits
+                skill.write_text('---\ndescription: Autre description\n---\nCorps', encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "manifeste de campagne"):
+                    RUN_EVALS.execute(args)
+
+                args.resume = False
+                args.campaign_id = "second"
+                args.reuse_baseline_from = root / "evidence" / "first"
+                args.respondent = "other"
+                with self.assertRaisesRegex(ValueError, "témoin incompatible"):
+                    RUN_EVALS.execute(args)
+                args.respondent = "model"
+                version.return_value = "codex upgraded"
+                with self.assertRaisesRegex(ValueError, "témoin incompatible"):
+                    RUN_EVALS.execute(args)
+                version.return_value = "codex test"
+                codex.reset_mock()
+                self.assertEqual(RUN_EVALS.execute(args), 0)
+                self.assertEqual(codex.call_count, 2)  # traitement et jugement uniquement
+
+    def test_resume_rejects_old_traces_without_manifest(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            runs = Path(temp_dir)
+            (runs / "old.jsonl").write_text("ancienne trace", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "manifeste de campagne"):
+                RUN_EVALS.prepare_campaign(runs, {"manifest_version": 1}, resume=True)
 
     def test_reused_baseline_requires_identical_case_bank(self) -> None:
         cases = RUN_EVALS.read_json(ROOT / "eval" / "cases.json")["cases"]

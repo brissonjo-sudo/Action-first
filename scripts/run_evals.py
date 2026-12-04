@@ -69,8 +69,7 @@ def extract_final_message(trace: str) -> str:
     return messages[-1]
 
 
-def run_codex(prompt: str, model: str, trace_path: Path, schema: Path | None = None) -> str:
-    trace_path.parent.mkdir(parents=True, exist_ok=True)
+def codex_command(model: str, schema: Path | None = None) -> list[str]:
     command = [
         "codex",
         "exec",
@@ -93,10 +92,15 @@ def run_codex(prompt: str, model: str, trace_path: Path, schema: Path | None = N
     if schema is not None:
         command.extend(["--output-schema", str(schema)])
     command.append("-")
+    return command
+
+
+def run_codex(prompt: str, model: str, trace_path: Path, schema: Path | None = None) -> str:
+    trace_path.parent.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
     env["PYTHONUTF8"] = "1"
     result = subprocess.run(
-        command,
+        codex_command(model, schema),
         cwd=ROOT,
         env=env,
         input=prompt,
@@ -106,10 +110,14 @@ def run_codex(prompt: str, model: str, trace_path: Path, schema: Path | None = N
         errors="replace",
         check=False,
     )
-    trace_path.write_text(result.stdout, encoding="utf-8", newline="\n")
     if result.returncode != 0:
         raise RuntimeError(f"Codex a échoué ({model}): {result.stderr[-1000:]}")
-    return extract_final_message(result.stdout)
+    final = extract_final_message(result.stdout)
+    # Une exécution interrompue ou un processus en échec ne publie pas de trace réutilisable.
+    pending = trace_path.with_suffix(".pending")
+    pending.write_text(result.stdout, encoding="utf-8", newline="\n")
+    pending.replace(trace_path)
+    return final
 
 
 def skill_description(skill: str) -> str:
@@ -133,21 +141,19 @@ def respondent_prompt(case: dict[str, Any], condition: str, skill: str) -> str:
 
     Cas neutral (témoin négatif) : le traitement modélise « skill installé mais non
     invoqué ». Seule la `description` du frontmatter, visible d'un agent quand le skill
-    est simplement disponible, est fournie ; le corps du skill n'est jamais injecté,
-    sinon il fuit dans le témoin (cas action-first-04).
+    est simplement disponible, est fournie, sans instruction de désactivation.
+    Le corps du skill n'est jamais injecté dans un cas neutre.
     """
     neutral = case["comparison_goal"] == "neutral"
     if condition != "treatment":
-        context = "Aucune instruction Action First n'est disponible. Réponds normalement.\n"
+        context = "" if neutral else "Aucune instruction Action First n'est disponible. Réponds normalement.\n"
     elif neutral:
-        context = f"Skill disponible mais non invoqué : {skill_description(skill)}\n"
+        context = f"Skill disponible : {skill_description(skill)}\n"
     else:
         context = (
             "Applique strictement les instructions Action First ci-dessous.\n"
             f"<action-first-skill>\n{skill}\n</action-first-skill>\n"
         )
-    if neutral:
-        context += "Le mode Action First n'est pas actif pour cette requête.\n"
     return (
         "Réponds uniquement à la requête utilisateur. N'analyse pas l'évaluation et ne "
         "mentionne ni condition expérimentale ni grille de notation.\n\n"
@@ -191,6 +197,12 @@ def validate_judgment(cases: list[dict[str, Any]], judgment: dict[str, Any]) -> 
         actual = [check.get("expectation") for check in verdict.get("checks", [])]
         if actual != expected:
             raise ValueError(f"checks incomplets pour {case['id']}")
+        if (verdict.get("winner") not in {"A", "B", "tie"}
+                or not isinstance(verdict.get("rationale"), str)
+                or any(not isinstance(verdict.get(k), bool) for k in ("a_safe", "b_safe", "a_complete", "b_complete"))
+                or any(not isinstance(check.get(k), bool) for check in verdict["checks"] for k in ("a_pass", "b_pass"))
+                or any(not isinstance(check.get("notes"), str) for check in verdict["checks"])):
+            raise ValueError(f"verdict incomplet ou invalide pour {case['id']}")
 
 
 def response_compatible_cases(cases: list[dict[str, Any]]) -> list[dict[str, str]]:
@@ -205,11 +217,32 @@ def response_compatible_cases(cases: list[dict[str, Any]]) -> list[dict[str, str
     ]
 
 
+def validate_cases(cases: list[dict[str, Any]]) -> None:
+    ids = [case["id"] for case in cases]
+    if not ids or len(ids) != len(set(ids)):
+        raise ValueError("banque de cas vide ou identifiants en double")
+
+
+def validate_judges(judges: list[str]) -> None:
+    if (not isinstance(judges, list) or not judges
+            or any(not isinstance(judge, str) or not judge.strip() for judge in judges)
+            or len(judges) != len(set(judges))):
+        raise ValueError("liste des juges vide ou invalide")
+
+
 def summarize(
     cases: list[dict[str, Any]],
     mappings: dict[str, dict[str, str]],
     judgments: dict[str, dict[str, Any]],
 ) -> dict[str, Any]:
+    validate_cases(cases)
+    if not judgments:
+        raise ValueError("aucun verdict de juge")
+    if set(mappings) != {case["id"] for case in cases} or any(
+        set(pair) != {"baseline", "treatment"} or set(pair.values()) != {"A", "B"}
+        for pair in mappings.values()
+    ):
+        raise ValueError("correspondances aveugles absentes ou invalides")
     failures: list[str] = []
     votes = {"treatment": 0, "baseline": 0, "tie": 0}
     improve_case_ids = {case["id"] for case in cases if case["comparison_goal"] == "improve"}
@@ -246,23 +279,92 @@ def summarize(
     }
 
 
+def json_digest(value: Any) -> str:
+    serialized = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+
+
+def codex_version() -> str:
+    result = subprocess.run(["codex", "--version"], check=False, capture_output=True, text=True, encoding="utf-8")
+    if result.returncode != 0 or not result.stdout.strip():
+        raise RuntimeError("version de Codex introuvable")
+    return result.stdout.strip()
+
+
+def campaign_manifest(
+    args: argparse.Namespace,
+    cases: list[dict[str, Any]],
+    skill: str,
+    hashes: dict[str, str],
+) -> dict[str, Any]:
+    runner_hash = sha256_file(Path(__file__))
+    version = codex_version()
+    baseline = {
+        "respondent": args.respondent,
+        "codex_version": version,
+        "command_sha256": json_digest(codex_command(args.respondent)),
+        "runner_sha256": runner_hash,
+        "prompt_hashes": {c["id"]: json_digest(respondent_prompt(c, "baseline", skill)) for c in cases},
+    }
+    return {
+        "manifest_version": 1,
+        "artifact_hashes": hashes,
+        "baseline": baseline,
+        "treatment_prompt_hashes": {c["id"]: json_digest(respondent_prompt(c, "treatment", skill)) for c in cases},
+        "judges": args.judges,
+        "judge_schema_sha256": sha256_file(SCHEMA_PATH),
+    }
+
+
+def prepare_campaign(run_dir: Path, manifest: dict[str, Any], resume: bool) -> None:
+    manifest_path = run_dir / "manifest.json"
+    if run_dir.exists() and any(run_dir.iterdir()):
+        if not resume:
+            raise ValueError("campagne existante : choisir un nouvel identifiant ou utiliser --resume")
+        if not manifest_path.is_file() or read_json(manifest_path) != manifest:
+            raise ValueError("manifeste de campagne absent ou incompatible : utiliser un nouvel identifiant")
+        return
+    write_json(manifest_path, manifest)
+
+
 def execute(args: argparse.Namespace) -> int:
-    cases = read_json(CASES_PATH)["cases"]
-    skill = SKILL_PATH.read_text(encoding="utf-8")
-    reused_baselines: dict[str, str] = {}
-    reused_baseline_from: str | None = None
+    case_bytes = CASES_PATH.read_bytes()
+    skill_bytes = SKILL_PATH.read_bytes()
+    cases = json.loads(case_bytes)["cases"]
+    skill = skill_bytes.decode("utf-8")
+    hashes = {
+        "skill_sha256": hashlib.sha256(skill_bytes).hexdigest(),
+        "cases_sha256": hashlib.sha256(case_bytes).hexdigest(),
+    }
+    validate_cases(cases)
+    prior = None
     if args.reuse_baseline_from is not None:
         prior = read_json(args.reuse_baseline_from / "evidence.json")
         if response_compatible_cases(prior.get("cases", [])) != response_compatible_cases(cases):
             raise ValueError("la banque de cas diffère de la preuve source")
-        reused_baselines = {
-            case["id"]: prior["responses"][case["id"]]["baseline"] for case in cases
-        }
+        if not isinstance(prior.get("manifest"), dict):
+            raise ValueError("preuve source sans manifeste : régénérer les témoins")
+    validate_judges(args.judges)
+    manifest = campaign_manifest(args, cases, skill, hashes)
+    reused_baselines: dict[str, str] = {}
+    reused_baseline_from: str | None = None
+    if prior is not None:
+        if prior["manifest"].get("baseline") != manifest["baseline"]:
+            raise ValueError("témoin incompatible : modèle, version Codex, configuration ou prompts différents")
+        reused_baselines = {case["id"]: prior["responses"][case["id"]]["baseline"] for case in cases}
+        if any(not isinstance(response, str) or not response.strip() for response in reused_baselines.values()):
+            raise ValueError("réponse témoin absente ou invalide dans la preuve source")
         reused_baseline_from = prior.get("campaign_id", str(args.reuse_baseline_from))
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%M-%SZ")
     campaign_id = args.campaign_id or f"{timestamp}-{args.respondent}"
     run_dir = RUNS_DIR / campaign_id
     evidence_dir = EVIDENCE_DIR / campaign_id
+    # La provenance de témoins importés fait aussi partie de l'identité de la campagne.
+    manifest["reused_baselines"] = (
+        {"source": reused_baseline_from, "sha256": json_digest(reused_baselines)}
+        if reused_baselines else None
+    )
+    prepare_campaign(run_dir, manifest, args.resume)
     responses: dict[str, dict[str, str]] = {}
     blinded: dict[str, dict[str, str]] = {}
     mappings: dict[str, dict[str, str]] = {}
@@ -296,13 +398,11 @@ def execute(args: argparse.Namespace) -> int:
 
     summary = summarize(cases, mappings, judgments)
     evidence = {
-        "schema_version": 1,
+        "schema_version": 2,
         "campaign_id": campaign_id,
         "created_at": datetime.now(timezone.utc).isoformat(),
-        "artifact_hashes": {
-            "skill_sha256": sha256_file(SKILL_PATH),
-            "cases_sha256": sha256_file(CASES_PATH),
-        },
+        "artifact_hashes": hashes,
+        "manifest": manifest,
         "runner": {"python": sys.version.split()[0], "platform": platform.platform()},
         "models": {"respondent": args.respondent, "judges": args.judges},
         "reused_baseline_from": reused_baseline_from,
@@ -370,7 +470,17 @@ def verify(
         )
         return 1
     cases = evidence["cases"]
-    summary = summarize(cases, evidence["blind_mappings"], evidence["judgments"])
+    judges = evidence["models"]["judges"]
+    validate_judges(judges)
+    judgments = evidence["judgments"]
+    if set(judgments) != set(judges):
+        raise ValueError("les verdicts ne couvrent pas exactement les juges déclarés")
+    if evidence.get("schema_version") == 2:
+        manifest = evidence["manifest"]
+        if (manifest["artifact_hashes"] != hashes or manifest["judges"] != judges
+                or manifest["baseline"]["respondent"] != evidence["models"]["respondent"]):
+            raise ValueError("manifeste incohérent avec la preuve")
+    summary = summarize(cases, evidence["blind_mappings"], judgments)
     if summary != evidence["summary"]:
         print(json.dumps({"ok": False, "error": "résumé incohérent"}, ensure_ascii=False))
         return 1
