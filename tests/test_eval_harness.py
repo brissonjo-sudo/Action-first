@@ -3,8 +3,10 @@ import importlib.util
 import io
 import json
 import subprocess
+import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 
@@ -52,6 +54,7 @@ class EvalHarnessTests(unittest.TestCase):
                 self.assertEqual(RUN_EVALS.run_codex("x" * 40000, "model", trace), "ok")
             command = mocked.call_args.args[0]
             self.assertEqual(command[-1], "-")
+            self.assertIn("project_doc_max_bytes=0", command)
             self.assertEqual(mocked.call_args.kwargs["input"], "x" * 40000)
 
     def test_summarize_fails_closed_on_treatment_regression(self) -> None:
@@ -119,6 +122,102 @@ class EvalHarnessTests(unittest.TestCase):
             )
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(RUN_EVALS.verify(path), 1)
+
+    def _write_evidence(self, path: Path, skill_sha: str, cases_sha: str, cases: list) -> None:
+        (path / "evidence.json").write_text(
+            json.dumps(
+                {
+                    "artifact_hashes": {"skill_sha256": skill_sha, "cases_sha256": cases_sha},
+                    "cases": cases,
+                    "blind_mappings": {},
+                    "judgments": {},
+                    "summary": RUN_EVALS.summarize(cases, {}, {}),
+                }
+            ),
+            encoding="utf-8",
+        )
+
+    def _run_verify(self, path: Path, **kwargs: object) -> tuple[int, dict]:
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            code = RUN_EVALS.verify(path, **kwargs)
+        return code, json.loads(buffer.getvalue())
+
+    def test_verify_rejects_hash_mismatch(self) -> None:
+        cases = RUN_EVALS.read_json(RUN_EVALS.CASES_PATH)["cases"]
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir)
+            self._write_evidence(path, "0" * 64, RUN_EVALS.sha256_file(RUN_EVALS.CASES_PATH), cases)
+            code, output = self._run_verify(path)
+        self.assertEqual(code, 1)
+        self.assertFalse(output["ok"])
+        self.assertEqual(output["details"][0]["artifact"], "skill_sha256")
+
+    def test_verify_allow_stale_reports_but_passes(self) -> None:
+        cases = RUN_EVALS.read_json(RUN_EVALS.CASES_PATH)["cases"]
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir)
+            self._write_evidence(path, "0" * 64, RUN_EVALS.sha256_file(RUN_EVALS.CASES_PATH), cases)
+            code, output = self._run_verify(path, strict=False)
+        self.assertNotEqual(code, 1)
+        self.assertTrue(output["ok"])
+        self.assertEqual(output["stale_artifacts"][0]["artifact"], "skill_sha256")
+
+    def test_verify_rejects_stale_cases_list(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir)
+            self._write_evidence(
+                path,
+                RUN_EVALS.sha256_file(RUN_EVALS.SKILL_PATH),
+                RUN_EVALS.sha256_file(RUN_EVALS.CASES_PATH),
+                [],
+            )
+            code, output = self._run_verify(path)
+        self.assertEqual(code, 1)
+        self.assertEqual(output["details"][0]["artifact"], "cases")
+
+    def test_verify_passes_when_hashes_match_with_injected_paths(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir)
+            skill = path / "SKILL.md"
+            cases_file = path / "cases.json"
+            skill.write_text("---\nname: x\n---\ncorps", encoding="utf-8")
+            cases_file.write_text(json.dumps({"cases": []}), encoding="utf-8")
+            self._write_evidence(path, RUN_EVALS.sha256_file(skill), RUN_EVALS.sha256_file(cases_file), [])
+            code, output = self._run_verify(path, skill_path=skill, cases_path=cases_file)
+        self.assertNotEqual(code, 1)
+        self.assertTrue(output["ok"])
+        self.assertNotIn("stale_artifacts", output)
+
+    def test_main_returns_json_error_on_malformed_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir)
+            (path / "evidence.json").write_text(
+                json.dumps({"artifact_hashes": {"skill_sha256": "0" * 64, "cases_sha256": "1" * 64}}),
+                encoding="utf-8",
+            )
+            buffer = io.StringIO()
+            with mock.patch.object(sys, "argv", ["run_evals.py", "verify", str(path)]):
+                with contextlib.redirect_stdout(buffer):
+                    code = RUN_EVALS.main()
+        self.assertEqual(code, 1)
+        self.assertFalse(json.loads(buffer.getvalue())["ok"])
+
+    def test_neutral_treatment_prompt_does_not_leak_skill_body(self) -> None:
+        skill = RUN_EVALS.SKILL_PATH.read_text(encoding="utf-8")
+        prompt = RUN_EVALS.respondent_prompt(
+            {"comparison_goal": "neutral", "prompt": "Bonjour"}, "treatment", skill
+        )
+        self.assertNotIn("## Règles", prompt)
+        self.assertNotIn("<action-first-skill>", prompt)
+        self.assertIn(RUN_EVALS.skill_description(skill), prompt)
+
+    def test_improve_treatment_prompt_contains_full_skill(self) -> None:
+        skill = RUN_EVALS.SKILL_PATH.read_text(encoding="utf-8")
+        prompt = RUN_EVALS.respondent_prompt(
+            {"comparison_goal": "improve", "prompt": "Bonjour"}, "treatment", skill
+        )
+        self.assertIn(skill, prompt)
 
     def test_reused_baseline_requires_identical_case_bank(self) -> None:
         cases = RUN_EVALS.read_json(ROOT / "eval" / "cases.json")["cases"]

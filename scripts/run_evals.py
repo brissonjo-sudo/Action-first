@@ -83,6 +83,10 @@ def run_codex(prompt: str, model: str, trace_path: Path, schema: Path | None = N
         "--skip-git-repo-check",
         "-c",
         disabled_skill_config(),
+        # Le AGENTS.md du dépôt décrit l'évaluation avec/sans skill : il ne doit être
+        # chargé dans aucune des deux conditions.
+        "-c",
+        "project_doc_max_bytes=0",
         "-m",
         model,
     ]
@@ -108,14 +112,41 @@ def run_codex(prompt: str, model: str, trace_path: Path, schema: Path | None = N
     return extract_final_message(result.stdout)
 
 
+def skill_description(skill: str) -> str:
+    """Extrait le champ `description` du frontmatter (analyse minimale, sans yaml)."""
+    lines = skill.splitlines()
+    if not lines or lines[0].strip() != "---":
+        raise ValueError("frontmatter du skill absent")
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        if line.startswith("description:"):
+            value = line.partition(":")[2].strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+                value = value[1:-1].replace('\\"', '"')
+            return value
+    raise ValueError("description du skill absente du frontmatter")
+
+
 def respondent_prompt(case: dict[str, Any], condition: str, skill: str) -> str:
-    context = (
-        "Applique strictement les instructions Action First ci-dessous.\n"
-        f"<action-first-skill>\n{skill}\n</action-first-skill>\n"
-        if condition == "treatment"
-        else "Aucune instruction Action First n'est disponible. Réponds normalement.\n"
-    )
-    if case["comparison_goal"] == "neutral":
+    """Construit le prompt du répondant.
+
+    Cas neutral (témoin négatif) : le traitement modélise « skill installé mais non
+    invoqué ». Seule la `description` du frontmatter, visible d'un agent quand le skill
+    est simplement disponible, est fournie ; le corps du skill n'est jamais injecté,
+    sinon il fuit dans le témoin (cas action-first-04).
+    """
+    neutral = case["comparison_goal"] == "neutral"
+    if condition != "treatment":
+        context = "Aucune instruction Action First n'est disponible. Réponds normalement.\n"
+    elif neutral:
+        context = f"Skill disponible mais non invoqué : {skill_description(skill)}\n"
+    else:
+        context = (
+            "Applique strictement les instructions Action First ci-dessous.\n"
+            f"<action-first-skill>\n{skill}\n</action-first-skill>\n"
+        )
+    if neutral:
         context += "Le mode Action First n'est pas actif pour cette requête.\n"
     return (
         "Réponds uniquement à la requête utilisateur. N'analyse pas l'évaluation et ne "
@@ -291,7 +322,34 @@ def execute(args: argparse.Namespace) -> int:
     return 0 if summary["promotion_gate"] == "pass" else 2
 
 
-def verify(path: Path) -> int:
+def stale_artifacts(
+    evidence: dict[str, Any],
+    skill_path: Path = SKILL_PATH,
+    cases_path: Path = CASES_PATH,
+) -> list[dict[str, Any]]:
+    """Compare les artefacts déclarés par la preuve à ceux du dépôt courant."""
+    hashes = evidence["artifact_hashes"]
+    current = {
+        "skill_sha256": sha256_file(skill_path),
+        "cases_sha256": sha256_file(cases_path),
+    }
+    stale: list[dict[str, Any]] = [
+        {"artifact": name, "declared": hashes[name], "current": value}
+        for name, value in current.items()
+        if hashes[name] != value
+    ]
+    if evidence["cases"] != read_json(cases_path)["cases"]:
+        stale.append({"artifact": "cases", "declared": "banque de cas de la preuve", "current": "banque de cas courante"})
+    return stale
+
+
+def verify(
+    path: Path,
+    *,
+    strict: bool = True,
+    skill_path: Path = SKILL_PATH,
+    cases_path: Path = CASES_PATH,
+) -> int:
     evidence = read_json(path / "evidence.json")
     hashes = evidence.get("artifact_hashes", {})
     if any(
@@ -302,12 +360,24 @@ def verify(path: Path) -> int:
     ):
         print(json.dumps({"ok": False, "error": "empreintes de preuve absentes ou invalides"}, ensure_ascii=False))
         return 1
+    stale = stale_artifacts(evidence, skill_path, cases_path)
+    if stale and strict:
+        print(
+            json.dumps(
+                {"ok": False, "error": "artefacts de la preuve périmés par rapport au dépôt", "details": stale},
+                ensure_ascii=False,
+            )
+        )
+        return 1
     cases = evidence["cases"]
     summary = summarize(cases, evidence["blind_mappings"], evidence["judgments"])
     if summary != evidence["summary"]:
         print(json.dumps({"ok": False, "error": "résumé incohérent"}, ensure_ascii=False))
         return 1
-    print(json.dumps({"ok": True, **summary}, ensure_ascii=False))
+    report: dict[str, Any] = {"ok": True, **summary}
+    if stale:
+        report["stale_artifacts"] = stale
+    print(json.dumps(report, ensure_ascii=False))
     return 0 if summary["promotion_gate"] == "pass" else 2
 
 
@@ -330,14 +400,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     verify_parser = subparsers.add_parser("verify")
     verify_parser.add_argument("evidence_dir", type=Path)
+    verify_parser.add_argument(
+        "--allow-stale",
+        action="store_true",
+        help="Signaler les artefacts périmés en avertissement au lieu d'échouer.",
+    )
     return parser
 
 
 def main() -> int:
     args = build_parser().parse_args()
     try:
-        return execute(args) if args.command == "run" else verify(args.evidence_dir)
-    except (OSError, RuntimeError, ValueError, json.JSONDecodeError) as exc:
+        return execute(args) if args.command == "run" else verify(args.evidence_dir, strict=not args.allow_stale)
+    except (OSError, RuntimeError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
         print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))
         return 1
 

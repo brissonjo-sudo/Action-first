@@ -1,0 +1,4 @@
+# Empreintes SHA-256 de la preuve calculées sur les octets : forcer LF partout.
+* text=auto eol=lf
+*.png binary
+*.zip binary

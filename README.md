@@ -11,8 +11,20 @@ Installe le skill Action First depuis https://github.com/brissonjo-sudo/action-f
 Vérifie les fichiers avant l'installation et explique où il sera installé.
 ```
 
+Dans Claude Code, installez le plugin depuis ce dépôt :
+
+```text
+/plugin marketplace add brissonjo-sudo/action-first
+/plugin install action-first@action-first
+```
+
 Ou copiez `skills/action-first/` dans le répertoire de skills de votre agent. Dans
-Codex, invoquez `$action-first`. Dans Claude Code, invoquez `/action-first`.
+Codex, invoquez `$action-first`. Dans Claude Code, invoquez `/action-first` si le skill
+est copié dans `~/.claude/skills/`, ou `/action-first:action-first` s'il est installé
+comme plugin.
+
+Pour une installation vérifiable, utilisez l'archive d'une release et contrôlez-la avec
+`SHA256SUMS` plutôt que la branche `main`.
 
 Le mode reste actif pour la session jusqu'à « stop action first » ou « mode normal ».
 L'installation seule ne l'active pas.

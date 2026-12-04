@@ -1,0 +1,14 @@
+{
+  "name": "action-first",
+  "owner": {
+    "name": "brissonjo-sudo",
+    "url": "https://github.com/brissonjo-sudo"
+  },
+  "plugins": [
+    {
+      "name": "action-first",
+      "source": "./",
+      "description": "Lead with the result or next action, number multi-step work, preserve required information, and remove filler."
+    }
+  ]
+}
