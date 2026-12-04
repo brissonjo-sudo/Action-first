@@ -115,6 +115,16 @@ def codex_command(model: str, schema: Path | None = None) -> list[str]:
     return command
 
 
+# Remplace le prompt système agentique de Claude Code, identique dans les deux conditions :
+# sans lui, le modèle tente des appels d'outils et décrit l'environnement temporaire
+# (campagne 2026-12-04-claude-run1, rejetée pour ce biais).
+CLAUDE_SYSTEM_PROMPT = (
+    "Tu es un assistant de développement logiciel. Tu n'as accès à aucun outil, fichier, "
+    "commande ni environnement : réponds uniquement par du texte, à partir des seules "
+    "informations fournies dans la conversation."
+)
+
+
 def claude_command(model: str, schema: Path | None = None) -> list[str]:
     # Le prompt passe par stdin ; aucun outil, MCP, slash command, session ni réglage utilisateur.
     command = [
@@ -129,6 +139,8 @@ def claude_command(model: str, schema: Path | None = None) -> list[str]:
         "--no-session-persistence",
         "--setting-sources",
         "",
+        "--system-prompt",
+        CLAUDE_SYSTEM_PROMPT,
         "--output-format",
         "json",
     ]

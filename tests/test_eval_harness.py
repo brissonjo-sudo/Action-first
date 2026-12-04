@@ -360,6 +360,7 @@ class EvalHarnessTests(unittest.TestCase):
         for flag in ("--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"):
             self.assertIn(flag, command)
         self.assertNotIn("--json-schema", command)
+        self.assertEqual(command[command.index("--system-prompt") + 1], RUN_EVALS.CLAUDE_SYSTEM_PROMPT)
         self.assertEqual(command[-2:], ["--output-format", "json"])  # pas de prompt positionnel
         with_schema = RUN_EVALS.engine_command("claude", "m", RUN_EVALS.SCHEMA_PATH)
         schema = {k: v for k, v in RUN_EVALS.read_json(RUN_EVALS.SCHEMA_PATH).items() if k != "$schema"}
