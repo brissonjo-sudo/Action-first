@@ -105,25 +105,17 @@ class EvalHarnessTests(unittest.TestCase):
         self.assertEqual(result["promotion_gate"], "pass")
 
     def test_verify_rejects_tampered_summary(self) -> None:
+        cases = RUN_EVALS.read_json(RUN_EVALS.CASES_PATH)["cases"]
         with tempfile.TemporaryDirectory() as temp_dir:
             path = Path(temp_dir)
-            (path / "evidence.json").write_text(
-                json.dumps(
-                    {
-                        "artifact_hashes": {
-                            "skill_sha256": "0" * 64,
-                            "cases_sha256": "1" * 64,
-                        },
-                        "cases": [],
-                        "blind_mappings": {},
-                        "judgments": {},
-                        "summary": {"promotion_gate": "pass"},
-                    }
-                ),
-                encoding="utf-8",
-            )
-            with contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(RUN_EVALS.verify(path), 1)
+            self._write_evidence(path, RUN_EVALS.sha256_file(RUN_EVALS.SKILL_PATH),
+                                 RUN_EVALS.sha256_file(RUN_EVALS.CASES_PATH), cases)
+            evidence = RUN_EVALS.read_json(path / "evidence.json")
+            evidence["summary"]["promotion_gate"] = "fail"
+            RUN_EVALS.write_json(path / "evidence.json", evidence)
+            code, output = self._run_verify(path)
+            self.assertEqual(code, 1)
+            self.assertEqual(output["error"], "résumé incohérent")
 
     def _passing_judgment(self, cases):
         return {"cases": [
@@ -145,6 +137,7 @@ class EvalHarnessTests(unittest.TestCase):
         (path / "evidence.json").write_text(
             json.dumps(
                 {
+                    "schema_version": 1,
                     "artifact_hashes": {"skill_sha256": skill_sha, "cases_sha256": cases_sha,
                                         **(extra_hashes or {})},
                     "cases": cases,
@@ -382,6 +375,16 @@ class EvalHarnessTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             RUN_EVALS.extract_claude_result(json.dumps({"type": "other", "result": "x"}), False)
 
+    def test_extract_claude_result_rejects_ambiguous_usage(self) -> None:
+        text = json.dumps({
+            "type": "result", "result": "réponse", "modelUsage": {
+                "first": {"canonicalModel": "claude-x"},
+                "second": {"canonicalModel": "claude-y"},
+            },
+        })
+        with self.assertRaisesRegex(ValueError, "modèles servis Claude ambigus"):
+            RUN_EVALS.extract_claude_result(text, False)
+
     def test_run_model_claude_uses_empty_cwd_and_records_served_model(self) -> None:
         out = json.dumps({"type": "result", "result": "ok", "modelUsage": {"k": {"canonicalModel": "claude-served"}}})
         completed = subprocess.CompletedProcess([], 0, out, "")
@@ -389,7 +392,7 @@ class EvalHarnessTests(unittest.TestCase):
             trace = Path(temp_dir) / "t.jsonl"
             served: list[str] = []
             with mock.patch.object(RUN_EVALS.subprocess, "run", return_value=completed) as mocked:
-                self.assertEqual(RUN_EVALS.run_model("claude", "prompt", "m", trace, served=served), "ok")
+                self.assertEqual(RUN_EVALS.run_model("claude", "prompt", "claude-served", trace, served=served), "ok")
             cwd = Path(mocked.call_args.kwargs["cwd"]).resolve()
             self.assertNotIn(RUN_EVALS.ROOT.resolve(), [cwd, *cwd.parents])
             self.assertEqual(mocked.call_args.kwargs["input"], "prompt")
@@ -521,8 +524,13 @@ class EvalHarnessTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "modèle servi différent"):
                 self._execute_claude(root, run)
             self.assertFalse((root / "evidence" / "c" / "evidence.json").exists())
+            trace = root / "runs" / "c" / "action-first-01.baseline.jsonl"
+            self.assertFalse(trace.exists())
+            self.assertIn("claude-autre", trace.with_suffix(".failed").read_text(encoding="utf-8"))
+            self.assertEqual(self._execute_claude(root, self._claude_run(), resume=True), 0)
+            self.assertTrue(trace.exists())
 
-    def test_reused_baselines_carry_or_flag_served_models(self) -> None:
+    def test_reused_baselines_require_complete_served_models(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             self.assertEqual(self._execute_claude(root, self._claude_run(), campaign_id="first"), 0)
@@ -535,12 +543,67 @@ class EvalHarnessTests(unittest.TestCase):
             evidence = RUN_EVALS.read_json(source / "evidence.json")
             evidence["served_models"].pop("respondent")
             RUN_EVALS.write_json(source / "evidence.json", evidence)
-            self.assertEqual(self._execute_claude(root, self._claude_run(), campaign_id="third",
-                                                  reuse_baseline_from=source), 0)
-            third = RUN_EVALS.read_json(root / "evidence" / "third" / "evidence.json")
-            self.assertTrue(third["served_models"]["respondent_partial"])
-            code, _ = self._run_verify(root / "evidence" / "third", strict=True)
-            self.assertEqual(code, 0)
+            never_called = mock.Mock(side_effect=AssertionError("appel modèle inattendu"))
+            with self.assertRaisesRegex(ValueError, "répondant absent"):
+                self._execute_claude(root, never_called, campaign_id="third",
+                                     reuse_baseline_from=source)
+            never_called.assert_not_called()
+
+    def test_verify_rejects_partial_and_missing_or_modified_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.assertEqual(self._execute_claude(root, self._claude_run()), 0)
+            path = root / "evidence" / "c"
+            evidence = RUN_EVALS.read_json(path / "evidence.json")
+            for label, mutate in (
+                ("schéma de preuve", lambda e: e.update(schema_version=9)),
+                ("schéma de preuve", lambda e: e.pop("schema_version")),
+                ("schéma 1", lambda e: e.update(schema_version=1)),
+                ("provenance", lambda e: e["served_models"].update(respondent_partial=True)),
+                ("réponses enregistrées", lambda e: e.pop("responses")),
+                ("judge_input_sha256", lambda e: e.pop("judge_input_sha256")),
+                ("judge_input_sha256", lambda e: e["responses"]["action-first-01"].update(
+                    baseline="autre réponse")),
+            ):
+                with self.subTest(label=label):
+                    broken = json.loads(json.dumps(evidence))
+                    mutate(broken)
+                    RUN_EVALS.write_json(path / "evidence.json", broken)
+                    with self.assertRaisesRegex(ValueError, label):
+                        self._run_verify(path, strict=True)
+            for schema in (2, 3):
+                with self.subTest(schema=schema):
+                    broken = json.loads(json.dumps(evidence))
+                    broken["schema_version"] = schema
+                    del broken["artifact_hashes"]["cases_json_sha256"]
+                    del broken["manifest"]["artifact_hashes"]["cases_json_sha256"]
+                    RUN_EVALS.write_json(path / "evidence.json", broken)
+                    code, output = self._run_verify(path, strict=True)
+                    self.assertEqual(code, 1)
+                    self.assertIn("cases_json_sha256", output["error"])
+                    if schema == 3:
+                        self.assertEqual(self._run_verify(path, strict=False)[0], 1)
+                    else:
+                        code, output = self._run_verify(path, strict=False)
+                        self.assertEqual(code, 0)
+                        self.assertIn("non contrôlable", output["cases_integrity"])
+
+    def test_resume_replaces_invalid_saved_trace(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            run = self._claude_run()
+            self.assertEqual(self._execute_claude(root, run), 0)
+            trace = root / "runs" / "c" / "action-first-01.baseline.jsonl"
+            trace.write_text(json.dumps({
+                "type": "result", "result": "mauvaise réponse",
+                "modelUsage": {"k": {"canonicalModel": "claude-autre"}},
+            }, ensure_ascii=False), encoding="utf-8")
+            wrapped = mock.Mock(side_effect=run)
+            self.assertEqual(self._execute_claude(root, wrapped, resume=True), 0)
+            self.assertEqual(wrapped.call_count, 3)  # une réponse puis les deux juges
+            self.assertIn("mauvaise réponse", trace.with_suffix(".failed").read_text(
+                encoding="utf-8"))
+            self.assertNotIn("mauvaise réponse", trace.read_text(encoding="utf-8"))
 
     def test_timeouts_write_failed_file_and_no_trace(self) -> None:
         for stdout in (b"partiel", "partiel", None):
@@ -563,8 +626,14 @@ class EvalHarnessTests(unittest.TestCase):
 
     def test_served_matches(self) -> None:
         self.assertTrue(RUN_EVALS.served_matches("claude-x", "claude-x"))
-        self.assertTrue(RUN_EVALS.served_matches("claude-x", "claude-x-2026"))
-        self.assertTrue(RUN_EVALS.served_matches("sonnet", "claude-sonnet-5-5"))
+        self.assertTrue(RUN_EVALS.served_matches("claude-x", "claude-x-20261201"))
+        self.assertFalse(RUN_EVALS.served_matches("claude-x", "claude-x-20261301"))
+        self.assertFalse(RUN_EVALS.served_matches("claude-x", "claude-x-2026"))
+        self.assertFalse(RUN_EVALS.served_matches("sonnet", "claude-sonnet-5-5"))
+        self.assertFalse(RUN_EVALS.served_matches("sonnet", "sonnet"))
+        self.assertFalse(RUN_EVALS.served_matches("claude-x", "claude-x-2-20261201"))
+        self.assertFalse(RUN_EVALS.served_matches("claude-x", "20261201"))
+        self.assertFalse(RUN_EVALS.served_matches("claude-x-20261201", "claude-x-20261201-20261202"))
         self.assertFalse(RUN_EVALS.served_matches("claude-x", "claude-y"))
         self.assertFalse(RUN_EVALS.served_matches("claude-x", None))
 
