@@ -71,6 +71,14 @@ Une campagne uniquement Claude a un répondant et des juges du même fournisseur
 réutilisables qu'entre campagnes du même moteur. En cas d'échec d'un appel, la sortie
 brute est écrite dans `<trace>.failed` et jamais relue par `--resume`.
 
+Limites d'isolation : elle repose sur `--setting-sources ""`, l'absence d'outils, de MCP
+et de skills, et un répertoire temporaire vide. Un `~/.claude/CLAUDE.md` utilisateur ou
+une mémoire pourrait malgré tout s'appliquer : lancer les campagnes depuis un
+environnement qui n'en a pas. La preuve n'est pas signée : tous ses champs peuvent être
+co-édités. Sous Windows, préférer le `claude.exe` natif : les shims `.cmd` de npm peuvent
+altérer l'argument `--json-schema`. Chaque appel est borné par un délai (900 s pour une
+réponse, 1800 s pour un juge) ; un dépassement écrit la sortie partielle dans `.failed`.
+
 Les preuves de schéma 2 portent `cases_json_sha256` : `verify` refuse une banque de cas
 altérée, même avec `--allow-stale`. Les preuves v1 signalent `cases_integrity` non
 contrôlable.

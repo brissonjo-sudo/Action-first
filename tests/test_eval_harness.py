@@ -2,6 +2,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -440,6 +441,130 @@ class EvalHarnessTests(unittest.TestCase):
         code, output = self._run_verify(ROOT / "eval" / "evidence" / "2026-09-21-final-pilot", strict=False)
         self.assertNotEqual(code, 1)
         self.assertEqual(output["cases_integrity"], "non contrôlable (preuve v1)")
+
+    def _claude_run(self, served_for=lambda model: model, cwd_seen=None):
+        def fake_run(command, **kwargs):
+            model = command[command.index("--model") + 1]
+            if cwd_seen is not None:
+                cwd_seen.append((kwargs["cwd"], Path(kwargs["cwd"]).is_dir(), os.listdir(kwargs["cwd"])))
+            usage = {"modelUsage": {"k": {"canonicalModel": served_for(model)}}}
+            prompt = kwargs["input"]
+            if "--json-schema" in command:
+                raw = prompt.split("<cases>\n", 1)[1].rsplit("\n</cases>", 1)[0]
+                entries = json.loads(raw)
+                judgment = self._passing_judgment([{"id": e["id"], "expect": e["expectations"]} for e in entries])
+                out = {"type": "result", "is_error": False, "result": "", "structured_output": judgment, **usage}
+            else:
+                out = {"type": "result", "is_error": False, "result": "réponse", **usage}
+            return subprocess.CompletedProcess(command, 0, json.dumps(out), "")
+        return fake_run
+
+    def _execute_claude(self, root: Path, run, campaign_id="c", **overrides):
+        args = Namespace(engine="claude", reuse_baseline_from=None, campaign_id=campaign_id,
+                         respondent="claude-resp", judges=["claude-j1", "claude-j2"], resume=False)
+        for key, value in overrides.items():
+            setattr(args, key, value)
+        with mock.patch.multiple(RUN_EVALS, RUNS_DIR=root / "runs", EVIDENCE_DIR=root / "evidence"), \
+                mock.patch.object(RUN_EVALS, "engine_version", return_value="claude test"), \
+                mock.patch.object(RUN_EVALS.subprocess, "run", side_effect=run), \
+                contextlib.redirect_stdout(io.StringIO()):
+            return RUN_EVALS.execute(args)
+
+    def test_execute_claude_end_to_end_records_served_models_and_verifies(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            seen: list = []
+            run = self._claude_run(lambda model: model + "-20261201", seen)
+            self.assertEqual(self._execute_claude(root, run), 0)
+            self.assertTrue(seen)
+            for cwd, exists, listing in seen:
+                self.assertTrue(exists)
+                self.assertEqual(listing, [])
+            evidence_dir = root / "evidence" / "c"
+            evidence = RUN_EVALS.read_json(evidence_dir / "evidence.json")
+            self.assertEqual(evidence["served_models"]["respondent"], ["claude-resp-20261201"])
+            self.assertEqual(set(evidence["served_models"]["judges"]), {"claude-j1", "claude-j2"})
+            code, _ = self._run_verify(evidence_dir, strict=True)
+            self.assertEqual(code, 0)
+
+            broken = json.loads(json.dumps(evidence))
+            del broken["served_models"]
+            RUN_EVALS.write_json(evidence_dir / "evidence.json", broken)
+            with self.assertRaisesRegex(ValueError, "served_models"):
+                self._run_verify(evidence_dir, strict=True)
+
+            broken = json.loads(json.dumps(evidence))
+            broken["models"]["engine"] = "codex"
+            broken["served_models"] = None
+            RUN_EVALS.write_json(evidence_dir / "evidence.json", broken)
+            with self.assertRaisesRegex(ValueError, "moteur du manifeste"):
+                self._run_verify(evidence_dir, strict=True)
+
+            broken = json.loads(json.dumps(evidence))
+            del broken["models"]["engine"]
+            RUN_EVALS.write_json(evidence_dir / "evidence.json", broken)
+            with self.assertRaisesRegex(ValueError, "moteur absent"):
+                self._run_verify(evidence_dir, strict=True)
+
+            broken = json.loads(json.dumps(evidence))
+            broken["served_models"]["judges"]["claude-j1"] = "autre-modele"
+            RUN_EVALS.write_json(evidence_dir / "evidence.json", broken)
+            with self.assertRaisesRegex(ValueError, "juges"):
+                self._run_verify(evidence_dir, strict=True)
+
+    def test_execute_claude_rejects_served_model_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            run = self._claude_run(lambda model: "claude-autre")
+            with self.assertRaisesRegex(RuntimeError, "modèle servi différent"):
+                self._execute_claude(root, run)
+            self.assertFalse((root / "evidence" / "c" / "evidence.json").exists())
+
+    def test_reused_baselines_carry_or_flag_served_models(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.assertEqual(self._execute_claude(root, self._claude_run(), campaign_id="first"), 0)
+            source = root / "evidence" / "first"
+            self.assertEqual(self._execute_claude(root, self._claude_run(), campaign_id="second",
+                                                  reuse_baseline_from=source), 0)
+            second = RUN_EVALS.read_json(root / "evidence" / "second" / "evidence.json")
+            self.assertEqual(second["served_models"]["respondent"], ["claude-resp"])
+            self.assertNotIn("respondent_partial", second["served_models"])
+            evidence = RUN_EVALS.read_json(source / "evidence.json")
+            evidence["served_models"].pop("respondent")
+            RUN_EVALS.write_json(source / "evidence.json", evidence)
+            self.assertEqual(self._execute_claude(root, self._claude_run(), campaign_id="third",
+                                                  reuse_baseline_from=source), 0)
+            third = RUN_EVALS.read_json(root / "evidence" / "third" / "evidence.json")
+            self.assertTrue(third["served_models"]["respondent_partial"])
+            code, _ = self._run_verify(root / "evidence" / "third", strict=True)
+            self.assertEqual(code, 0)
+
+    def test_timeouts_write_failed_file_and_no_trace(self) -> None:
+        for stdout in (b"partiel", "partiel", None):
+            with self.subTest(stdout=stdout), tempfile.TemporaryDirectory() as temp_dir:
+                trace = Path(temp_dir) / "t.jsonl"
+                error = subprocess.TimeoutExpired(["claude"], 1, output=stdout, stderr=b"err")
+                with mock.patch.object(RUN_EVALS.subprocess, "run", side_effect=error) as mocked:
+                    with self.assertRaisesRegex(RuntimeError, "délai dépassé"):
+                        RUN_EVALS.run_model("claude", "p", "m", trace)
+                    self.assertEqual(mocked.call_args.kwargs["timeout"], RUN_EVALS.RESPONSE_TIMEOUT_S)
+                    with self.assertRaisesRegex(RuntimeError, "délai dépassé"):
+                        RUN_EVALS.run_model("claude", "p", "m", trace, RUN_EVALS.SCHEMA_PATH)
+                    self.assertEqual(mocked.call_args.kwargs["timeout"], RUN_EVALS.JUDGE_TIMEOUT_S)
+                self.assertFalse(trace.exists())
+                self.assertIn("--- stderr ---", trace.with_suffix(".failed").read_text(encoding="utf-8"))
+        with mock.patch.object(RUN_EVALS.subprocess, "run",
+                               side_effect=subprocess.TimeoutExpired(["claude"], 60)):
+            with self.assertRaisesRegex(RuntimeError, "délai dépassé"):
+                RUN_EVALS.engine_version("claude")
+
+    def test_served_matches(self) -> None:
+        self.assertTrue(RUN_EVALS.served_matches("claude-x", "claude-x"))
+        self.assertTrue(RUN_EVALS.served_matches("claude-x", "claude-x-2026"))
+        self.assertTrue(RUN_EVALS.served_matches("sonnet", "claude-sonnet-5-5"))
+        self.assertFalse(RUN_EVALS.served_matches("claude-x", "claude-y"))
+        self.assertFalse(RUN_EVALS.served_matches("claude-x", None))
 
 
 if __name__ == "__main__":

@@ -28,6 +28,22 @@ CLAUDE_DEFAULT_RESPONDENT = "claude-sonnet-5-5"
 CLAUDE_DEFAULT_JUDGES = ("claude-opus-5-5", "claude-fable-5-2")
 ENGINES = ("codex", "claude")
 SEED = "action-first-v1"
+RESPONSE_TIMEOUT_S = 900
+JUDGE_TIMEOUT_S = 1800
+VERSION_TIMEOUT_S = 60
+
+
+def served_matches(requested: str, served: str | None) -> bool:
+    """Le modèle servi correspond-il au modèle demandé (identifiant exact, daté ou alias) ?"""
+    return isinstance(served, str) and isinstance(requested, str) and bool(requested) and (
+        served == requested or served.startswith(requested) or requested in served
+    )
+
+
+def _text(value: Any) -> str:
+    if value is None:
+        return ""
+    return value.decode("utf-8", errors="replace") if isinstance(value, bytes) else str(value)
 
 
 def read_json(path: Path) -> dict[str, Any]:
@@ -181,14 +197,21 @@ def run_model(
         "encoding": "utf-8",
         "errors": "replace",
         "check": False,
+        "timeout": JUDGE_TIMEOUT_S if schema is not None else RESPONSE_TIMEOUT_S,
     }
-    if engine == "claude":
-        # Répertoire vide : ni CLAUDE.md ni AGENTS.md du dépôt ne sont visibles.
-        with tempfile.TemporaryDirectory() as empty_dir:
-            result = subprocess.run(command, cwd=empty_dir, **options)
-    else:
-        result = subprocess.run(command, cwd=ROOT, **options)
     failed = trace_path.with_suffix(".failed")
+    try:
+        if engine == "claude":
+            # Répertoire vide : ni CLAUDE.md ni AGENTS.md du dépôt ne sont visibles.
+            with tempfile.TemporaryDirectory() as empty_dir:
+                result = subprocess.run(command, cwd=empty_dir, **options)
+        else:
+            result = subprocess.run(command, cwd=ROOT, **options)
+    except subprocess.TimeoutExpired as exc:
+        failed.write_text(
+            f"{_text(exc.stdout)}\n--- stderr ---\n{_text(exc.stderr)}", encoding="utf-8", newline="\n"
+        )
+        raise RuntimeError(f"délai dépassé pour {engine} ({model}) après {options['timeout']} s (voir {failed})") from exc
     if result.returncode != 0:
         failed.write_text(f"{result.stdout}\n--- stderr ---\n{result.stderr}", encoding="utf-8", newline="\n")
         raise RuntimeError(f"{engine} a échoué ({model}): {result.stderr[-1000:]} (voir {failed})")
@@ -375,7 +398,13 @@ def json_digest(value: Any) -> str:
 
 
 def engine_version(engine: str) -> str:
-    result = subprocess.run([engine, "--version"], check=False, capture_output=True, text=True, encoding="utf-8")
+    try:
+        result = subprocess.run(
+            [engine, "--version"], check=False, capture_output=True, text=True, encoding="utf-8",
+            timeout=VERSION_TIMEOUT_S,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(f"délai dépassé pour la version de {engine}") from exc
     if result.returncode != 0 or not result.stdout.strip():
         raise RuntimeError(f"version de {engine} introuvable")
     return result.stdout.strip()
@@ -488,6 +517,16 @@ def execute(args: argparse.Namespace) -> int:
     mappings: dict[str, dict[str, str]] = {}
     respondent_served: list[str] = []
     judge_served: dict[str, str] = {}
+    respondent_partial = False
+
+    def check_served(requested: str, served_list: list[str]) -> None:
+        if engine != "claude":
+            return
+        served_model = served_list[-1] if served_list else None
+        if not served_matches(requested, served_model):
+            raise RuntimeError(
+                f"modèle servi différent du modèle demandé: demandé {requested}, servi {served_model}"
+            )
 
     for case in cases:
         responses[case["id"]] = {}
@@ -496,16 +535,24 @@ def execute(args: argparse.Namespace) -> int:
             prompt = respondent_prompt(case, condition, skill)
             if condition == "baseline" and case["id"] in reused_baselines:
                 responses[case["id"]][condition] = reused_baselines[case["id"]]
+                respondent_partial = True
             elif args.resume and trace.exists() and trace.stat().st_size:
                 # Seule la trace publiée est relue, jamais un fichier `.failed`.
                 text, served_model = extract_response(engine, trace.read_text(encoding="utf-8"), False)
                 responses[case["id"]][condition] = text
+                if engine == "claude" and not served_matches(args.respondent, served_model):
+                    raise RuntimeError(
+                        f"modèle servi différent du modèle demandé: demandé {args.respondent}, servi {served_model}"
+                    )
                 if served_model:
                     respondent_served.append(served_model)
             else:
+                call_served: list[str] = []
                 responses[case["id"]][condition] = run_model(
-                    engine, prompt, args.respondent, trace, served=respondent_served
+                    engine, prompt, args.respondent, trace, served=call_served
                 )
+                check_served(args.respondent, call_served)
+                respondent_served.extend(call_served)
         first, second = blind_order(case["id"])
         blinded[case["id"]] = {"A": responses[case["id"]][first], "B": responses[case["id"]][second]}
         mappings[case["id"]] = {first: "A", second: "B"}
@@ -515,6 +562,7 @@ def execute(args: argparse.Namespace) -> int:
         trace = run_dir / f"judge.{judge}.jsonl"
         served: list[str] = []
         raw = run_model(engine, judge_prompt(cases, blinded), judge, trace, SCHEMA_PATH, served=served)
+        check_served(judge, served)
         if served:
             judge_served[judge] = served[0]
         judgment = json.loads(raw)
@@ -522,6 +570,17 @@ def execute(args: argparse.Namespace) -> int:
         judgments[judge] = judgment
 
     summary = summarize(cases, mappings, judgments)
+    served_models: dict[str, Any] | None = None
+    if engine == "claude":
+        if respondent_partial:
+            # Témoins réutilisés : reprendre le modèle servi de la preuve source s'il est connu.
+            prior_served = (prior.get("served_models") or {}).get("respondent") if prior else None
+            if isinstance(prior_served, list) and prior_served:
+                respondent_served.extend(m for m in prior_served if isinstance(m, str))
+                respondent_partial = False
+        served_models = {"respondent": sorted(set(respondent_served)), "judges": judge_served}
+        if respondent_partial:
+            served_models["respondent_partial"] = True
     evidence = {
         "schema_version": 2,
         "campaign_id": campaign_id,
@@ -530,10 +589,7 @@ def execute(args: argparse.Namespace) -> int:
         "manifest": manifest,
         "runner": {"python": sys.version.split()[0], "platform": platform.platform()},
         "models": {"engine": engine, "respondent": args.respondent, "judges": args.judges},
-        "served_models": (
-            {"respondent": sorted(set(respondent_served)), "judges": judge_served}
-            if engine == "claude" else None
-        ),
+        "served_models": served_models,
         "reused_baseline_from": reused_baseline_from,
         "cases": cases,
         "responses": responses,
@@ -610,8 +666,22 @@ def verify(
                 or manifest["baseline"]["respondent"] != evidence["models"]["respondent"]):
             raise ValueError("manifeste incohérent avec la preuve")
         engine = evidence["models"].get("engine")
-        if engine is not None and manifest.get("engine") != engine:
+        if engine is None:
+            raise ValueError("moteur absent de la preuve (models.engine requis)")
+        if manifest.get("engine") != engine:
             raise ValueError("moteur du manifeste incohérent avec la preuve")
+    if evidence["models"].get("engine") == "claude":
+        served = evidence.get("served_models")
+        if not isinstance(served, dict):
+            raise ValueError("served_models absent de la preuve Claude")
+        respondent_served = served.get("respondent")
+        if (not isinstance(respondent_served, list) or not respondent_served
+                or any(not served_matches(evidence["models"]["respondent"], m) for m in respondent_served)):
+            raise ValueError("modèle servi du répondant absent ou différent du modèle demandé")
+        judge_served = served.get("judges")
+        if (not isinstance(judge_served, dict) or set(judge_served) != set(judges)
+                or any(not served_matches(j, judge_served[j]) for j in judges)):
+            raise ValueError("modèles servis des juges absents ou différents des modèles demandés")
     summary = summarize(cases, evidence["blind_mappings"], judgments)
     if summary != evidence["summary"]:
         print(json.dumps({"ok": False, "error": "résumé incohérent"}, ensure_ascii=False))
