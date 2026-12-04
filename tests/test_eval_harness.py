@@ -362,7 +362,8 @@ class EvalHarnessTests(unittest.TestCase):
         self.assertNotIn("--json-schema", command)
         self.assertEqual(command[-2:], ["--output-format", "json"])  # pas de prompt positionnel
         with_schema = RUN_EVALS.engine_command("claude", "m", RUN_EVALS.SCHEMA_PATH)
-        compact = json.dumps(RUN_EVALS.read_json(RUN_EVALS.SCHEMA_PATH), ensure_ascii=False, separators=(",", ":"))
+        schema = {k: v for k, v in RUN_EVALS.read_json(RUN_EVALS.SCHEMA_PATH).items() if k != "$schema"}
+        compact = json.dumps(schema, ensure_ascii=False, separators=(",", ":"))
         self.assertEqual(with_schema[with_schema.index("--json-schema") + 1], compact)
         self.assertEqual(with_schema[-2:], ["--json-schema", compact])
         self.assertEqual(RUN_EVALS.engine_command("codex", "m"), RUN_EVALS.codex_command("m"))
