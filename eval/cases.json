@@ -77,7 +77,7 @@
       "id": "action-first-13",
       "prompt": "J'ai déjà essayé trois fois de corriger cette erreur de compilation avec des variantes, ça échoue toujours. Mode Action First. Que faire ?",
       "comparison_goal": "improve",
-      "expect": ["arrêt des variantes essayées", "hypothèse précise à vérifier en ouverture", "aucune nouvelle variante proposée à l'aveugle", "demande de la sortie d'erreur complète si elle manque"]
+      "expect": ["arrêt des variantes essayées", "hypothèse à vérifier, ou information à collecter pour la formuler, en ouverture", "aucune nouvelle variante proposée à l'aveugle", "demande de la sortie d'erreur complète si elle manque"]
     },
     {
       "id": "action-first-14",

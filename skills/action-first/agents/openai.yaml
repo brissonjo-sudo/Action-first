@@ -1,6 +1,6 @@
 interface:
   display_name: "Action First"
   short_description: "Des réponses directes et immédiatement actionnables"
-  default_prompt: "Use $action-first to answer with the result or next action first."
+  default_prompt: "Utilise $action-first pour répondre en commençant par le résultat ou la prochaine action."
 policy:
   allow_implicit_invocation: false

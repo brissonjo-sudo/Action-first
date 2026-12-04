@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-04
+
+- Skill : règle 9 arbitrée avec la règle 3 (au-delà de cinq éléments, regrouper ou prioriser, ne jamais retirer un élément demandé ou requis) ; `default_prompt` Codex en français.
+- Harness : moteur Claude (`run --engine claude`, `claude -p` isolé, prompt système neutre, modèle servi contrôlé), délais par appel, sorties d'échec dans `.failed`, `cases_json_sha256` contrôlé même avec `--allow-stale`.
+- Preuve : [`eval/evidence/2026-12-04-claude-run2`](eval/evidence/2026-12-04-claude-run2/) — barrière `pass`, 0 échec obligatoire, préférences 18/0/4 (Sonnet 5.5 répondant, Opus 5.5 et Fable 5.2 juges). La campagne n° 1 du même jour est conservée et rejetée pour biais.
 - `verify` contrôle désormais les empreintes SHA-256 des artefacts contre les fichiers actuels. L'option `--allow-stale` accepte explicitement une preuve dont les empreintes ne correspondent plus.
 - Les cas neutres n'injectent plus le corps du skill dans le harness.
 - Le harness désactive le chargement d'`AGENTS.md` (`project_doc_max_bytes=0`) dans les deux conditions.
@@ -11,7 +16,7 @@
 - CI : permissions en lecture seule et délai d'exécution limité.
 - Nouveaux cas d'évaluation : `action-first-11`, `action-first-12`, `action-first-13`, `action-first-14`.
 - Rapport d'audit : [`docs/audit/2026-12-04-audit.md`](docs/audit/2026-12-04-audit.md).
-- Connu : la campagne du 2026-09-21 (`eval/evidence/2026-09-21-final-pilot/`) ne correspond pas au `SKILL.md` livré. Empreinte déclarée : `1f57c1b9ebda8e5c8e12069ecacb145edf2600366c65c42358db6d9699c1b0c7`. Empreinte du fichier livré : `beb5fee2cc11d7a3aec5be1e53acd42314d528ff9c70e543666aaac15d1d3037`. Une nouvelle campagne est requise avant toute affirmation de validation comportementale.
+- La campagne du 2026-09-21 ne correspond pas au `SKILL.md` livré (empreinte `1f57c1b9…` déclarée, `beb5fee2…` livrée) : elle reste vérifiable avec `--allow-stale` mais n'atteste pas le skill.
 
 ## [0.1.0] - 2026-09-21
 

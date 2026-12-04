@@ -1,8 +1,8 @@
 # Kit de lancement
 
-> **Note (audit 2026-12-04)** : ces textes ne doivent pas affirmer une validation
-> comportementale tant qu'une nouvelle campagne n'a pas été menée sur le skill livré
-> (empreinte SHA-256 correspondante). La campagne du 2026-09-21 a été exécutée sur une
+> **Note (audit 2026-12-04)** : une campagne conforme au skill livré existe désormais
+> (`eval/evidence/2026-12-04-claude-run2`, modèles Claude uniquement). Toute affirmation
+> publique doit citer ses limites : un seul répondant, juges du même fournisseur. La campagne du 2026-09-21 a été exécutée sur une
 > variante non commitée du skill ; voir `eval/evidence/2026-09-21-final-pilot/README.md`.
 
 Ces textes sont des brouillons. Ne rien publier sans validation explicite.
