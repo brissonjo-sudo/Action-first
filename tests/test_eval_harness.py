@@ -137,13 +137,15 @@ class EvalHarnessTests(unittest.TestCase):
             for case in cases
         ]}
 
-    def _write_evidence(self, path: Path, skill_sha: str, cases_sha: str, cases: list) -> None:
+    def _write_evidence(self, path: Path, skill_sha: str, cases_sha: str, cases: list,
+                        extra_hashes: dict | None = None) -> None:
         mappings = {case["id"]: {"baseline": "A", "treatment": "B"} for case in cases}
         judgments = {"judge": self._passing_judgment(cases)}
         (path / "evidence.json").write_text(
             json.dumps(
                 {
-                    "artifact_hashes": {"skill_sha256": skill_sha, "cases_sha256": cases_sha},
+                    "artifact_hashes": {"skill_sha256": skill_sha, "cases_sha256": cases_sha,
+                                        **(extra_hashes or {})},
                     "cases": cases,
                     "models": {"respondent": "model", "judges": ["judge"]},
                     "blind_mappings": mappings,
@@ -277,7 +279,7 @@ class EvalHarnessTests(unittest.TestCase):
             RUN_EVALS.write_json(bank, {"cases": [case]})
             skill.write_text('---\ndescription: Description initiale\n---\nCorps', encoding="utf-8")
 
-            def fake_codex(prompt, model, trace, schema=None):
+            def fake_codex(engine, prompt, model, trace, schema=None, served=None):
                 response = json.dumps(self._passing_judgment([case])) if schema else "réponse"
                 trace.write_text(json.dumps({"type": "item.completed",
                                             "item": {"type": "agent_message", "text": response}}),
@@ -286,10 +288,10 @@ class EvalHarnessTests(unittest.TestCase):
 
             with mock.patch.multiple(RUN_EVALS, CASES_PATH=bank, SKILL_PATH=skill,
                                      RUNS_DIR=root / "runs", EVIDENCE_DIR=root / "evidence"), \
-                    mock.patch.object(RUN_EVALS, "codex_version", return_value="codex test") as version, \
-                    mock.patch.object(RUN_EVALS, "run_codex", side_effect=fake_codex) as codex, \
+                    mock.patch.object(RUN_EVALS, "engine_version", return_value="codex test") as version, \
+                    mock.patch.object(RUN_EVALS, "run_model", side_effect=fake_codex) as codex, \
                     contextlib.redirect_stdout(io.StringIO()):
-                args = Namespace(reuse_baseline_from=None, campaign_id="first",
+                args = Namespace(engine="codex", reuse_baseline_from=None, campaign_id="first",
                                  respondent="model", judges=["judge"], resume=False)
                 self.assertEqual(RUN_EVALS.execute(args), 0)
                 codex.reset_mock()
@@ -310,6 +312,10 @@ class EvalHarnessTests(unittest.TestCase):
                 version.return_value = "codex upgraded"
                 with self.assertRaisesRegex(ValueError, "témoin incompatible"):
                     RUN_EVALS.execute(args)
+                args.engine = "claude"
+                with self.assertRaisesRegex(ValueError, "témoin incompatible"):
+                    RUN_EVALS.execute(args)
+                args.engine = "codex"
                 version.return_value = "codex test"
                 codex.reset_mock()
                 self.assertEqual(RUN_EVALS.execute(args), 0)
@@ -334,6 +340,7 @@ class EvalHarnessTests(unittest.TestCase):
                 "Args",
                 (),
                 {
+                    "engine": "codex",
                     "reuse_baseline_from": source,
                     "campaign_id": "test",
                     "respondent": "model",
@@ -343,6 +350,96 @@ class EvalHarnessTests(unittest.TestCase):
             )()
             with self.assertRaisesRegex(ValueError, "banque de cas"):
                 RUN_EVALS.execute(args)
+
+    def test_claude_command_shape(self) -> None:
+        command = RUN_EVALS.engine_command("claude", "m")
+        self.assertEqual(command[:4], ["claude", "-p", "--model", "m"])
+        self.assertEqual(command[command.index("--tools") + 1], "")
+        self.assertEqual(command[command.index("--setting-sources") + 1], "")
+        for flag in ("--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"):
+            self.assertIn(flag, command)
+        self.assertNotIn("--json-schema", command)
+        self.assertEqual(command[-2:], ["--output-format", "json"])  # pas de prompt positionnel
+        with_schema = RUN_EVALS.engine_command("claude", "m", RUN_EVALS.SCHEMA_PATH)
+        compact = json.dumps(RUN_EVALS.read_json(RUN_EVALS.SCHEMA_PATH), ensure_ascii=False, separators=(",", ":"))
+        self.assertEqual(with_schema[with_schema.index("--json-schema") + 1], compact)
+        self.assertEqual(with_schema[-2:], ["--json-schema", compact])
+        self.assertEqual(RUN_EVALS.engine_command("codex", "m"), RUN_EVALS.codex_command("m"))
+
+    def test_extract_claude_result(self) -> None:
+        usage = {"modelUsage": {"alias": {"canonicalModel": "claude-x-1"}}}
+        text = json.dumps({"type": "result", "is_error": False, "result": "réponse", **usage})
+        self.assertEqual(RUN_EVALS.extract_claude_result(text, False), ("réponse", "claude-x-1"))
+        structured = json.dumps({"type": "result", "structured_output": {"cases": []}, "result": ""})
+        self.assertEqual(RUN_EVALS.extract_claude_result(structured, True), ('{"cases": []}', None))
+        with self.assertRaises(ValueError):
+            RUN_EVALS.extract_claude_result(json.dumps({"type": "result", "result": "x"}), True)
+        with self.assertRaises(ValueError):
+            RUN_EVALS.extract_claude_result(json.dumps({"type": "result", "is_error": True, "result": "x"}), False)
+        with self.assertRaises(ValueError):
+            RUN_EVALS.extract_claude_result(json.dumps({"type": "other", "result": "x"}), False)
+
+    def test_run_model_claude_uses_empty_cwd_and_records_served_model(self) -> None:
+        out = json.dumps({"type": "result", "result": "ok", "modelUsage": {"k": {"canonicalModel": "claude-served"}}})
+        completed = subprocess.CompletedProcess([], 0, out, "")
+        with tempfile.TemporaryDirectory() as temp_dir:
+            trace = Path(temp_dir) / "t.jsonl"
+            served: list[str] = []
+            with mock.patch.object(RUN_EVALS.subprocess, "run", return_value=completed) as mocked:
+                self.assertEqual(RUN_EVALS.run_model("claude", "prompt", "m", trace, served=served), "ok")
+            cwd = Path(mocked.call_args.kwargs["cwd"]).resolve()
+            self.assertNotIn(RUN_EVALS.ROOT.resolve(), [cwd, *cwd.parents])
+            self.assertEqual(mocked.call_args.kwargs["input"], "prompt")
+            self.assertEqual(served, ["claude-served"])
+            self.assertTrue(trace.exists())
+        codex_out = subprocess.CompletedProcess(
+            [], 0, '{"type":"item.completed","item":{"type":"agent_message","text":"ok"}}\n', "")
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with mock.patch.object(RUN_EVALS.subprocess, "run", return_value=codex_out) as mocked:
+                RUN_EVALS.run_model("codex", "p", "m", Path(temp_dir) / "t.jsonl")
+            self.assertEqual(mocked.call_args.kwargs["cwd"], RUN_EVALS.ROOT)
+
+    def test_failures_write_failed_file_and_no_trace(self) -> None:
+        cases = {
+            "exit": subprocess.CompletedProcess([], 1, "sortie", "erreur"),
+            "extraction": subprocess.CompletedProcess([], 0, json.dumps({"type": "result", "is_error": True}), ""),
+        }
+        for name, completed in cases.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as temp_dir:
+                trace = Path(temp_dir) / "t.jsonl"
+                with mock.patch.object(RUN_EVALS.subprocess, "run", return_value=completed):
+                    with self.assertRaises(RuntimeError):
+                        RUN_EVALS.run_model("claude", "p", "m", trace)
+                self.assertFalse(trace.exists())
+                self.assertFalse(trace.with_suffix(".pending").exists())
+                self.assertIn(completed.stdout, trace.with_suffix(".failed").read_text(encoding="utf-8"))
+
+    def test_engine_defaults_resolution(self) -> None:
+        self.assertEqual(RUN_EVALS.resolve_models("codex", None, None),
+                         (RUN_EVALS.DEFAULT_RESPONDENT, list(RUN_EVALS.DEFAULT_JUDGES)))
+        self.assertEqual(RUN_EVALS.resolve_models("claude", None, None),
+                         ("claude-sonnet-5-5", ["claude-opus-5-5", "claude-fable-5-2"]))
+        self.assertEqual(RUN_EVALS.resolve_models("claude", "r", ["j"]), ("r", ["j"]))
+        parsed = RUN_EVALS.build_parser().parse_args(["run", "--engine", "claude"])
+        self.assertEqual((parsed.engine, parsed.respondent, parsed.judges), ("claude", None, None))
+        self.assertEqual(RUN_EVALS.build_parser().parse_args(["run"]).engine, "codex")
+
+    def test_verify_rejects_tampered_cases_even_when_allowing_stale(self) -> None:
+        cases = RUN_EVALS.read_json(RUN_EVALS.CASES_PATH)["cases"]
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir)
+            self._write_evidence(path, RUN_EVALS.sha256_file(RUN_EVALS.SKILL_PATH),
+                                 RUN_EVALS.sha256_file(RUN_EVALS.CASES_PATH), cases[:-1],
+                                 {"cases_json_sha256": RUN_EVALS.json_digest(cases)})
+            code, output = self._run_verify(path, strict=False)
+        self.assertEqual(code, 1)
+        self.assertFalse(output["ok"])
+        self.assertIn("cases_json_sha256", output["error"])
+
+    def test_verify_v1_evidence_reports_cases_integrity_not_checkable(self) -> None:
+        code, output = self._run_verify(ROOT / "eval" / "evidence" / "2026-09-21-final-pilot", strict=False)
+        self.assertNotEqual(code, 1)
+        self.assertEqual(output["cases_integrity"], "non contrôlable (preuve v1)")
 
 
 if __name__ == "__main__":

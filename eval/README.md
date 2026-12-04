@@ -25,7 +25,7 @@ repartir sous un nouvel identifiant.
 
 Après une modification limitée au skill, `--reuse-baseline-from <preuve>` peut
 réutiliser les réponses témoins si la banque reste compatible et si le manifeste
-confirme le même répondant, la même version et configuration de Codex et les
+confirme le même répondant, le même moteur, la même version et configuration et les
 mêmes prompts témoins. Les attentes de jugement peuvent être précisées. Les
 réponses avec skill et les verdicts sont régénérés ; la provenance des témoins
 est inscrite dans le manifeste. Une preuve ancienne sans manifeste ne fournit
@@ -50,3 +50,27 @@ sécurité ou de complétude. Le score comparatif est publié séparément : une
 verte ne signifie ni adoption ni supériorité universelle. `--allow-stale` permet
 seulement de contrôler la cohérence interne d'une preuve historique ; il ne valide
 pas sa pertinence pour le skill courant ni ne permet de réutiliser ses réponses.
+
+## Moteur Claude
+
+```powershell
+python scripts/run_evals.py run --engine claude --campaign-id <id>
+```
+
+Le moteur Claude utilise la CLI Claude Code en mode `-p`, prompt par stdin, sortie
+`--output-format json`, dans un répertoire temporaire vide (aucun `CLAUDE.md` ni
+`AGENTS.md` du dépôt visible). L'isolation repose sur `--tools ""`, `--strict-mcp-config`,
+`--disable-slash-commands`, `--no-session-persistence` et `--setting-sources ""` ; les
+juges reçoivent le schéma via `--json-schema`. Sans `--respondent` ni `--judges`, les
+défauts sont `claude-sonnet-5-5` pour les réponses et `claude-opus-5-5` et
+`claude-fable-5-2` pour les juges. Le modèle réellement servi est inscrit dans
+`served_models` de la preuve.
+
+Une campagne uniquement Claude a un répondant et des juges du même fournisseur
+(Anthropic) : biais d'auto-préférence possible, juges non humains. Les témoins ne sont
+réutilisables qu'entre campagnes du même moteur. En cas d'échec d'un appel, la sortie
+brute est écrite dans `<trace>.failed` et jamais relue par `--resume`.
+
+Les preuves de schéma 2 portent `cases_json_sha256` : `verify` refuse une banque de cas
+altérée, même avec `--allow-stale`. Les preuves v1 signalent `cases_integrity` non
+contrôlable.

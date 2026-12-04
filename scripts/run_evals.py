@@ -9,6 +9,7 @@ import os
 import platform
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -23,6 +24,9 @@ EVIDENCE_DIR = ROOT / "eval" / "evidence"
 INSTALLED_SKILL_PATH = Path.home() / ".codex" / "skills" / "action-first" / "SKILL.md"
 DEFAULT_RESPONDENT = "gpt-5.6-sol"
 DEFAULT_JUDGES = ("gpt-6-astra", "gpt-5.5")
+CLAUDE_DEFAULT_RESPONDENT = "claude-sonnet-5-5"
+CLAUDE_DEFAULT_JUDGES = ("claude-opus-5-5", "claude-fable-5-2")
+ENGINES = ("codex", "claude")
 SEED = "action-first-v1"
 
 
@@ -95,29 +99,115 @@ def codex_command(model: str, schema: Path | None = None) -> list[str]:
     return command
 
 
-def run_codex(prompt: str, model: str, trace_path: Path, schema: Path | None = None) -> str:
+def claude_command(model: str, schema: Path | None = None) -> list[str]:
+    # Le prompt passe par stdin ; aucun outil, MCP, slash command, session ni réglage utilisateur.
+    command = [
+        "claude",
+        "-p",
+        "--model",
+        model,
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--setting-sources",
+        "",
+        "--output-format",
+        "json",
+    ]
+    if schema is not None:
+        compact = json.dumps(read_json(schema), ensure_ascii=False, separators=(",", ":"))
+        command.extend(["--json-schema", compact])
+    return command
+
+
+def engine_command(engine: str, model: str, schema: Path | None = None) -> list[str]:
+    if engine == "codex":
+        return codex_command(model, schema)
+    if engine == "claude":
+        return claude_command(model, schema)
+    raise ValueError(f"moteur inconnu: {engine}")
+
+
+def extract_claude_result(stdout: str, schema_expected: bool) -> tuple[str, str | None]:
+    """Extrait la réponse et le modèle servi de la sortie JSON unique de `claude -p`."""
+    payload = json.loads(stdout)
+    if not isinstance(payload, dict) or payload.get("type") != "result" or payload.get("is_error"):
+        raise ValueError("sortie Claude en erreur ou de type inattendu")
+    if schema_expected:
+        structured = payload.get("structured_output")
+        if not isinstance(structured, dict):
+            raise ValueError("structured_output absent de la sortie Claude")
+        final = json.dumps(structured, ensure_ascii=False)
+    else:
+        final = payload.get("result")
+        if not isinstance(final, str) or not final.strip():
+            raise ValueError("résultat absent de la sortie Claude")
+    served: str | None = None
+    usage = payload.get("modelUsage")
+    if isinstance(usage, dict):
+        for name, details in usage.items():
+            if isinstance(details, dict) and "canonicalModel" in details:
+                served = details["canonicalModel"] or name
+                break
+    return final, served
+
+
+def extract_response(engine: str, stdout: str, schema_expected: bool) -> tuple[str, str | None]:
+    if engine == "claude":
+        return extract_claude_result(stdout, schema_expected)
+    return extract_final_message(stdout), None
+
+
+def run_model(
+    engine: str,
+    prompt: str,
+    model: str,
+    trace_path: Path,
+    schema: Path | None = None,
+    served: list[str] | None = None,
+) -> str:
+    """Exécute un appel moteur ; `served` reçoit le modèle réellement servi, s'il est connu."""
     trace_path.parent.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
     env["PYTHONUTF8"] = "1"
-    result = subprocess.run(
-        codex_command(model, schema),
-        cwd=ROOT,
-        env=env,
-        input=prompt,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        check=False,
-    )
+    command = engine_command(engine, model, schema)
+    options: dict[str, Any] = {
+        "env": env,
+        "input": prompt,
+        "capture_output": True,
+        "text": True,
+        "encoding": "utf-8",
+        "errors": "replace",
+        "check": False,
+    }
+    if engine == "claude":
+        # Répertoire vide : ni CLAUDE.md ni AGENTS.md du dépôt ne sont visibles.
+        with tempfile.TemporaryDirectory() as empty_dir:
+            result = subprocess.run(command, cwd=empty_dir, **options)
+    else:
+        result = subprocess.run(command, cwd=ROOT, **options)
+    failed = trace_path.with_suffix(".failed")
     if result.returncode != 0:
-        raise RuntimeError(f"Codex a échoué ({model}): {result.stderr[-1000:]}")
-    final = extract_final_message(result.stdout)
+        failed.write_text(f"{result.stdout}\n--- stderr ---\n{result.stderr}", encoding="utf-8", newline="\n")
+        raise RuntimeError(f"{engine} a échoué ({model}): {result.stderr[-1000:]} (voir {failed})")
+    try:
+        final, served_model = extract_response(engine, result.stdout, schema is not None)
+    except (ValueError, json.JSONDecodeError) as exc:
+        failed.write_text(f"{result.stdout}\n--- stderr ---\n{result.stderr}", encoding="utf-8", newline="\n")
+        raise RuntimeError(f"sortie {engine} inexploitable ({model}): {exc} (voir {failed})") from exc
     # Une exécution interrompue ou un processus en échec ne publie pas de trace réutilisable.
     pending = trace_path.with_suffix(".pending")
     pending.write_text(result.stdout, encoding="utf-8", newline="\n")
     pending.replace(trace_path)
+    if served is not None and served_model:
+        served.append(served_model)
     return final
+
+
+def run_codex(prompt: str, model: str, trace_path: Path, schema: Path | None = None) -> str:
+    return run_model("codex", prompt, model, trace_path, schema)
 
 
 def skill_description(skill: str) -> str:
@@ -284,11 +374,34 @@ def json_digest(value: Any) -> str:
     return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
 
 
-def codex_version() -> str:
-    result = subprocess.run(["codex", "--version"], check=False, capture_output=True, text=True, encoding="utf-8")
+def engine_version(engine: str) -> str:
+    result = subprocess.run([engine, "--version"], check=False, capture_output=True, text=True, encoding="utf-8")
     if result.returncode != 0 or not result.stdout.strip():
-        raise RuntimeError("version de Codex introuvable")
+        raise RuntimeError(f"version de {engine} introuvable")
     return result.stdout.strip()
+
+
+def resolve_models(engine: str, respondent: str | None, judges: list[str] | None) -> tuple[str, list[str]]:
+    if engine == "claude":
+        defaults = (CLAUDE_DEFAULT_RESPONDENT, CLAUDE_DEFAULT_JUDGES)
+    else:
+        defaults = (DEFAULT_RESPONDENT, DEFAULT_JUDGES)
+    return respondent or defaults[0], list(judges) if judges else list(defaults[1])
+
+
+def limitations(engine: str) -> list[str]:
+    if engine == "claude":
+        judges = (
+            "Le répondant et les juges proviennent du même fournisseur (Anthropic) : "
+            "biais d'auto-préférence possible, et les juges ne sont pas des évaluateurs humains."
+        )
+    else:
+        judges = "Les juges sont des modèles OpenAI distincts, pas des évaluateurs humains."
+    return [
+        "Une campagne sur un seul modèle répondant ne démontre pas une généralisation inter-modèles.",
+        judges,
+        "La campagne mesure le comportement, pas l'adoption utilisateur.",
+    ]
 
 
 def campaign_manifest(
@@ -298,16 +411,18 @@ def campaign_manifest(
     hashes: dict[str, str],
 ) -> dict[str, Any]:
     runner_hash = sha256_file(Path(__file__))
-    version = codex_version()
+    engine = args.engine
     baseline = {
+        "engine": engine,
         "respondent": args.respondent,
-        "codex_version": version,
-        "command_sha256": json_digest(codex_command(args.respondent)),
+        "engine_version": engine_version(engine),
+        "command_sha256": json_digest(engine_command(engine, args.respondent)),
         "runner_sha256": runner_hash,
         "prompt_hashes": {c["id"]: json_digest(respondent_prompt(c, "baseline", skill)) for c in cases},
     }
     return {
         "manifest_version": 1,
+        "engine": engine,
         "artifact_hashes": hashes,
         "baseline": baseline,
         "treatment_prompt_hashes": {c["id"]: json_digest(respondent_prompt(c, "treatment", skill)) for c in cases},
@@ -335,8 +450,11 @@ def execute(args: argparse.Namespace) -> int:
     hashes = {
         "skill_sha256": hashlib.sha256(skill_bytes).hexdigest(),
         "cases_sha256": hashlib.sha256(case_bytes).hexdigest(),
+        "cases_json_sha256": json_digest(cases),
     }
     validate_cases(cases)
+    engine = args.engine
+    args.respondent, args.judges = resolve_models(engine, args.respondent, args.judges)
     prior = None
     if args.reuse_baseline_from is not None:
         prior = read_json(args.reuse_baseline_from / "evidence.json")
@@ -350,7 +468,7 @@ def execute(args: argparse.Namespace) -> int:
     reused_baseline_from: str | None = None
     if prior is not None:
         if prior["manifest"].get("baseline") != manifest["baseline"]:
-            raise ValueError("témoin incompatible : modèle, version Codex, configuration ou prompts différents")
+            raise ValueError("témoin incompatible : modèle, moteur, version, configuration ou prompts différents")
         reused_baselines = {case["id"]: prior["responses"][case["id"]]["baseline"] for case in cases}
         if any(not isinstance(response, str) or not response.strip() for response in reused_baselines.values()):
             raise ValueError("réponse témoin absente ou invalide dans la preuve source")
@@ -368,6 +486,8 @@ def execute(args: argparse.Namespace) -> int:
     responses: dict[str, dict[str, str]] = {}
     blinded: dict[str, dict[str, str]] = {}
     mappings: dict[str, dict[str, str]] = {}
+    respondent_served: list[str] = []
+    judge_served: dict[str, str] = {}
 
     for case in cases:
         responses[case["id"]] = {}
@@ -377,12 +497,14 @@ def execute(args: argparse.Namespace) -> int:
             if condition == "baseline" and case["id"] in reused_baselines:
                 responses[case["id"]][condition] = reused_baselines[case["id"]]
             elif args.resume and trace.exists() and trace.stat().st_size:
-                responses[case["id"]][condition] = extract_final_message(
-                    trace.read_text(encoding="utf-8")
-                )
+                # Seule la trace publiée est relue, jamais un fichier `.failed`.
+                text, served_model = extract_response(engine, trace.read_text(encoding="utf-8"), False)
+                responses[case["id"]][condition] = text
+                if served_model:
+                    respondent_served.append(served_model)
             else:
-                responses[case["id"]][condition] = run_codex(
-                    prompt, args.respondent, trace
+                responses[case["id"]][condition] = run_model(
+                    engine, prompt, args.respondent, trace, served=respondent_served
                 )
         first, second = blind_order(case["id"])
         blinded[case["id"]] = {"A": responses[case["id"]][first], "B": responses[case["id"]][second]}
@@ -391,7 +513,10 @@ def execute(args: argparse.Namespace) -> int:
     judgments: dict[str, dict[str, Any]] = {}
     for judge in args.judges:
         trace = run_dir / f"judge.{judge}.jsonl"
-        raw = run_codex(judge_prompt(cases, blinded), judge, trace, SCHEMA_PATH)
+        served: list[str] = []
+        raw = run_model(engine, judge_prompt(cases, blinded), judge, trace, SCHEMA_PATH, served=served)
+        if served:
+            judge_served[judge] = served[0]
         judgment = json.loads(raw)
         validate_judgment(cases, judgment)
         judgments[judge] = judgment
@@ -404,18 +529,18 @@ def execute(args: argparse.Namespace) -> int:
         "artifact_hashes": hashes,
         "manifest": manifest,
         "runner": {"python": sys.version.split()[0], "platform": platform.platform()},
-        "models": {"respondent": args.respondent, "judges": args.judges},
+        "models": {"engine": engine, "respondent": args.respondent, "judges": args.judges},
+        "served_models": (
+            {"respondent": sorted(set(respondent_served)), "judges": judge_served}
+            if engine == "claude" else None
+        ),
         "reused_baseline_from": reused_baseline_from,
         "cases": cases,
         "responses": responses,
         "blind_mappings": mappings,
         "judgments": judgments,
         "summary": summary,
-        "limitations": [
-            "Une campagne sur un seul modèle répondant ne démontre pas une généralisation inter-modèles.",
-            "Les juges sont des modèles OpenAI distincts, pas des évaluateurs humains.",
-            "La campagne mesure le comportement, pas l'adoption utilisateur.",
-        ],
+        "limitations": limitations(engine),
     }
     write_json(evidence_dir / "evidence.json", evidence)
     print(json.dumps({"ok": True, "evidence": str(evidence_dir), **summary}, ensure_ascii=False))
@@ -460,6 +585,10 @@ def verify(
     ):
         print(json.dumps({"ok": False, "error": "empreintes de preuve absentes ou invalides"}, ensure_ascii=False))
         return 1
+    declared_cases_digest = hashes.get("cases_json_sha256")
+    if declared_cases_digest is not None and declared_cases_digest != json_digest(evidence.get("cases")):
+        print(json.dumps({"ok": False, "error": "banque de cas de la preuve altérée (cases_json_sha256)"}, ensure_ascii=False))
+        return 1
     stale = stale_artifacts(evidence, skill_path, cases_path)
     if stale and strict:
         print(
@@ -480,11 +609,16 @@ def verify(
         if (manifest["artifact_hashes"] != hashes or manifest["judges"] != judges
                 or manifest["baseline"]["respondent"] != evidence["models"]["respondent"]):
             raise ValueError("manifeste incohérent avec la preuve")
+        engine = evidence["models"].get("engine")
+        if engine is not None and manifest.get("engine") != engine:
+            raise ValueError("moteur du manifeste incohérent avec la preuve")
     summary = summarize(cases, evidence["blind_mappings"], judgments)
     if summary != evidence["summary"]:
         print(json.dumps({"ok": False, "error": "résumé incohérent"}, ensure_ascii=False))
         return 1
     report: dict[str, Any] = {"ok": True, **summary}
+    if declared_cases_digest is None:
+        report["cases_integrity"] = "non contrôlable (preuve v1)"
     if stale:
         report["stale_artifacts"] = stale
     print(json.dumps(report, ensure_ascii=False))
@@ -495,8 +629,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
     run_parser = subparsers.add_parser("run")
-    run_parser.add_argument("--respondent", default=DEFAULT_RESPONDENT)
-    run_parser.add_argument("--judges", nargs="+", default=list(DEFAULT_JUDGES))
+    run_parser.add_argument("--engine", choices=ENGINES, default="codex")
+    run_parser.add_argument("--respondent", default=None, help="Défaut selon le moteur.")
+    run_parser.add_argument("--judges", nargs="+", default=None, help="Défaut selon le moteur.")
     run_parser.add_argument("--campaign-id")
     run_parser.add_argument(
         "--reuse-baseline-from",
