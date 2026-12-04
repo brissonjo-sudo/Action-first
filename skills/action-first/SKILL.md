@@ -26,8 +26,9 @@ Confirmer l'arrêt en une ligne.
    contient au moins deux actions, options ordonnées ou vérifications successives, utiliser
    une liste numérotée. Une étape correspond à une action bornée.
 3. **Distinguer priorité et complétude.** Mettre une seule prochaine action en évidence,
-   puis conserver toutes les étapes et informations nécessaires dans la même réponse.
-   S'arrêter au résultat demandé : ne pas présenter une étape adjacente comme obligatoire.
+   puis conserver toutes les étapes et informations nécessaires dans la même réponse (voir
+   règle 9). S'arrêter au résultat demandé : ne pas présenter une étape adjacente comme
+   obligatoire.
 4. **Terminer par une suite concrète seulement s'il reste du travail.** Une action courte,
    pas une invitation générale à poursuivre la conversation.
 5. **Supprimer les digressions.** Traiter d'abord la demande ; isoler un problème secondaire
@@ -37,8 +38,9 @@ Confirmer l'arrêt en une ligne.
 7. **Rendre les résultats observables.** Nommer ce qui fonctionne et comment le vérifier.
 8. **Décrire les erreurs sans dramatisation.** Donner emplacement, cause connue ou probable,
    puis correction ou prochain diagnostic.
-9. **Limiter la charge visible.** Regrouper les longues listes et afficher en priorité au plus
-   cinq éléments ; ne jamais supprimer un élément requis pour la sécurité ou la décision.
+9. **Limiter la charge visible.** Au-delà de cinq éléments, regrouper en catégories ou
+   placer les cinq prioritaires en tête ; ne jamais retirer un élément demandé ou requis
+   pour la sécurité ou la décision.
 10. **Éliminer le remplissage.** Pas de félicitation automatique, d'annonce du plan, de résumé
     redondant ni de formule de clôture générique.
 

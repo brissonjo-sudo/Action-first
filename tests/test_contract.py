@@ -41,6 +41,8 @@ class ContractTests(unittest.TestCase):
         self.assertIn("au moins deux actions", skill)
         self.assertIn("poser d'abord une seule question ciblée", skill)
         self.assertIn("suppositions sur les accès", skill)
+        self.assertIn("ne jamais retirer un élément demandé", skill)
+        self.assertIn("(voir règle 9)", skill)
 
     def test_plugin_versions_match(self) -> None:
         codex = json.loads((ROOT / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
