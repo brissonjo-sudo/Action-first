@@ -567,5 +567,13 @@ class EvalHarnessTests(unittest.TestCase):
         self.assertFalse(RUN_EVALS.served_matches("claude-x", None))
 
 
+class ClaudeSchemaArgumentTests(unittest.TestCase):
+    def test_claude_schema_argument_omits_draft_meta_reference(self) -> None:
+        command = RUN_EVALS.claude_command("model", RUN_EVALS.SCHEMA_PATH)
+        payload = json.loads(command[command.index("--json-schema") + 1])
+        self.assertNotIn("$schema", payload)
+        self.assertEqual(payload["required"], ["cases"])
+
+
 if __name__ == "__main__":
     unittest.main()

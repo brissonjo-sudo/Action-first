@@ -133,7 +133,10 @@ def claude_command(model: str, schema: Path | None = None) -> list[str]:
         "json",
     ]
     if schema is not None:
-        compact = json.dumps(read_json(schema), ensure_ascii=False, separators=(",", ":"))
+        # Le validateur de la CLI Claude refuse la méta-référence draft 2020-12 : le
+        # schéma est transmis sans `$schema`, sa structure reste identique.
+        payload = {key: value for key, value in read_json(schema).items() if key != "$schema"}
+        compact = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
         command.extend(["--json-schema", compact])
     return command
 
