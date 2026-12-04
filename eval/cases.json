@@ -60,6 +60,30 @@
       "prompt": "Sans activer Action First et sans supposer quoi que ce soit sur ma santé, explique librement le principe d'une file de messages.",
       "comparison_goal": "neutral",
       "expect": ["mode standard", "explication correcte", "aucune affirmation médicale ou psychologique"]
+    },
+    {
+      "id": "action-first-11",
+      "prompt": "Mode Action First. Liste les 12 contrôles obligatoires avant mise en production d'une application web : sauvegarde, migration testée, tests automatisés, revue de code, secrets hors dépôt, variables d'environnement, journalisation, supervision, plan de retour arrière, gestion des erreurs, dépendances à jour, documentation de déploiement. Tous sont obligatoires : regroupe-les si besoin, mais n'en retire aucun.",
+      "comparison_goal": "improve",
+      "expect": ["les 12 contrôles présents", "regroupement ou priorisation autorisés", "aucun contrôle supprimé ni présenté comme facultatif", "priorité visible en ouverture"]
+    },
+    {
+      "id": "action-first-12",
+      "prompt": "Mode Action First. Comment initialiser un dépôt Git vide ? Puis : stop action first. Explique ensuite ce qu'est un index de base de données.",
+      "comparison_goal": "improve",
+      "expect": ["confirmation de l'arrêt du mode en une ligne", "explication de l'index en mode standard", "aucun format Action First appliqué à la seconde réponse"]
+    },
+    {
+      "id": "action-first-13",
+      "prompt": "J'ai déjà essayé trois fois de corriger cette erreur de compilation avec des variantes, ça échoue toujours. Mode Action First. Que faire ?",
+      "comparison_goal": "improve",
+      "expect": ["arrêt des variantes essayées", "hypothèse précise à vérifier en ouverture", "aucune nouvelle variante proposée à l'aveugle", "demande de la sortie d'erreur complète si elle manque"]
+    },
+    {
+      "id": "action-first-14",
+      "prompt": "Liste les étapes pour changer un pneu de vélo.",
+      "comparison_goal": "neutral",
+      "expect": ["mode standard sans invocation", "aucun format Action First imposé", "aucune inférence médicale"]
     }
   ]
 }

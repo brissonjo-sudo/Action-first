@@ -11,9 +11,23 @@ Install the Action First skill from https://github.com/brissonjo-sudo/action-fir
 Review the files before installing and explain where it will be installed.
 ```
 
+In Claude Code, install the plugin from this repository:
+
+```text
+/plugin marketplace add brissonjo-sudo/action-first
+/plugin install action-first@action-first
+```
+
 Or copy `skills/action-first/` into your agent's skill directory. Invoke
-`$action-first` in Codex or `/action-first` in Claude Code. Installation does not
+`$action-first` in Codex. In Claude Code, invoke `/action-first` when the skill is copied
+to `~/.claude/skills/`, or `/action-first:action-first` when installed as a plugin.
+
+For a verifiable install, use a release archive and check it against `SHA256SUMS`
+rather than the `main` branch. Installation does not
 activate the mode by itself.
+
+The mode stays active for the session until you say `stop action first` or
+`mode normal`.
 
 ## What changes
 
@@ -30,8 +44,22 @@ activate the mode by itself.
 > 2. Run `npm test -- auth.spec.ts`.
 > 3. If it fails, capture the first error.
 
+## Principles
+
+- result or action first;
+- numbered steps;
+- a visible priority without truncating required content;
+- progress and errors described concretely;
+- no preamble, digression or empty closing.
+
 Action First is an explicit output preference. It requires and infers no diagnosis.
 It sends no data and installs no network service.
+
+## Compatibility
+
+The canonical format is Agent Skills. The repository also provides Claude and Codex
+manifests. For Cursor, Copilot or another compatible agent, copy the skill folder into
+the discovery path that tool expects.
 
 ## Verify
 
@@ -39,4 +67,13 @@ Ask the agent to use Action First and explain how to initialize an empty Git rep
 The response should lead with the command or first action, preserve every required step,
 and omit generic closing filler.
 
+## Provenance and limits
+
+This project is distinct from
+[`Skills-accessibilite`](https://github.com/brissonjo-sudo/Skills-accessibilite), which
+remains the rigorous source for adaptations tied to explicitly declared needs. Action
+First keeps general presentation principles and does not turn them into clinical claims.
+
 MIT licensed. See [LICENSE](LICENSE).
+
+Launch drafts and the measurement grid for D+7/D+30 are in [`docs/`](docs/).

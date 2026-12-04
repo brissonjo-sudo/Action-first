@@ -1,5 +1,11 @@
 # Installation
 
+## Archive de release
+
+Chaque release publie `action-first.zip` (dossier complet du skill, dont
+`agents/openai.yaml`) et `SHA256SUMS`. Vérifier l'empreinte avant d'extraire :
+`sha256sum -c SHA256SUMS`.
+
 ## Agent Skills
 
 Copier `skills/action-first/` dans le répertoire de skills reconnu par l'agent, puis
@@ -14,9 +20,15 @@ catalogue ou une installation de plugin compatible.
 
 ## Claude Code
 
-Le skill s'invoque avec `/action-first`. Sa description limite la sélection aux demandes
-explicites d'Action First ou de ce format. Le format Agent Skills commun ne fournit pas
-de verrou d'invocation portable équivalent à la politique Codex.
+Installation comme plugin : `/plugin marketplace add brissonjo-sudo/action-first`, puis
+`/plugin install action-first@action-first` (manifest `.claude-plugin/marketplace.json`).
+Le skill s'invoque alors avec `/action-first:action-first` ; copié dans
+`~/.claude/skills/`, il s'invoque avec `/action-first`.
+
+Sa description limite la sélection aux demandes explicites d'Action First ou de ce format.
+Claude Code propose le champ de frontmatter `disable-model-invocation: true`, qui réserve
+le skill à la commande `/` ; il n'est pas activé ici, car il empêcherait aussi l'activation
+par une demande en langage naturel (« Utilise Action First »). Codex ignore ce champ.
 
 ## Désactivation
 
