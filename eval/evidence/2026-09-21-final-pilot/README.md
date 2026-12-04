@@ -2,6 +2,8 @@
 
 ## Avertissement (audit 2026-12-04)
 
+- Preuve de remplacement pour le skill livré : `eval/evidence/2026-12-04-claude-run2/`.
+
 - L'empreinte SHA-256 du skill déclarée dans `evidence.json` est
   `1f57c1b9ebda8e5c8e12069ecacb145edf2600366c65c42358db6d9699c1b0c7`.
 - Le fichier `skills/action-first/SKILL.md` livré (tag 0.1.0, inchangé depuis) a pour
