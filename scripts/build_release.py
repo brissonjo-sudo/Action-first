@@ -14,6 +14,7 @@ DIST = ROOT / "dist"
 ARCHIVE_NAME = "action-first.zip"
 ARCHIVE = DIST / ARCHIVE_NAME
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)
+ZIP_CREATE_SYSTEM_UNIX = 3
 TEXT_SUFFIXES = {".md", ".yaml", ".yml", ".json", ".txt"}
 IGNORED_NAMES = {"__pycache__", ".DS_Store"}
 
@@ -32,12 +33,20 @@ def payload_for(path: Path) -> bytes:
 
 
 def skill_files() -> list[Path]:
-    """Tous les fichiers du skill, triés, sans caches ni métadonnées système."""
+    """Tous les fichiers du skill, sans caches ni métadonnées système.
+
+    Le tri porte sur le chemin relatif en notation POSIX, sensible à la casse :
+    trier des ``Path`` ignorerait la casse sous Windows et changerait l'ordre
+    des entrées, donc l'empreinte de l'archive.
+    """
     return sorted(
-        path
-        for path in SKILL_DIR.rglob("*")
-        if path.is_file()
-        and not IGNORED_NAMES.intersection(path.relative_to(SKILL_DIR).parts)
+        (
+            path
+            for path in SKILL_DIR.rglob("*")
+            if path.is_file()
+            and not IGNORED_NAMES.intersection(path.relative_to(SKILL_DIR).parts)
+        ),
+        key=lambda path: path.relative_to(SKILL_DIR).as_posix(),
     )
 
 
@@ -50,6 +59,8 @@ def build(dist: Path = DIST) -> tuple[Path, str]:
             info = zipfile.ZipInfo(name, FIXED_TIME)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
+            # zipfile inscrit 0 (MS-DOS) sous Windows et 3 (Unix) ailleurs.
+            info.create_system = ZIP_CREATE_SYSTEM_UNIX
             archive.writestr(info, payload_for(path))
     digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
     (dist / "SHA256SUMS").write_text(

@@ -67,6 +67,18 @@ class ContractTests(unittest.TestCase):
         self.assertIn("action-first/agents/openai.yaml", names)
         self.assertIn("allow_implicit_invocation: false", config)
 
+    def test_release_archive_metadata_is_platform_independent(self) -> None:
+        module = load_build_release()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            archive_path, _ = module.build(Path(temp_dir))
+            with zipfile.ZipFile(archive_path) as archive:
+                infos = archive.infolist()
+        names = [info.filename for info in infos]
+        self.assertEqual(names, sorted(names))
+        self.assertLess(names.index("action-first/SKILL.md"), names.index("action-first/agents/openai.yaml"))
+        for info in infos:
+            self.assertEqual(info.create_system, 3, info.filename)
+
     def test_release_payload_normalizes_line_endings(self) -> None:
         module = load_build_release()
         with tempfile.TemporaryDirectory() as temp_dir:
