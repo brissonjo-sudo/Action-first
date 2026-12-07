@@ -13,6 +13,7 @@
 - `.gitattributes` impose LF pour garder des empreintes identiques sous Windows.
 - Ajout de `.claude-plugin/marketplace.json` et des instructions d'installation Claude Code (`/action-first:action-first` en plugin).
 - L'archive de release inclut le dossier complet du skill, dont `agents/openai.yaml`.
+- Archive identique sous Windows et Linux : entrées triées par chemin POSIX sensible à la casse et champ ZIP « système d'origine » fixé à Unix (3). Sous Windows, l'ordre des entrées et ce champ changeaient l'empreinte.
 - CI : permissions en lecture seule et délai d'exécution limité.
 - Nouveaux cas d'évaluation : `action-first-11`, `action-first-12`, `action-first-13`, `action-first-14`.
 - Rapport d'audit : [`docs/audit/2026-12-04-audit.md`](docs/audit/2026-12-04-audit.md).
