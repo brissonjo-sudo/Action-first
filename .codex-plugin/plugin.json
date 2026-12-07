@@ -1,6 +1,6 @@
 {
   "name": "action-first",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Action-first output shaping: result first, numbered steps, visible progress, no filler.",
   "author": {
     "name": "brissonjo-sudo",

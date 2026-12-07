@@ -32,4 +32,10 @@ jobs:
             echo "$out"
             echo "$out" | python -c 'import json,sys; r=json.load(sys.stdin); sys.exit(0 if r["ok"] and r["promotion_gate"]=="fail" else 1)'
           done
+      - run: python scripts/run_evals.py verify eval/evidence/2026-12-cross-v013-codex
+      - name: Intégrité de la preuve Claude 0.1.3 (barrière fail attendue)
+        run: |
+          out=$(python scripts/run_evals.py verify eval/evidence/2026-12-cross-v013-claude || true)
+          echo "$out"
+          echo "$out" | python -c 'import json,sys; r=json.load(sys.stdin); sys.exit(0 if r["ok"] and r["promotion_gate"]=="fail" else 1)'
       - run: python scripts/cross_report.py eval/evidence/2026-12-cross-claude eval/evidence/2026-12-cross-codex --json-only > /dev/null || [ $? -eq 2 ]

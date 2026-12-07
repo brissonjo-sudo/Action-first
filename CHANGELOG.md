@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-07
+
+- Skill : « en détail », « explique » ou « compare » interdit de retirer une condition ou une nuance (regrouper reste permis) ; après trois échecs, demander la sortie d'erreur complète avant toute modification.
+- Preuves : [`2026-12-cross-v013-codex`](eval/evidence/2026-12-cross-v013-codex/) (barrière `pass`, 32/0/12) et [`2026-12-cross-v013-claude`](eval/evidence/2026-12-cross-v013-claude/) (barrière **`fail`**, 33/6/5), quatre juges de deux fournisseurs. Détail et limites : [`docs/audit/2026-12-07-cross-vendor.md`](docs/audit/2026-12-07-cross-vendor.md).
+- Les preuves antérieures (`2026-12-04-claude-run2`, `2026-12-cross-*`) ne correspondent plus au `SKILL.md` livré : elles restent vérifiables avec `--allow-stale`.
+- CI : preuve Codex 0.1.3 vérifiée strictement ; preuve Claude 0.1.3 contrôlée en intégrité (barrière `fail` attendue).
+
 ## [0.1.2] - 2026-12-07
 
 - Harness : juges multi-moteurs (`--judges claude:claude-opus-5-5 codex:gpt-6-astra`, un modèle seul reste sur le moteur du répondant) ; preuve au format v4 (clés canoniques `moteur:modèle`, versions de moteur et empreintes de commande par juge dans le manifeste, `agentic_items`) ; `verify` accepte les formats v1 à v4.

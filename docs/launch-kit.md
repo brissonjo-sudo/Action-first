@@ -1,6 +1,9 @@
 # Kit de lancement
 
-> **Note (2026-12-07)** : la campagne croisée Claude/OpenAI (`docs/audit/2026-12-07-cross-vendor.md`)
+> **Note (2026-12-07, 0.1.3)** : barrière franchie avec le répondant Codex, pas avec Claude
+> (`docs/audit/2026-12-07-cross-vendor.md`). Ne pas annoncer l'efficacité comme validée.
+>
+> **Note (2026-12-07, 0.1.2)** : la campagne croisée Claude/OpenAI (`docs/audit/2026-12-07-cross-vendor.md`)
 > montre une préférence nette pour le skill (60 votes contre 8) mais une barrière de complétude
 > non franchie avec des juges OpenAI. Ne pas annoncer l'efficacité comme validée.
 >

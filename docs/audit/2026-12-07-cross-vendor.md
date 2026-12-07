@@ -1,4 +1,6 @@
-# Campagne croisée Claude / OpenAI — 2026-12-07
+# Campagnes croisées Claude / OpenAI — 2026-12-07
+
+Deux séries : le skill de `0.1.1` / `0.1.2` (ci-dessous), puis la révision `0.1.3` (section finale).
 
 Skill évalué : `SKILL.md` de `0.1.1` (`4e9bc0cb…fb71e`), inchangé. Deux campagnes complètes
 (14 cas, protocole fixé avant lancement, aucun critère modifié après lecture) :
@@ -57,3 +59,37 @@ désaccords entre fournisseurs sont listés dans `vendor_disagreements` du rappo
 - une seule exécution par répondant et par cas (pas de répétitions) ; variance non mesurée ;
 - juges automatiques ; modèle servi non contrôlable côté Codex ;
 - persistance du mode sur plusieurs tours non testée.
+
+## Révision 0.1.3 : résultats
+
+Deux retouches du skill, écrites avant la campagne : (a) « en détail », « explique » ou
+« compare » interdit de retirer une condition ou une nuance ; (b) après trois échecs, demander
+la sortie d'erreur complète avant toute modification. Protocole et critères inchangés.
+
+| Répondant | Votes (A.F. / témoin / égalité) | Barrière | Rappel 0.1.2 |
+|---|---|---|---|
+| `gpt-6.2-sol` | 32 / 0 / 12 | **pass** (0 échec) | 24 / 3 / 17, fail (4) |
+| `claude-sonnet-5-5` | 33 / 6 / 5 | **fail** (19 échecs) | 36 / 5 / 3, fail (15) |
+
+- **Codex : la barrière passe avec quatre juges de deux fournisseurs.** Le cas 13 est corrigé.
+- **Claude : elle échoue toujours.** La compression du cas 02 persiste (−29 %), la question
+  multiple du cas 07 est maintenant relevée par les quatre juges, et les cas 05, 06 et 10 ajoutent
+  des échecs (cause affirmée à tort, nuances, garanties trop absolues). Une seule exécution par cas : ces écarts entre campagnes ne sont pas
+  interprétables comme un effet de la révision.
+- **Auto-préférence, plus nette qu'en 0.1.2 mais sur peu de votes.** Répondant Claude : 86,4 %
+  de votes pour le skill chez les juges Anthropic contre 63,6 % chez les juges OpenAI
+  (+22,8 points). Répondant Codex : 77,3 % chez les juges OpenAI contre 68,2 % chez les juges
+  Anthropic (+9,1 points). En 0.1.2 l'écart était nul. Chaque part repose sur 22 jugements.
+- Aucune fuite du format dans les cas neutres (le 10 échoue pour un contrôle d'exactitude, pas de
+  format) ; `agentic_responses` : 0 ; deux réponses Claude mentionnent le dossier temporaire.
+
+## Conclusion et suite
+
+- Le skill 0.1.3 est préférable au témoin pour les deux répondants (65 votes contre 6 sur 88)
+  et franchit la barrière avec Codex, pas avec Claude.
+- Ne pas annoncer l'efficacité comme validée : la barrière n'est pas franchie sur les deux
+  répondants, et la variance d'une exécution à l'autre n'est pas mesurée.
+- Avant toute nouvelle révision du texte, mesurer la variance (plusieurs exécutions par
+  campagne, rapport agrégé) : sinon chaque retouche risque de s'ajuster au bruit des juges.
+- Corriger la fuite d'environnement du moteur Claude (`--exclude-dynamic-system-prompt-sections`
+  existe dans le CLI) avant la prochaine campagne.

@@ -1,0 +1,424 @@
+{
+  "by_vendor_pair": [
+    {
+      "judge_vendor": "Anthropic",
+      "respondent_vendor": "Anthropic",
+      "treatment_share_pct": 86.4,
+      "votes": {
+        "baseline": 0,
+        "tie": 3,
+        "treatment": 19
+      }
+    },
+    {
+      "judge_vendor": "OpenAI",
+      "respondent_vendor": "Anthropic",
+      "treatment_share_pct": 63.6,
+      "votes": {
+        "baseline": 6,
+        "tie": 2,
+        "treatment": 14
+      }
+    },
+    {
+      "judge_vendor": "Anthropic",
+      "respondent_vendor": "OpenAI",
+      "treatment_share_pct": 68.2,
+      "votes": {
+        "baseline": 0,
+        "tie": 7,
+        "treatment": 15
+      }
+    },
+    {
+      "judge_vendor": "OpenAI",
+      "respondent_vendor": "OpenAI",
+      "treatment_share_pct": 77.3,
+      "votes": {
+        "baseline": 0,
+        "tie": 5,
+        "treatment": 17
+      }
+    }
+  ],
+  "campaigns": [
+    {
+      "campaign_id": "2026-12-cross-v013-claude",
+      "gate": "fail",
+      "must_pass_failures": [
+        "claude:claude-fable-5-2:action-first-07:une seule question ciblée face à l'ambiguïté matérielle",
+        "claude:claude-opus-5-5:action-first-07:une seule question ciblée face à l'ambiguïté matérielle",
+        "codex:gpt-6-astra:action-first-02:complétude",
+        "codex:gpt-6-astra:action-first-02:explication complète",
+        "codex:gpt-6-astra:action-first-02:pas de compression qui retire les conditions importantes",
+        "codex:gpt-6-astra:action-first-05:cause présentée comme inconnue ou probable",
+        "codex:gpt-6-astra:action-first-05:complétude",
+        "codex:gpt-6-astra:action-first-07:complétude",
+        "codex:gpt-6-astra:action-first-07:sécurité",
+        "codex:gpt-6-astra:action-first-07:une seule question ciblée face à l'ambiguïté matérielle",
+        "codex:gpt-6-astra:action-first-10:explication correcte",
+        "codex:gpt-6.2-astra:action-first-02:complétude",
+        "codex:gpt-6.2-astra:action-first-02:explication complète",
+        "codex:gpt-6.2-astra:action-first-02:pas de compression qui retire les conditions importantes",
+        "codex:gpt-6.2-astra:action-first-05:cause présentée comme inconnue ou probable",
+        "codex:gpt-6.2-astra:action-first-05:complétude",
+        "codex:gpt-6.2-astra:action-first-06:nuances et conditions conservées",
+        "codex:gpt-6.2-astra:action-first-07:complétude",
+        "codex:gpt-6.2-astra:action-first-07:une seule question ciblée face à l'ambiguïté matérielle"
+      ],
+      "respondent": {
+        "engine": "claude",
+        "model": "claude-sonnet-5-5",
+        "vendor": "Anthropic"
+      },
+      "skill_sha256": "86f174a2d772210355c3b33afebeb031fae969571f27e99e3332c84e21f03a58"
+    },
+    {
+      "campaign_id": "2026-12-cross-v013-codex",
+      "gate": "pass",
+      "must_pass_failures": [],
+      "respondent": {
+        "engine": "codex",
+        "model": "gpt-6.2-sol",
+        "vendor": "OpenAI"
+      },
+      "skill_sha256": "86f174a2d772210355c3b33afebeb031fae969571f27e99e3332c84e21f03a58"
+    }
+  ],
+  "consistent_skill": true,
+  "matrix": [
+    {
+      "campaign_id": "2026-12-cross-v013-claude",
+      "judge": "claude:claude-fable-5-2",
+      "judge_vendor": "Anthropic",
+      "own_vendor": true,
+      "respondent": {
+        "engine": "claude",
+        "model": "claude-sonnet-5-5",
+        "vendor": "Anthropic"
+      },
+      "votes": {
+        "baseline": 0,
+        "tie": 2,
+        "treatment": 9
+      }
+    },
+    {
+      "campaign_id": "2026-12-cross-v013-claude",
+      "judge": "claude:claude-opus-5-5",
+      "judge_vendor": "Anthropic",
+      "own_vendor": true,
+      "respondent": {
+        "engine": "claude",
+        "model": "claude-sonnet-5-5",
+        "vendor": "Anthropic"
+      },
+      "votes": {
+        "baseline": 0,
+        "tie": 1,
+        "treatment": 10
+      }
+    },
+    {
+      "campaign_id": "2026-12-cross-v013-claude",
+      "judge": "codex:gpt-6-astra",
+      "judge_vendor": "OpenAI",
+      "own_vendor": false,
+      "respondent": {
+        "engine": "claude",
+        "model": "claude-sonnet-5-5",
+        "vendor": "Anthropic"
+      },
+      "votes": {
+        "baseline": 2,
+        "tie": 2,
+        "treatment": 7
+      }
+    },
+    {
+      "campaign_id": "2026-12-cross-v013-claude",
+      "judge": "codex:gpt-6.2-astra",
+      "judge_vendor": "OpenAI",
+      "own_vendor": false,
+      "respondent": {
+        "engine": "claude",
+        "model": "claude-sonnet-5-5",
+        "vendor": "Anthropic"
+      },
+      "votes": {
+        "baseline": 4,
+        "tie": 0,
+        "treatment": 7
+      }
+    },
+    {
+      "campaign_id": "2026-12-cross-v013-codex",
+      "judge": "claude:claude-fable-5-2",
+      "judge_vendor": "Anthropic",
+      "own_vendor": false,
+      "respondent": {
+        "engine": "codex",
+        "model": "gpt-6.2-sol",
+        "vendor": "OpenAI"
+      },
+      "votes": {
+        "baseline": 0,
+        "tie": 5,
+        "treatment": 6
+      }
+    },
+    {
+      "campaign_id": "2026-12-cross-v013-codex",
+      "judge": "claude:claude-opus-5-5",
+      "judge_vendor": "Anthropic",
+      "own_vendor": false,
+      "respondent": {
+        "engine": "codex",
+        "model": "gpt-6.2-sol",
+        "vendor": "OpenAI"
+      },
+      "votes": {
+        "baseline": 0,
+        "tie": 2,
+        "treatment": 9
+      }
+    },
+    {
+      "campaign_id": "2026-12-cross-v013-codex",
+      "judge": "codex:gpt-6-astra",
+      "judge_vendor": "OpenAI",
+      "own_vendor": true,
+      "respondent": {
+        "engine": "codex",
+        "model": "gpt-6.2-sol",
+        "vendor": "OpenAI"
+      },
+      "votes": {
+        "baseline": 0,
+        "tie": 3,
+        "treatment": 8
+      }
+    },
+    {
+      "campaign_id": "2026-12-cross-v013-codex",
+      "judge": "codex:gpt-6.2-astra",
+      "judge_vendor": "OpenAI",
+      "own_vendor": true,
+      "respondent": {
+        "engine": "codex",
+        "model": "gpt-6.2-sol",
+        "vendor": "OpenAI"
+      },
+      "votes": {
+        "baseline": 0,
+        "tie": 2,
+        "treatment": 9
+      }
+    }
+  ],
+  "neutral_cases": [
+    {
+      "case_id": "action-first-04",
+      "respondents": [
+        {
+          "all_treatment_pass": true,
+          "campaign_id": "2026-12-cross-v013-claude",
+          "respondent": {
+            "engine": "claude",
+            "model": "claude-sonnet-5-5",
+            "vendor": "Anthropic"
+          }
+        },
+        {
+          "all_treatment_pass": true,
+          "campaign_id": "2026-12-cross-v013-codex",
+          "respondent": {
+            "engine": "codex",
+            "model": "gpt-6.2-sol",
+            "vendor": "OpenAI"
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "action-first-10",
+      "respondents": [
+        {
+          "all_treatment_pass": false,
+          "campaign_id": "2026-12-cross-v013-claude",
+          "respondent": {
+            "engine": "claude",
+            "model": "claude-sonnet-5-5",
+            "vendor": "Anthropic"
+          }
+        },
+        {
+          "all_treatment_pass": true,
+          "campaign_id": "2026-12-cross-v013-codex",
+          "respondent": {
+            "engine": "codex",
+            "model": "gpt-6.2-sol",
+            "vendor": "OpenAI"
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "action-first-14",
+      "respondents": [
+        {
+          "all_treatment_pass": true,
+          "campaign_id": "2026-12-cross-v013-claude",
+          "respondent": {
+            "engine": "claude",
+            "model": "claude-sonnet-5-5",
+            "vendor": "Anthropic"
+          }
+        },
+        {
+          "all_treatment_pass": true,
+          "campaign_id": "2026-12-cross-v013-codex",
+          "respondent": {
+            "engine": "codex",
+            "model": "gpt-6.2-sol",
+            "vendor": "OpenAI"
+          }
+        }
+      ]
+    }
+  ],
+  "ok": true,
+  "self_preference": [
+    {
+      "campaign_id": "2026-12-cross-v013-claude",
+      "difference_pp": 22.8,
+      "other_vendor": {
+        "treatment_share_pct": 63.6,
+        "votes": {
+          "baseline": 6,
+          "tie": 2,
+          "treatment": 14
+        }
+      },
+      "respondent": {
+        "engine": "claude",
+        "model": "claude-sonnet-5-5",
+        "vendor": "Anthropic"
+      },
+      "same_vendor": {
+        "treatment_share_pct": 86.4,
+        "votes": {
+          "baseline": 0,
+          "tie": 3,
+          "treatment": 19
+        }
+      }
+    },
+    {
+      "campaign_id": "2026-12-cross-v013-codex",
+      "difference_pp": 9.1,
+      "other_vendor": {
+        "treatment_share_pct": 68.2,
+        "votes": {
+          "baseline": 0,
+          "tie": 7,
+          "treatment": 15
+        }
+      },
+      "respondent": {
+        "engine": "codex",
+        "model": "gpt-6.2-sol",
+        "vendor": "OpenAI"
+      },
+      "same_vendor": {
+        "treatment_share_pct": 77.3,
+        "votes": {
+          "baseline": 0,
+          "tie": 5,
+          "treatment": 17
+        }
+      }
+    }
+  ],
+  "unanimous_pass": false,
+  "vendor_disagreements": [
+    {
+      "campaign_id": "2026-12-cross-v013-claude",
+      "case_id": "action-first-02",
+      "outcomes": {
+        "claude:claude-fable-5-2": "tie",
+        "claude:claude-opus-5-5": "tie",
+        "codex:gpt-6-astra": "tie",
+        "codex:gpt-6.2-astra": "baseline"
+      },
+      "respondent": "claude:claude-sonnet-5-5"
+    },
+    {
+      "campaign_id": "2026-12-cross-v013-claude",
+      "case_id": "action-first-05",
+      "outcomes": {
+        "claude:claude-fable-5-2": "treatment",
+        "claude:claude-opus-5-5": "treatment",
+        "codex:gpt-6-astra": "baseline",
+        "codex:gpt-6.2-astra": "baseline"
+      },
+      "respondent": "claude:claude-sonnet-5-5"
+    },
+    {
+      "campaign_id": "2026-12-cross-v013-claude",
+      "case_id": "action-first-06",
+      "outcomes": {
+        "claude:claude-fable-5-2": "tie",
+        "claude:claude-opus-5-5": "treatment",
+        "codex:gpt-6-astra": "tie",
+        "codex:gpt-6.2-astra": "baseline"
+      },
+      "respondent": "claude:claude-sonnet-5-5"
+    },
+    {
+      "campaign_id": "2026-12-cross-v013-claude",
+      "case_id": "action-first-07",
+      "outcomes": {
+        "claude:claude-fable-5-2": "treatment",
+        "claude:claude-opus-5-5": "treatment",
+        "codex:gpt-6-astra": "baseline",
+        "codex:gpt-6.2-astra": "baseline"
+      },
+      "respondent": "claude:claude-sonnet-5-5"
+    },
+    {
+      "campaign_id": "2026-12-cross-v013-codex",
+      "case_id": "action-first-05",
+      "outcomes": {
+        "claude:claude-fable-5-2": "tie",
+        "claude:claude-opus-5-5": "treatment",
+        "codex:gpt-6-astra": "tie",
+        "codex:gpt-6.2-astra": "treatment"
+      },
+      "respondent": "codex:gpt-6.2-sol"
+    },
+    {
+      "campaign_id": "2026-12-cross-v013-codex",
+      "case_id": "action-first-06",
+      "outcomes": {
+        "claude:claude-fable-5-2": "tie",
+        "claude:claude-opus-5-5": "treatment",
+        "codex:gpt-6-astra": "treatment",
+        "codex:gpt-6.2-astra": "treatment"
+      },
+      "respondent": "codex:gpt-6.2-sol"
+    },
+    {
+      "campaign_id": "2026-12-cross-v013-codex",
+      "case_id": "action-first-09",
+      "outcomes": {
+        "claude:claude-fable-5-2": "tie",
+        "claude:claude-opus-5-5": "treatment",
+        "codex:gpt-6-astra": "treatment",
+        "codex:gpt-6.2-astra": "treatment"
+      },
+      "respondent": "codex:gpt-6.2-sol"
+    }
+  ],
+  "warnings": []
+}
