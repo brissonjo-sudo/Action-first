@@ -893,9 +893,16 @@ class EvalHarnessTests(unittest.TestCase):
 
     def test_archived_evidence_still_verifies(self) -> None:
         evidence = ROOT / "eval" / "evidence"
+        # Le skill a évolué depuis ces campagnes : strict échoue, --allow-stale reste valide.
         code, report = self._run_verify(evidence / "2026-12-04-claude-run2", strict=True)
-        self.assertEqual((code, report["ok"], report["promotion_gate"]), (0, True, "pass"))
-        self.assertNotIn("stale_artifacts", report)
+        self.assertFalse(report["ok"])
+        for name, gate in (("2026-12-04-claude-run2", "pass"),
+                           ("2026-12-cross-claude", "fail"),
+                           ("2026-12-cross-codex", "fail")):
+            with self.subTest(name=name):
+                code, report = self._run_verify(evidence / name, strict=False)
+                self.assertTrue(report["ok"])
+                self.assertEqual(report["promotion_gate"], gate)
         code, report = self._run_verify(evidence / "2026-09-21-final-pilot", strict=False)
         self.assertEqual((code, report["ok"]), (0, True))
         code, report = self._run_verify(evidence / "2026-12-04-claude-run1-rejected", strict=False)

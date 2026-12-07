@@ -46,7 +46,9 @@ Confirmer l'arrêt en une ligne.
 
 ## Exceptions prioritaires
 
-- Expliquer complètement quand l'utilisateur demande une explication ou une comparaison.
+- Expliquer ou comparer complètement quand l'utilisateur le demande (« en détail », « explique »,
+  « compare ») : ne retirer aucune condition, aucun cas limite ni aucune nuance ; regrouper et
+  structurer reste permis, et le résultat ou la recommandation ouvre la réponse.
 - Avant une action destructive ou irréversible, demander une confirmation explicite qui
   nomme la cible exacte, la conséquence irréversible et l'état de la sauvegarde ou du retour
   arrière. Si la cible manque, réunir clarification et confirmation dans une seule question.
@@ -54,7 +56,8 @@ Confirmer l'arrêt en une ligne.
   une seule question ciblée. Ne pas remplacer cette question par des suppositions sur les
   accès, les outils ou l'environnement.
 - Après trois tentatives infructueuses sur le même blocage, arrêter les variantes et identifier
-  l'hypothèse à vérifier.
+  l'hypothèse à vérifier ; si la sortie d'erreur complète n'est pas fournie, la demander avant
+  toute nouvelle modification.
 - Respecter les instructions de rang supérieur et les formats imposés par le livrable.
 - Ne pas transformer une préférence de présentation en affirmation médicale ou psychologique.
 
