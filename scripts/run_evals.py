@@ -22,11 +22,14 @@ SCHEMA_PATH = ROOT / "eval" / "judge.schema.json"
 RUNS_DIR = ROOT / "eval" / "runs"
 EVIDENCE_DIR = ROOT / "eval" / "evidence"
 INSTALLED_SKILL_PATH = Path.home() / ".codex" / "skills" / "action-first" / "SKILL.md"
-DEFAULT_RESPONDENT = "gpt-5.6-sol"
-DEFAULT_JUDGES = ("gpt-6-astra", "gpt-5.5")
+# `gpt-5.5` est refusé par Codex avec un compte ChatGPT : défauts vérifiés fonctionnels.
+DEFAULT_RESPONDENT = "gpt-6.2-sol"
+DEFAULT_JUDGES = ("gpt-6-astra", "gpt-6.2-astra")
 CLAUDE_DEFAULT_RESPONDENT = "claude-sonnet-5-5"
 CLAUDE_DEFAULT_JUDGES = ("claude-opus-5-5", "claude-fable-5-2")
 ENGINES = ("codex", "claude")
+VENDORS = {"codex": "OpenAI", "claude": "Anthropic"}
+NON_TOOL_ITEM_TYPES = ("agent_message", "reasoning")
 SEED = "action-first-v1"
 RESPONSE_TIMEOUT_S = 900
 JUDGE_TIMEOUT_S = 1800
@@ -110,6 +113,16 @@ def extract_final_message(trace: str) -> str:
     return messages[-1]
 
 
+# Remplace le prompt système agentique de Claude Code, identique dans les deux conditions :
+# sans lui, le modèle tente des appels d'outils et décrit l'environnement temporaire
+# (campagne 2026-12-04-claude-run1, rejetée pour ce biais).
+CLAUDE_SYSTEM_PROMPT = (
+    "Tu es un assistant de développement logiciel. Tu n'as accès à aucun outil, fichier, "
+    "commande ni environnement : réponds uniquement par du texte, à partir des seules "
+    "informations fournies dans la conversation."
+)
+
+
 def codex_command(model: str, schema: Path | None = None) -> list[str]:
     command = [
         "codex",
@@ -127,6 +140,10 @@ def codex_command(model: str, schema: Path | None = None) -> list[str]:
         # chargé dans aucune des deux conditions.
         "-c",
         "project_doc_max_bytes=0",
+        # Même texte neutre que pour Claude, ajouté comme message `developer` (clé
+        # `developer_instructions` de config.toml) pour décourager l'usage d'outils.
+        "-c",
+        f"developer_instructions={json.dumps(CLAUDE_SYSTEM_PROMPT, ensure_ascii=False)}",
         "-m",
         model,
     ]
@@ -134,16 +151,6 @@ def codex_command(model: str, schema: Path | None = None) -> list[str]:
         command.extend(["--output-schema", str(schema)])
     command.append("-")
     return command
-
-
-# Remplace le prompt système agentique de Claude Code, identique dans les deux conditions :
-# sans lui, le modèle tente des appels d'outils et décrit l'environnement temporaire
-# (campagne 2026-12-04-claude-run1, rejetée pour ce biais).
-CLAUDE_SYSTEM_PROMPT = (
-    "Tu es un assistant de développement logiciel. Tu n'as accès à aucun outil, fichier, "
-    "commande ni environnement : réponds uniquement par du texte, à partir des seules "
-    "informations fournies dans la conversation."
-)
 
 
 def claude_command(model: str, schema: Path | None = None) -> list[str]:
@@ -217,6 +224,34 @@ def extract_response(engine: str, stdout: str, schema_expected: bool) -> tuple[s
     return extract_final_message(stdout), None
 
 
+def count_agentic_items(engine: str, trace: str) -> int:
+    """Compte les items Codex terminés autres que message ou raisonnement (outils, fichiers, MCP…).
+
+    Un nombre non nul signale que le modèle a utilisé des outils : biais possible, comme
+    dans la campagne Claude rejetée. Claude est lancé sans outil : toujours 0.
+    """
+    if engine != "codex":
+        return 0
+    count = 0
+    for line in trace.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        item = event.get("item") if isinstance(event, dict) else None
+        if (isinstance(event, dict) and event.get("type") == "item.completed"
+                and isinstance(item, dict) and item.get("type") not in NON_TOOL_ITEM_TYPES):
+            count += 1
+    return count
+
+
+def trace_agentic_items(engine: str, trace_path: Path) -> int | None:
+    try:
+        return count_agentic_items(engine, trace_path.read_text(encoding="utf-8", errors="replace"))
+    except FileNotFoundError:
+        return None
+
+
 def run_model(
     engine: str,
     prompt: str,
@@ -242,12 +277,10 @@ def run_model(
     }
     failed = trace_path.with_suffix(".failed")
     try:
-        if engine == "claude":
-            # Répertoire vide : ni CLAUDE.md ni AGENTS.md du dépôt ne sont visibles.
-            with tempfile.TemporaryDirectory() as empty_dir:
-                result = subprocess.run(command, cwd=empty_dir, **options)
-        else:
-            result = subprocess.run(command, cwd=ROOT, **options)
+        # Répertoire vide pour les deux moteurs : ni CLAUDE.md ni AGENTS.md du dépôt,
+        # ni fichier du dépôt, ne sont visibles.
+        with tempfile.TemporaryDirectory() as empty_dir:
+            result = subprocess.run(command, cwd=empty_dir, **options)
     except subprocess.TimeoutExpired as exc:
         failed.write_text(
             f"{_text(exc.stdout)}\n--- stderr ---\n{_text(exc.stderr)}", encoding="utf-8", newline="\n"
@@ -380,11 +413,51 @@ def validate_cases(cases: list[dict[str, Any]]) -> None:
         raise ValueError("banque de cas vide ou identifiants en double")
 
 
-def validate_judges(judges: list[str]) -> None:
+def split_judge(spec: str) -> tuple[str, str]:
+    """Découpe une spécification canonique `moteur:modèle`."""
+    engine, separator, model = spec.partition(":") if isinstance(spec, str) else ("", "", "")
+    if not separator or engine not in ENGINES or not model.strip() or model != model.strip():
+        raise ValueError(f"juge non canonique ou moteur inconnu : {spec!r}")
+    return engine, model
+
+
+def canonical_judge(spec: str, default_engine: str) -> str:
+    """`modèle` seul : même moteur que le répondant ; `moteur:modèle` : moteur explicite."""
+    if not isinstance(spec, str) or not spec.strip():
+        raise ValueError("spécification de juge vide ou invalide")
+    spec = spec.strip()
+    if ":" not in spec:
+        return f"{default_engine}:{spec}"
+    engine, _, model = spec.partition(":")
+    if engine not in ENGINES:
+        raise ValueError(f"moteur de juge inconnu : {engine!r} (attendu : {', '.join(ENGINES)})")
+    if not model.strip():
+        raise ValueError(f"modèle de juge absent : {spec!r}")
+    return f"{engine}:{model.strip()}"
+
+
+def canonical_judges(judges: list[str], default_engine: str) -> list[str]:
+    result = [canonical_judge(judge, default_engine) for judge in judges]
+    duplicates = sorted({judge for judge in result if result.count(judge) > 1})
+    if duplicates:
+        raise ValueError(f"juges en double après normalisation : {', '.join(duplicates)}")
+    return result
+
+
+def judge_trace_name(spec: str) -> str:
+    # Pas de « : » dans un nom de fichier (Windows).
+    engine, model = split_judge(spec)
+    return f"judge.{engine}.{model}.jsonl"
+
+
+def validate_judges(judges: list[str], *, canonical: bool = False) -> None:
     if (not isinstance(judges, list) or not judges
             or any(not isinstance(judge, str) or not judge.strip() for judge in judges)
             or len(judges) != len(set(judges))):
         raise ValueError("liste des juges vide ou invalide")
+    if canonical:
+        for judge in judges:
+            split_judge(judge)
 
 
 def summarize(
@@ -459,20 +532,32 @@ def resolve_models(engine: str, respondent: str | None, judges: list[str] | None
         defaults = (CLAUDE_DEFAULT_RESPONDENT, CLAUDE_DEFAULT_JUDGES)
     else:
         defaults = (DEFAULT_RESPONDENT, DEFAULT_JUDGES)
-    return respondent or defaults[0], list(judges) if judges else list(defaults[1])
+    # Juges canonisés en `moteur:modèle` ; un modèle seul hérite du moteur du répondant.
+    return (
+        respondent or defaults[0],
+        canonical_judges(list(judges) if judges else list(defaults[1]), engine),
+    )
 
 
-def limitations(engine: str) -> list[str]:
-    if engine == "claude":
-        judges = (
+def limitations(engine: str, judges: list[str] | None = None) -> list[str]:
+    judge_engines = {split_judge(judge)[0] for judge in judges} if judges else {engine}
+    vendors = sorted({VENDORS[engine]} | {VENDORS[judge_engine] for judge_engine in judge_engines})
+    if len(vendors) > 1:
+        judges_text = (
+            f"Le répondant et les juges proviennent de fournisseurs différents ({' et '.join(vendors)}) : "
+            "le jugement inter-fournisseurs réduit le biais d'auto-préférence sans le supprimer, "
+            "et les juges ne sont pas des évaluateurs humains."
+        )
+    elif engine == "claude":
+        judges_text = (
             "Le répondant et les juges proviennent du même fournisseur (Anthropic) : "
             "biais d'auto-préférence possible, et les juges ne sont pas des évaluateurs humains."
         )
     else:
-        judges = "Les juges sont des modèles OpenAI distincts, pas des évaluateurs humains."
+        judges_text = "Les juges sont des modèles OpenAI distincts, pas des évaluateurs humains."
     return [
         "Une campagne sur un seul modèle répondant ne démontre pas une généralisation inter-modèles.",
-        judges,
+        judges_text,
         "La campagne mesure le comportement, pas l'adoption utilisateur.",
     ]
 
@@ -485,21 +570,28 @@ def campaign_manifest(
 ) -> dict[str, Any]:
     runner_hash = sha256_file(Path(__file__))
     engine = args.engine
+    judge_pairs = [split_judge(judge) for judge in args.judges]
+    engine_versions = {name: engine_version(name) for name in sorted({engine, *(e for e, _ in judge_pairs)})}
     baseline = {
         "engine": engine,
         "respondent": args.respondent,
-        "engine_version": engine_version(engine),
+        "engine_version": engine_versions[engine],
         "command_sha256": json_digest(engine_command(engine, args.respondent)),
         "runner_sha256": runner_hash,
         "prompt_hashes": {c["id"]: json_digest(respondent_prompt(c, "baseline", skill)) for c in cases},
     }
     return {
-        "manifest_version": 1,
+        "manifest_version": 2,
         "engine": engine,
+        "engine_versions": engine_versions,
         "artifact_hashes": hashes,
         "baseline": baseline,
         "treatment_prompt_hashes": {c["id"]: json_digest(respondent_prompt(c, "treatment", skill)) for c in cases},
         "judges": args.judges,
+        "judge_command_sha256": {
+            judge: json_digest(engine_command(judge_engine, judge_model, SCHEMA_PATH))
+            for judge, (judge_engine, judge_model) in zip(args.judges, judge_pairs, strict=True)
+        },
         "judge_schema_sha256": sha256_file(SCHEMA_PATH),
     }
 
@@ -517,7 +609,7 @@ def prepare_campaign(run_dir: Path, manifest: dict[str, Any], resume: bool) -> N
 
 def evidence_schema(evidence: dict[str, Any]) -> int:
     version = evidence.get("schema_version")
-    if type(version) is not int or version not in (1, 2, 3):
+    if type(version) is not int or version not in (1, 2, 3, 4):
         raise ValueError(f"version du schéma de preuve non prise en charge : {version!r}")
     if version == 1 and ("manifest" in evidence or "engine" in evidence.get("models", {})):
         raise ValueError("champs incompatibles avec une preuve historique de schéma 1")
@@ -606,7 +698,7 @@ def execute(args: argparse.Namespace) -> int:
             raise ValueError("la banque de cas diffère de la preuve source")
         if not isinstance(prior.get("manifest"), dict):
             raise ValueError("preuve source sans manifeste : régénérer les témoins")
-    validate_judges(args.judges)
+    validate_judges(args.judges, canonical=True)
     manifest = campaign_manifest(args, cases, skill, hashes)
     reused_baselines: dict[str, str] = {}
     reused_baseline_from: str | None = None
@@ -623,8 +715,9 @@ def execute(args: argparse.Namespace) -> int:
             prior_served = respondent_provenance(prior.get("served_models"), args.respondent)
         reused_baselines = {case["id"]: prior["responses"][case["id"]]["baseline"] for case in cases}
         reused_baseline_from = prior.get("campaign_id", str(args.reuse_baseline_from))
-    if engine == "claude" and any(
-        not model.startswith("claude-") for model in (args.respondent, *args.judges)
+    if any(
+        model_engine == "claude" and not model.startswith("claude-")
+        for model_engine, model in ((engine, args.respondent), *(split_judge(j) for j in args.judges))
     ):
         raise ValueError("moteur Claude : utiliser des identifiants de modèle complets, pas des alias")
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%M-%SZ")
@@ -641,15 +734,20 @@ def execute(args: argparse.Namespace) -> int:
     blinded: dict[str, dict[str, str]] = {}
     mappings: dict[str, dict[str, str]] = {}
     respondent_served = list(prior_served)
-    judge_served: dict[str, str] = {}
+    judge_served: dict[str, str | None] = {}
+    agentic_items: dict[str, dict[str, int | None]] = {}
 
     for case in cases:
         responses[case["id"]] = {}
+        agentic_items[case["id"]] = {}
         for condition in ("baseline", "treatment"):
             trace = run_dir / f"{case['id']}.{condition}.jsonl"
             prompt = respondent_prompt(case, condition, skill)
             if condition == "baseline" and case["id"] in reused_baselines:
                 responses[case["id"]][condition] = reused_baselines[case["id"]]
+                # Inconnu (None) si la preuve source est antérieure au schéma 4.
+                known = (prior.get("agentic_items") or {}).get(case["id"], {}).get("baseline")
+                agentic_items[case["id"]][condition] = known if isinstance(known, int) else None
                 continue
             cached = resume_response(engine, args.respondent, trace) if args.resume else None
             if cached is not None:
@@ -661,6 +759,7 @@ def execute(args: argparse.Namespace) -> int:
                 responses[case["id"]][condition] = run_model(
                     engine, prompt, args.respondent, trace, served=respondent_served
                 )
+            agentic_items[case["id"]][condition] = trace_agentic_items(engine, trace)
         first, second = blind_order(case["id"])
         blinded[case["id"]] = {"A": responses[case["id"]][first], "B": responses[case["id"]][second]}
         mappings[case["id"]] = {first: "A", second: "B"}
@@ -668,21 +767,23 @@ def execute(args: argparse.Namespace) -> int:
     judgments: dict[str, dict[str, Any]] = {}
     judging_input = judge_prompt(cases, blinded)
     for judge in args.judges:
-        trace = run_dir / f"judge.{judge}.jsonl"
+        judge_engine, judge_model = split_judge(judge)
+        trace = run_dir / judge_trace_name(judge)
         served: list[str] = []
-        raw = run_model(engine, judging_input, judge, trace, SCHEMA_PATH, served=served)
-        if served:
-            judge_served[judge] = served[0]
+        raw = run_model(judge_engine, judging_input, judge_model, trace, SCHEMA_PATH, served=served)
+        # Codex ne rapporte pas de modèle servi : None, accepté par verify pour ce moteur seul.
+        judge_served[judge] = served[0] if served else None
         judgment = json.loads(raw)
         validate_judgment(cases, judgment)
         judgments[judge] = judgment
 
     summary = summarize(cases, mappings, judgments)
-    served_models: dict[str, Any] | None = None
-    if engine == "claude":
-        served_models = {"respondent": sorted(set(respondent_served)), "judges": judge_served}
+    served_models = {"respondent": sorted(set(respondent_served)), "judges": judge_served}
+    agentic_responses = sum(
+        count for pair in agentic_items.values() for count in pair.values() if isinstance(count, int)
+    )
     evidence = {
-        "schema_version": 3,
+        "schema_version": 4,
         "judge_input_sha256": json_digest(judging_input),
         "campaign_id": campaign_id,
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -691,16 +792,21 @@ def execute(args: argparse.Namespace) -> int:
         "runner": {"python": sys.version.split()[0], "platform": platform.platform()},
         "models": {"engine": engine, "respondent": args.respondent, "judges": args.judges},
         "served_models": served_models,
+        "agentic_items": agentic_items,
         "reused_baseline_from": reused_baseline_from,
         "cases": cases,
         "responses": responses,
         "blind_mappings": mappings,
         "judgments": judgments,
         "summary": summary,
-        "limitations": limitations(engine),
+        "limitations": limitations(engine, args.judges),
     }
     write_json(evidence_dir / "evidence.json", evidence)
-    print(json.dumps({"ok": True, "evidence": str(evidence_dir), **summary}, ensure_ascii=False))
+    if agentic_responses:
+        print(f"AVERTISSEMENT : {agentic_responses} réponse(s) avec items agentiques (outils, fichiers…) : "
+              "biais possible, voir agentic_items dans la preuve.", file=sys.stderr)
+    print(json.dumps({"ok": True, "evidence": str(evidence_dir), **summary,
+                      "agentic_responses": agentic_responses}, ensure_ascii=False))
     return 0 if summary["promotion_gate"] == "pass" else 2
 
 
@@ -723,6 +829,50 @@ def stale_artifacts(
     if evidence["cases"] != read_json(cases_path)["cases"]:
         stale.append({"artifact": "cases", "declared": "banque de cas de la preuve", "current": "banque de cas courante"})
     return stale
+
+
+def check_v4_fields(evidence: dict[str, Any], judges: list[str]) -> None:
+    """Contrôles propres au schéma 4 : moteurs par juge, versions, modèles servis, items agentiques."""
+    engine = evidence["models"]["engine"]
+    manifest = evidence["manifest"]
+    used = {engine, *(split_judge(judge)[0] for judge in judges)}
+    versions = manifest.get("engine_versions")
+    if (not isinstance(versions, dict) or set(versions) != used
+            or any(not isinstance(value, str) or not value.strip() for value in versions.values())
+            or manifest["baseline"].get("engine_version") != versions[engine]):
+        raise ValueError("versions des moteurs absentes ou incohérentes dans le manifeste")
+    commands = manifest.get("judge_command_sha256")
+    if (not isinstance(commands, dict) or set(commands) != set(judges)
+            or any(not isinstance(value, str) or len(value) != 64
+                   or any(c not in "0123456789abcdef" for c in value) for value in commands.values())):
+        raise ValueError("empreintes des commandes des juges absentes ou invalides dans le manifeste")
+    served = evidence.get("served_models")
+    if not isinstance(served, dict):
+        raise ValueError("served_models absent de la preuve")
+    if engine == "claude":
+        respondent_provenance(served, evidence["models"]["respondent"])
+    elif served.get("respondent") != []:
+        raise ValueError("modèle servi du répondant inattendu pour un moteur sans provenance")
+    judge_served = served.get("judges")
+    if not isinstance(judge_served, dict) or set(judge_served) != set(judges):
+        raise ValueError("modèles servis des juges absents ou différents des modèles demandés")
+    for judge in judges:
+        judge_engine, judge_model = split_judge(judge)
+        if judge_engine == "claude":
+            valid = served_matches(judge_model, judge_served[judge])
+        else:
+            valid = judge_served[judge] is None
+        if not valid:
+            raise ValueError(f"modèle servi du juge absent ou différent du modèle demandé : {judge}")
+    agentic = evidence.get("agentic_items")
+    if agentic is not None:
+        case_ids = {case["id"] for case in evidence["cases"]}
+        if (not isinstance(agentic, dict) or set(agentic) != case_ids
+                or any(not isinstance(pair, dict) or set(pair) != {"baseline", "treatment"}
+                       or any(count is not None and (type(count) is not int or count < 0)
+                              for count in pair.values())
+                       for pair in agentic.values())):
+            raise ValueError("agentic_items invalide dans la preuve")
 
 
 def verify(
@@ -759,7 +909,7 @@ def verify(
         return 1
     cases = evidence["cases"]
     judges = evidence["models"]["judges"]
-    validate_judges(judges)
+    validate_judges(judges, canonical=version >= 4)
     judgments = evidence["judgments"]
     if set(judgments) != set(judges):
         raise ValueError("les verdicts ne couvrent pas exactement les juges déclarés")
@@ -776,7 +926,9 @@ def verify(
         if manifest.get("engine") != engine or manifest["baseline"].get("engine") != engine:
             raise ValueError("moteur du manifeste incohérent avec la preuve")
         checked_judge_input(cases, evidence, bound=version >= 3)
-    if evidence["models"].get("engine") == "claude":
+    if version >= 4:
+        check_v4_fields(evidence, judges)
+    elif evidence["models"].get("engine") == "claude":
         served = evidence.get("served_models")
         respondent_provenance(served, evidence["models"]["respondent"])
         judge_served = served.get("judges")
@@ -804,7 +956,11 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser = subparsers.add_parser("run")
     run_parser.add_argument("--engine", choices=ENGINES, default="codex")
     run_parser.add_argument("--respondent", default=None, help="Défaut selon le moteur.")
-    run_parser.add_argument("--judges", nargs="+", default=None, help="Défaut selon le moteur.")
+    run_parser.add_argument(
+        "--judges", nargs="+", default=None,
+        help="Juges `moteur:modèle` (ex. claude:claude-opus-5-5 codex:gpt-6-astra) ; un modèle seul "
+        "utilise le moteur du répondant. Défaut selon le moteur.",
+    )
     run_parser.add_argument("--campaign-id")
     run_parser.add_argument(
         "--reuse-baseline-from",

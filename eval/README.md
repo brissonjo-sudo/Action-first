@@ -36,9 +36,16 @@ sans son corps ni consigne explicite de désactivation. Cela simule sa disponibi
 et permet d'observer un éventuel déclenchement spontané ; ce n'est pas un test
 du mécanisme natif de sélection des skills par Codex.
 
-Par défaut, les réponses utilisent `gpt-5.6-sol` et les juges `gpt-6-astra` et
-`gpt-5.5`. La commande est en lecture seule, éphémère et réutilise l'authentification
-locale de Codex. Pour vérifier une preuve existante sans appeler de modèle :
+Par défaut, les réponses utilisent `gpt-6.2-sol` et les juges `gpt-6-astra` et
+`gpt-6.2-astra` (l'ancien juge `gpt-5.5` est refusé par Codex avec un compte ChatGPT).
+La commande est en lecture seule, éphémère et réutilise l'authentification locale de
+Codex. Chaque appel Codex, répondant comme juge, s'exécute depuis un répertoire
+temporaire vide (comme Claude : aucun fichier ni `AGENTS.md` du dépôt visible), avec
+`--skip-git-repo-check`, `--ephemeral`, `--ignore-user-config`, `--ignore-rules` et
+`project_doc_max_bytes=0`. Le même texte neutre que pour Claude est ajouté via
+`-c developer_instructions=...` (clé `developer_instructions` de `config.toml`, message
+de rôle `developer`) pour décourager l'usage d'outils ; contrairement à Claude, il
+s'ajoute aux instructions de base de Codex au lieu de les remplacer. Pour vérifier une preuve existante sans appeler de modèle :
 
 ```powershell
 python scripts/run_evals.py verify eval/evidence/<campagne>
@@ -84,7 +91,7 @@ co-édités. Sous Windows, préférer le `claude.exe` natif : les shims `.cmd` d
 altérer l'argument `--json-schema`. Chaque appel est borné par un délai (900 s pour une
 réponse, 1800 s pour un juge) ; un dépassement écrit la sortie partielle dans `.failed`.
 
-Les nouvelles preuves utilisent le schéma 3 : `cases_json_sha256` est obligatoire
+Depuis le schéma 3 (repris par le schéma 4, voir plus bas) : `cases_json_sha256` est obligatoire
 même avec `--allow-stale`. `verify` exige une paire de réponses par cas et vérifie
 `judge_input_sha256`, l’empreinte de l’entrée réellement préparée pour les juges
 (cas, attentes et réponses après application des correspondances à l’aveugle).
@@ -95,3 +102,45 @@ du juge. Une v2 doit porter `cases_json_sha256` en mode strict ; sans cette empr
 seul `--allow-stale` permet un contrôle historique, signalé comme incomplet. Les
 versions inconnues et les preuves Claude avec provenance du répondant partielle
 sont refusées.
+
+## Juges inter-fournisseurs
+
+`--judges` accepte des spécifications `moteur:modèle` ; un modèle seul utilise le moteur
+du répondant (comportement historique). Une campagne dont le répondant utilise un moteur
+et dont les juges en utilisent d'autres s'obtient avec une campagne normale par répondant,
+jugée par les mêmes juges :
+
+```powershell
+python scripts/run_evals.py run --engine claude --respondent claude-sonnet-5-5 `
+  --judges claude:claude-opus-5-5 claude:claude-fable-5-2 codex:gpt-6-astra codex:gpt-6.2-astra `
+  --campaign-id <id-claude>
+python scripts/run_evals.py run --engine codex --respondent gpt-6.2-sol `
+  --judges claude:claude-opus-5-5 claude:claude-fable-5-2 codex:gpt-6-astra codex:gpt-6.2-astra `
+  --campaign-id <id-codex>
+```
+
+Un préfixe de moteur inconnu ou deux juges identiques après normalisation sont refusés.
+Chaque juge appelle son propre moteur (commande, délai et contrôle du modèle servi).
+Un juge Claude exige un modèle servi correspondant ; Codex ne rapporte pas de modèle
+servi, donc `served_models.judges` vaut `null` pour un juge Codex et `verify` n'accepte
+`null` que pour un juge Codex. Le manifeste enregistre `engine_versions` (une version par
+moteur utilisé) et `judge_command_sha256` (une empreinte de commande par juge) ;
+`--resume` compare le manifeste complet, donc changer le moteur ou le modèle d'un juge
+l'invalide. Les limites publiées dépendent des fournisseurs réunis : avec des juges de
+plusieurs fournisseurs, le biais d'auto-préférence est réduit mais pas supprimé.
+
+## Preuve de schéma 4
+
+Les nouvelles preuves utilisent le schéma 4 (`verify` lit toujours les schémas 1 à 3) :
+
+- `models.judges`, les clés de `judgments`, celles de `served_models.judges` et
+  `manifest.judges` sont des spécifications canoniques `moteur:modèle` ;
+- `served_models` est toujours présent (`respondent` vide pour un répondant Codex) ;
+- `manifest.engine_versions` et `manifest.judge_command_sha256` (voir ci-dessus) ;
+- `agentic_items` : `{cas: {baseline: n, treatment: n}}`, nombre d'items Codex terminés
+  autres que `agent_message` et `reasoning` (`command_execution`, `file_change`,
+  `mcp_tool_call`…), donc de signes d'usage d'outils. Toujours 0 pour Claude (lancé sans
+  outil) ; `null` pour un témoin réutilisé depuis une preuve antérieure au schéma 4.
+  Ces comptes n'influencent ni `summary` ni `verify` ; `run` affiche le total dans
+  `agentic_responses` (et un avertissement sur stderr s'il est non nul). Un total non nul
+  invite à écarter la campagne, comme la campagne Claude `2026-12-04-claude-run1-rejected`.

@@ -401,9 +401,16 @@ class EvalHarnessTests(unittest.TestCase):
         codex_out = subprocess.CompletedProcess(
             [], 0, '{"type":"item.completed","item":{"type":"agent_message","text":"ok"}}\n', "")
         with tempfile.TemporaryDirectory() as temp_dir:
-            with mock.patch.object(RUN_EVALS.subprocess, "run", return_value=codex_out) as mocked:
+            seen: list = []
+
+            def fake_run(command, **kwargs):
+                seen.append((Path(kwargs["cwd"]).is_dir(), os.listdir(kwargs["cwd"]), kwargs["cwd"]))
+                return codex_out
+
+            with mock.patch.object(RUN_EVALS.subprocess, "run", side_effect=fake_run):
                 RUN_EVALS.run_model("codex", "p", "m", Path(temp_dir) / "t.jsonl")
-            self.assertEqual(mocked.call_args.kwargs["cwd"], RUN_EVALS.ROOT)
+            self.assertEqual([(exists, listing) for exists, listing, _ in seen], [(True, [])])
+            self.assertNotEqual(Path(seen[0][2]).resolve(), RUN_EVALS.ROOT.resolve())
 
     def test_failures_write_failed_file_and_no_trace(self) -> None:
         cases = {
@@ -421,11 +428,13 @@ class EvalHarnessTests(unittest.TestCase):
                 self.assertIn(completed.stdout, trace.with_suffix(".failed").read_text(encoding="utf-8"))
 
     def test_engine_defaults_resolution(self) -> None:
+        self.assertEqual(RUN_EVALS.DEFAULT_RESPONDENT, "gpt-6.2-sol")
+        self.assertEqual(RUN_EVALS.DEFAULT_JUDGES, ("gpt-6-astra", "gpt-6.2-astra"))
         self.assertEqual(RUN_EVALS.resolve_models("codex", None, None),
-                         (RUN_EVALS.DEFAULT_RESPONDENT, list(RUN_EVALS.DEFAULT_JUDGES)))
+                         ("gpt-6.2-sol", ["codex:gpt-6-astra", "codex:gpt-6.2-astra"]))
         self.assertEqual(RUN_EVALS.resolve_models("claude", None, None),
-                         ("claude-sonnet-5-5", ["claude-opus-5-5", "claude-fable-5-2"]))
-        self.assertEqual(RUN_EVALS.resolve_models("claude", "r", ["j"]), ("r", ["j"]))
+                         ("claude-sonnet-5-5", ["claude:claude-opus-5-5", "claude:claude-fable-5-2"]))
+        self.assertEqual(RUN_EVALS.resolve_models("claude", "r", ["j"]), ("r", ["claude:j"]))
         parsed = RUN_EVALS.build_parser().parse_args(["run", "--engine", "claude"])
         self.assertEqual((parsed.engine, parsed.respondent, parsed.judges), ("claude", None, None))
         self.assertEqual(RUN_EVALS.build_parser().parse_args(["run"]).engine, "codex")
@@ -488,7 +497,10 @@ class EvalHarnessTests(unittest.TestCase):
             evidence_dir = root / "evidence" / "c"
             evidence = RUN_EVALS.read_json(evidence_dir / "evidence.json")
             self.assertEqual(evidence["served_models"]["respondent"], ["claude-resp-20261201"])
-            self.assertEqual(set(evidence["served_models"]["judges"]), {"claude-j1", "claude-j2"})
+            self.assertEqual(evidence["schema_version"], 4)
+            self.assertEqual(evidence["models"]["judges"], ["claude:claude-j1", "claude:claude-j2"])
+            self.assertEqual(set(evidence["served_models"]["judges"]),
+                             {"claude:claude-j1", "claude:claude-j2"})
             code, _ = self._run_verify(evidence_dir, strict=True)
             self.assertEqual(code, 0)
 
@@ -512,9 +524,9 @@ class EvalHarnessTests(unittest.TestCase):
                 self._run_verify(evidence_dir, strict=True)
 
             broken = json.loads(json.dumps(evidence))
-            broken["served_models"]["judges"]["claude-j1"] = "autre-modele"
+            broken["served_models"]["judges"]["claude:claude-j1"] = "autre-modele"
             RUN_EVALS.write_json(evidence_dir / "evidence.json", broken)
-            with self.assertRaisesRegex(ValueError, "juges"):
+            with self.assertRaisesRegex(ValueError, "du juge absent"):
                 self._run_verify(evidence_dir, strict=True)
 
     def test_execute_claude_rejects_served_model_mismatch(self) -> None:
@@ -573,8 +585,7 @@ class EvalHarnessTests(unittest.TestCase):
                         self._run_verify(path, strict=True)
             for schema in (2, 3):
                 with self.subTest(schema=schema):
-                    broken = json.loads(json.dumps(evidence))
-                    broken["schema_version"] = schema
+                    broken = self._downgrade(evidence, schema)
                     del broken["artifact_hashes"]["cases_json_sha256"]
                     del broken["manifest"]["artifact_hashes"]["cases_json_sha256"]
                     RUN_EVALS.write_json(path / "evidence.json", broken)
@@ -623,6 +634,273 @@ class EvalHarnessTests(unittest.TestCase):
                                side_effect=subprocess.TimeoutExpired(["claude"], 60)):
             with self.assertRaisesRegex(RuntimeError, "délai dépassé"):
                 RUN_EVALS.engine_version("claude")
+
+    @staticmethod
+    def _downgrade(evidence: dict, schema: int) -> dict:
+        """Réécrit une preuve v4 en v2/v3 : juges nus, sans les champs propres au schéma 4."""
+        old = json.loads(json.dumps(evidence))
+        old["schema_version"] = schema
+
+        def bare(spec: str) -> str:
+            return spec.split(":", 1)[1]
+
+        old["models"]["judges"] = [bare(j) for j in old["models"]["judges"]]
+        old["manifest"]["judges"] = list(old["models"]["judges"])
+        old["judgments"] = {bare(k): v for k, v in old["judgments"].items()}
+        old["served_models"]["judges"] = {bare(k): v for k, v in old["served_models"]["judges"].items()}
+        for key in ("engine_versions", "judge_command_sha256"):
+            del old["manifest"][key]
+        del old["agentic_items"]
+        return old
+
+    def _mixed_run(self, calls: list, agentic_on: str | None = None):
+        """Faux `subprocess.run` pour les deux moteurs ; enregistre moteur, modèle et cwd."""
+        def fake_run(command, **kwargs):
+            engine = command[0]
+            flag = "--model" if engine == "claude" else "-m"
+            model = command[command.index(flag) + 1]
+            schema = "--json-schema" in command or "--output-schema" in command
+            calls.append({"engine": engine, "model": model, "schema": schema, "command": command,
+                          "cwd_is_dir": Path(kwargs["cwd"]).is_dir(),
+                          "cwd_listing": os.listdir(kwargs["cwd"])})
+            if schema:
+                raw = kwargs["input"].split("<cases>\n", 1)[1].rsplit("\n</cases>", 1)[0]
+                judgment = self._passing_judgment(
+                    [{"id": e["id"], "expect": e["expectations"]} for e in json.loads(raw)])
+                text = json.dumps(judgment)
+            else:
+                text = "réponse"
+            if engine == "claude":
+                usage = {"modelUsage": {"k": {"canonicalModel": model + "-20261201"}}}
+                out = {"type": "result", "is_error": False, "result": "" if schema else text, **usage}
+                if schema:
+                    out["structured_output"] = json.loads(text)
+                return subprocess.CompletedProcess(command, 0, json.dumps(out), "")
+            events = [{"type": "thread.started"}]
+            if agentic_on is not None and not schema and agentic_on in kwargs["input"]:
+                events.append({"type": "item.completed", "item": {"type": "reasoning", "text": "r"}})
+                events.append({"type": "item.completed",
+                               "item": {"type": "command_execution", "command": "ls"}})
+            events.append({"type": "item.completed", "item": {"type": "agent_message", "text": text}})
+            return subprocess.CompletedProcess(command, 0, "\n".join(map(json.dumps, events)), "")
+        return fake_run
+
+    def _execute_mixed(self, root: Path, run, engine: str, respondent: str, judges: list,
+                       campaign_id: str = "m", **overrides):
+        args = Namespace(engine=engine, reuse_baseline_from=None, campaign_id=campaign_id,
+                         respondent=respondent, judges=judges, resume=False)
+        for key, value in overrides.items():
+            setattr(args, key, value)
+        buffer = io.StringIO()
+        with mock.patch.multiple(RUN_EVALS, RUNS_DIR=root / "runs", EVIDENCE_DIR=root / "evidence"), \
+                mock.patch.object(RUN_EVALS, "engine_version", side_effect=lambda name: f"{name} test"), \
+                mock.patch.object(RUN_EVALS.subprocess, "run", side_effect=run), \
+                contextlib.redirect_stdout(buffer), contextlib.redirect_stderr(io.StringIO()):
+            code = RUN_EVALS.execute(args)
+        return code, json.loads(buffer.getvalue())
+
+    MIXED_JUDGES = ["claude:claude-opus-5-5", "claude:claude-fable-5-2",
+                    "codex:gpt-6-astra", "codex:gpt-6.2-astra"]
+
+    def test_judge_spec_parsing_and_canonicalization(self) -> None:
+        self.assertEqual(RUN_EVALS.canonical_judge("m", "codex"), "codex:m")
+        self.assertEqual(RUN_EVALS.canonical_judge("claude:claude-x", "codex"), "claude:claude-x")
+        self.assertEqual(RUN_EVALS.canonical_judges(["a", "claude:b"], "codex"), ["codex:a", "claude:b"])
+        self.assertEqual(RUN_EVALS.split_judge("codex:gpt-6-astra"), ("codex", "gpt-6-astra"))
+        for bad in ("ollama:m", "claude:", ":m", "", "  "):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                RUN_EVALS.canonical_judge(bad, "claude")
+        with self.assertRaisesRegex(ValueError, "en double"):
+            RUN_EVALS.canonical_judges(["m", "claude:m"], "claude")
+        with self.assertRaises(ValueError):
+            RUN_EVALS.split_judge("bare-model")
+        with self.assertRaises(ValueError):
+            RUN_EVALS.validate_judges(["bare-model"], canonical=True)
+        RUN_EVALS.validate_judges(["bare-model"])
+        RUN_EVALS.validate_judges(self.MIXED_JUDGES, canonical=True)
+        self.assertEqual(
+            RUN_EVALS.resolve_models("claude", "claude-r", self.MIXED_JUDGES),
+            ("claude-r", self.MIXED_JUDGES))
+        parsed = RUN_EVALS.build_parser().parse_args(["run", "--judges", "claude:a", "codex:b", "c"])
+        self.assertEqual(parsed.judges, ["claude:a", "codex:b", "c"])
+        with self.assertRaisesRegex(ValueError, "moteur de juge inconnu"):
+            RUN_EVALS.execute(Namespace(engine="codex", reuse_baseline_from=None, campaign_id="x",
+                                        respondent="r", judges=["foo:bar"], resume=False))
+
+    def test_limitations_depend_on_vendors(self) -> None:
+        mixed = RUN_EVALS.limitations("claude", self.MIXED_JUDGES)[1]
+        self.assertIn("différents", mixed)
+        self.assertIn("sans le supprimer", mixed)
+        self.assertEqual(RUN_EVALS.limitations("codex", ["codex:a"]), RUN_EVALS.limitations("codex"))
+        self.assertIn("OpenAI distincts", RUN_EVALS.limitations("codex")[1])
+        self.assertIn("même fournisseur", RUN_EVALS.limitations("claude", ["claude:a"])[1])
+        self.assertIn("différents", RUN_EVALS.limitations("codex", ["claude:a"])[1])
+
+    def test_codex_command_isolation_flags(self) -> None:
+        command = RUN_EVALS.engine_command("codex", "m", RUN_EVALS.SCHEMA_PATH)
+        for flag in ("--ephemeral", "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check"):
+            self.assertIn(flag, command)
+        self.assertEqual(command[command.index("--sandbox") + 1], "read-only")
+        self.assertIn("project_doc_max_bytes=0", command)
+        self.assertIn("developer_instructions=" + json.dumps(RUN_EVALS.CLAUDE_SYSTEM_PROMPT, ensure_ascii=False),
+                      command)
+
+    def test_count_agentic_items(self) -> None:
+        trace = "\n".join([
+            "pas du json",
+            json.dumps({"type": "item.started", "item": {"type": "command_execution"}}),
+            json.dumps({"type": "item.completed", "item": {"type": "reasoning"}}),
+            json.dumps({"type": "item.completed", "item": {"type": "command_execution"}}),
+            json.dumps({"type": "item.completed", "item": {"type": "file_change"}}),
+            json.dumps({"type": "item.completed", "item": {"type": "mcp_tool_call"}}),
+            json.dumps({"type": "item.completed", "item": {"type": "agent_message", "text": "x"}}),
+        ])
+        self.assertEqual(RUN_EVALS.count_agentic_items("codex", trace), 3)
+        self.assertEqual(RUN_EVALS.count_agentic_items("claude", trace), 0)
+        self.assertIsNone(RUN_EVALS.trace_agentic_items("codex", Path("/inexistant/trace.jsonl")))
+
+    def test_execute_mixed_claude_respondent_uses_each_judge_engine(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            calls: list = []
+            code, output = self._execute_mixed(
+                root, self._mixed_run(calls), "claude", "claude-sonnet-5-5", list(self.MIXED_JUDGES))
+            self.assertEqual(code, 0)
+            self.assertEqual(output["agentic_responses"], 0)
+            judge_calls = [(c["engine"], c["model"]) for c in calls if c["schema"]]
+            self.assertEqual(judge_calls, [("claude", "claude-opus-5-5"), ("claude", "claude-fable-5-2"),
+                                           ("codex", "gpt-6-astra"), ("codex", "gpt-6.2-astra")])
+            self.assertTrue(all(c["engine"] == "claude" for c in calls if not c["schema"]))
+            self.assertTrue(all(c["cwd_is_dir"] and c["cwd_listing"] == [] for c in calls))
+            codex_judge = next(c for c in calls if c["engine"] == "codex")
+            self.assertEqual(codex_judge["command"],
+                             RUN_EVALS.engine_command("codex", "gpt-6-astra", RUN_EVALS.SCHEMA_PATH))
+            evidence_dir = root / "evidence" / "m"
+            evidence = RUN_EVALS.read_json(evidence_dir / "evidence.json")
+            self.assertEqual(evidence["schema_version"], 4)
+            self.assertEqual(evidence["models"], {"engine": "claude", "respondent": "claude-sonnet-5-5",
+                                                  "judges": self.MIXED_JUDGES})
+            self.assertEqual(sorted(evidence["judgments"]), sorted(self.MIXED_JUDGES))
+            self.assertEqual(evidence["served_models"]["judges"], {
+                "claude:claude-opus-5-5": "claude-opus-5-5-20261201",
+                "claude:claude-fable-5-2": "claude-fable-5-2-20261201",
+                "codex:gpt-6-astra": None, "codex:gpt-6.2-astra": None})
+            self.assertEqual(evidence["served_models"]["respondent"], ["claude-sonnet-5-5-20261201"])
+            manifest = evidence["manifest"]
+            self.assertEqual(manifest["judges"], self.MIXED_JUDGES)
+            self.assertEqual(manifest["engine_versions"], {"claude": "claude test", "codex": "codex test"})
+            self.assertEqual(set(manifest["judge_command_sha256"]), set(self.MIXED_JUDGES))
+            self.assertNotEqual(manifest["judge_command_sha256"]["codex:gpt-6-astra"],
+                                manifest["judge_command_sha256"]["claude:claude-opus-5-5"])
+            self.assertTrue(all(pair == {"baseline": 0, "treatment": 0}
+                                for pair in evidence["agentic_items"].values()))
+            self.assertIn("différents", evidence["limitations"][1])
+            self.assertTrue((root / "runs" / "m" / "judge.codex.gpt-6-astra.jsonl").is_file())
+            code, report = self._run_verify(evidence_dir, strict=True)
+            self.assertEqual(code, 0)
+            self.assertTrue(report["ok"])
+
+    def test_execute_mixed_codex_respondent_and_agentic_items(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            calls: list = []
+            cases = RUN_EVALS.read_json(RUN_EVALS.CASES_PATH)["cases"]
+            marker = f"<user-request>\n{cases[0]['prompt']}\n</user-request>"
+            code, output = self._execute_mixed(
+                root, self._mixed_run(calls, agentic_on=marker), "codex", "gpt-6.2-sol",
+                ["gpt-6-astra", "claude:claude-opus-5-5"])
+            self.assertEqual(code, 0)
+            # Un seul cas porte ce prompt exact ; les deux conditions l'incluent.
+            self.assertEqual(output["agentic_responses"], 2)
+            self.assertTrue(all(c["cwd_is_dir"] and c["cwd_listing"] == [] for c in calls))
+            self.assertTrue(all(c["engine"] == "codex" for c in calls if not c["schema"]))
+            evidence_dir = root / "evidence" / "m"
+            evidence = RUN_EVALS.read_json(evidence_dir / "evidence.json")
+            self.assertEqual(evidence["models"]["judges"], ["codex:gpt-6-astra", "claude:claude-opus-5-5"])
+            self.assertEqual(evidence["served_models"]["respondent"], [])
+            self.assertEqual(evidence["agentic_items"][cases[0]["id"]], {"baseline": 1, "treatment": 1})
+            self.assertEqual(sum(sum(p.values()) for p in evidence["agentic_items"].values()), 2)
+            self.assertEqual(self._run_verify(evidence_dir, strict=True)[0], 0)
+            summary_without = {k: v for k, v in evidence["summary"].items()}
+            evidence["agentic_items"] = {k: {"baseline": 9, "treatment": 9} for k in evidence["agentic_items"]}
+            RUN_EVALS.write_json(evidence_dir / "evidence.json", evidence)
+            code, report = self._run_verify(evidence_dir, strict=True)
+            self.assertEqual(code, 0)
+            self.assertEqual({k: report[k] for k in summary_without}, summary_without)
+            evidence["agentic_items"][cases[0]["id"]]["baseline"] = -1
+            RUN_EVALS.write_json(evidence_dir / "evidence.json", evidence)
+            with self.assertRaisesRegex(ValueError, "agentic_items"):
+                self._run_verify(evidence_dir, strict=True)
+
+    def test_verify_v4_checks_served_models_per_judge_engine(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self._execute_mixed(root, self._mixed_run([]), "claude", "claude-sonnet-5-5",
+                                list(self.MIXED_JUDGES))
+            path = root / "evidence" / "m"
+            evidence = RUN_EVALS.read_json(path / "evidence.json")
+
+            def served(e): return e["served_models"]["judges"]
+
+            for label, regex, mutate in (
+                ("juge codex absent", "juges", lambda e: served(e).pop("codex:gpt-6-astra")),
+                ("juge claude sans modèle servi", "du juge absent.*claude:claude-opus-5-5",
+                 lambda e: served(e).update({"claude:claude-opus-5-5": None})),
+                ("juge claude absent", "juges", lambda e: served(e).pop("claude:claude-fable-5-2")),
+                ("juge codex avec modèle", "du juge absent.*codex:gpt-6-astra",
+                 lambda e: served(e).update({"codex:gpt-6-astra": "gpt-6-astra"})),
+                ("juge nu en v4", "non canonique", lambda e: e["models"].update(judges=["bare"])),
+                ("versions absentes", "versions des moteurs",
+                 lambda e: e["manifest"].pop("engine_versions")),
+                ("moteur de juge non versionné", "versions des moteurs",
+                 lambda e: e["manifest"]["engine_versions"].pop("codex")),
+                ("commandes absentes", "commandes des juges",
+                 lambda e: e["manifest"].pop("judge_command_sha256")),
+            ):
+                with self.subTest(label):
+                    broken = json.loads(json.dumps(evidence))
+                    mutate(broken)
+                    RUN_EVALS.write_json(path / "evidence.json", broken)
+                    with self.assertRaisesRegex(ValueError, regex):
+                        self._run_verify(path, strict=True)
+
+    def test_verify_accepts_downgraded_legacy_judges(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self._execute_claude(root, self._claude_run())
+            path = root / "evidence" / "c"
+            original = RUN_EVALS.read_json(path / "evidence.json")
+            for schema in (2, 3):
+                with self.subTest(schema=schema):
+                    RUN_EVALS.write_json(path / "evidence.json", self._downgrade(original, schema))
+                    self.assertEqual(self._run_verify(path, strict=True)[0], 0)
+
+    def test_resume_is_refused_after_judge_change(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            judges = ["claude:claude-opus-5-5", "codex:gpt-6-astra"]
+            self.assertEqual(self._execute_mixed(root, self._mixed_run([]), "claude", "claude-r", judges)[0], 0)
+            self.assertEqual(self._execute_mixed(root, self._mixed_run([]), "claude", "claude-r", judges,
+                                                 resume=True)[0], 0)
+            for changed in (["claude:claude-opus-5-5", "codex:gpt-6.2-astra"],   # autre modèle
+                            ["claude:claude-opus-5-5", "claude:claude-gpt-6"],    # autre moteur
+                            ["claude:claude-opus-5-5"]):
+                with self.subTest(changed=changed):
+                    run = mock.Mock(side_effect=AssertionError("aucun appel attendu"))
+                    with self.assertRaisesRegex(ValueError, "manifeste de campagne"):
+                        self._execute_mixed(root, run, "claude", "claude-r", changed, resume=True)
+                    run.assert_not_called()
+
+    def test_archived_evidence_still_verifies(self) -> None:
+        evidence = ROOT / "eval" / "evidence"
+        code, report = self._run_verify(evidence / "2026-12-04-claude-run2", strict=True)
+        self.assertEqual((code, report["ok"], report["promotion_gate"]), (0, True, "pass"))
+        self.assertNotIn("stale_artifacts", report)
+        code, report = self._run_verify(evidence / "2026-09-21-final-pilot", strict=False)
+        self.assertEqual((code, report["ok"]), (0, True))
+        code, report = self._run_verify(evidence / "2026-12-04-claude-run1-rejected", strict=False)
+        self.assertTrue(report["ok"])
+        self.assertEqual(report["promotion_gate"], "fail")
 
     def test_served_matches(self) -> None:
         self.assertTrue(RUN_EVALS.served_matches("claude-x", "claude-x"))
