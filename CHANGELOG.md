@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-07
+
+- Harness : juges multi-moteurs (`--judges claude:claude-opus-5-5 codex:gpt-6-astra`, un modèle seul reste sur le moteur du répondant) ; preuve au format v4 (clés canoniques `moteur:modèle`, versions de moteur et empreintes de commande par juge dans le manifeste, `agentic_items`) ; `verify` accepte les formats v1 à v4.
+- Moteur Codex isolé comme le moteur Claude : dossier de travail vide, mêmes instructions neutres (`developer_instructions`), détection des réponses avec appel d'outil (`agentic_responses`). Défauts Codex : répondant `gpt-6.2-sol`, juges `gpt-6-astra` et `gpt-6.2-astra` (`gpt-5.5` est refusé avec un compte ChatGPT).
+- Nouveau `scripts/cross_report.py` : agrège plusieurs preuves (votes par couple fournisseur répondant × fournisseur juge, auto-préférence, désaccords).
+- Preuves : [`2026-12-cross-claude`](eval/evidence/2026-12-cross-claude/) et [`2026-12-cross-codex`](eval/evidence/2026-12-cross-codex/), quatre juges (Opus 5.5, Fable 5.2, gpt-6-astra, gpt-6.2-astra). Préférence pour le skill (60 votes, témoin 8, égalités 20) mais **barrière `fail`** dans les deux campagnes : complétude jugée insuffisante par les juges OpenAI (cas 02, 06, 07, 13). Détail : [`docs/audit/2026-12-07-cross-vendor.md`](docs/audit/2026-12-07-cross-vendor.md). Le texte du skill est inchangé.
+- CI : vérification de l'intégrité des deux preuves croisées (barrière `fail` attendue).
+
 ## [0.1.1] - 2026-12-04
 
 - Skill : règle 9 arbitrée avec la règle 3 (au-delà de cinq éléments, regrouper ou prioriser, ne jamais retirer un élément demandé ou requis) ; `default_prompt` Codex en français.

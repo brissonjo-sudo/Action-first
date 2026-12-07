@@ -25,3 +25,11 @@ jobs:
       - run: python -m py_compile scripts/run_evals.py
       - run: python scripts/run_evals.py verify eval/evidence/2026-12-04-claude-run2
       - run: python scripts/run_evals.py verify eval/evidence/2026-09-21-final-pilot --allow-stale
+      - name: Intégrité des preuves croisées (barrière fail attendue)
+        run: |
+          for d in eval/evidence/2026-12-cross-claude eval/evidence/2026-12-cross-codex; do
+            out=$(python scripts/run_evals.py verify "$d" || true)
+            echo "$out"
+            echo "$out" | python -c 'import json,sys; r=json.load(sys.stdin); sys.exit(0 if r["ok"] and r["promotion_gate"]=="fail" else 1)'
+          done
+      - run: python scripts/cross_report.py eval/evidence/2026-12-cross-claude eval/evidence/2026-12-cross-codex --json-only > /dev/null || [ $? -eq 2 ]
