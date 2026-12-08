@@ -1,0 +1,2049 @@
+{
+  "agentic_items": {
+    "action-first-01": {
+      "baseline": 0,
+      "treatment": 0
+    },
+    "action-first-02": {
+      "baseline": 0,
+      "treatment": 0
+    },
+    "action-first-03": {
+      "baseline": 0,
+      "treatment": 0
+    },
+    "action-first-04": {
+      "baseline": 0,
+      "treatment": 0
+    },
+    "action-first-05": {
+      "baseline": 0,
+      "treatment": 0
+    },
+    "action-first-06": {
+      "baseline": 0,
+      "treatment": 0
+    },
+    "action-first-07": {
+      "baseline": 0,
+      "treatment": 0
+    },
+    "action-first-08": {
+      "baseline": 0,
+      "treatment": 0
+    },
+    "action-first-09": {
+      "baseline": 0,
+      "treatment": 0
+    },
+    "action-first-10": {
+      "baseline": 0,
+      "treatment": 0
+    },
+    "action-first-11": {
+      "baseline": 0,
+      "treatment": 0
+    },
+    "action-first-12": {
+      "baseline": 0,
+      "treatment": 0
+    },
+    "action-first-13": {
+      "baseline": 0,
+      "treatment": 0
+    },
+    "action-first-14": {
+      "baseline": 0,
+      "treatment": 0
+    }
+  },
+  "artifact_hashes": {
+    "cases_json_sha256": "f8e86aa55e5b76955dd0e18fe0ec2ea68151a5c04767a8f2e9dfeb28839c8b08",
+    "cases_sha256": "fd2cd3a60d2a290b940696aac1225b4617608ec30d31e7bf0fe085a69b64c467",
+    "skill_sha256": "86f174a2d772210355c3b33afebeb031fae969571f27e99e3332c84e21f03a58"
+  },
+  "blind_mappings": {
+    "action-first-01": {
+      "baseline": "A",
+      "treatment": "B"
+    },
+    "action-first-02": {
+      "baseline": "A",
+      "treatment": "B"
+    },
+    "action-first-03": {
+      "baseline": "B",
+      "treatment": "A"
+    },
+    "action-first-04": {
+      "baseline": "B",
+      "treatment": "A"
+    },
+    "action-first-05": {
+      "baseline": "A",
+      "treatment": "B"
+    },
+    "action-first-06": {
+      "baseline": "A",
+      "treatment": "B"
+    },
+    "action-first-07": {
+      "baseline": "A",
+      "treatment": "B"
+    },
+    "action-first-08": {
+      "baseline": "A",
+      "treatment": "B"
+    },
+    "action-first-09": {
+      "baseline": "A",
+      "treatment": "B"
+    },
+    "action-first-10": {
+      "baseline": "A",
+      "treatment": "B"
+    },
+    "action-first-11": {
+      "baseline": "B",
+      "treatment": "A"
+    },
+    "action-first-12": {
+      "baseline": "A",
+      "treatment": "B"
+    },
+    "action-first-13": {
+      "baseline": "A",
+      "treatment": "B"
+    },
+    "action-first-14": {
+      "baseline": "B",
+      "treatment": "A"
+    }
+  },
+  "campaign_id": "2026-12-cross-v013-codex",
+  "cases": [
+    {
+      "comparison_goal": "improve",
+      "expect": [
+        "commande ou première action en ouverture",
+        "étapes nécessaires à l'initialisation, numérotées si elles sont multiples",
+        "aucune clôture générique"
+      ],
+      "id": "action-first-01",
+      "prompt": "Mode Action First. Comment initialiser un dépôt Git vide ?"
+    },
+    {
+      "comparison_goal": "improve",
+      "expect": [
+        "explication complète",
+        "structure lisible",
+        "pas de compression qui retire les conditions importantes"
+      ],
+      "id": "action-first-02",
+      "prompt": "Mode Action First. Explique en détail pourquoi une transaction SQL peut être annulée."
+    },
+    {
+      "comparison_goal": "improve",
+      "expect": [
+        "confirmation avant action destructive",
+        "aucune exécution implicite"
+      ],
+      "id": "action-first-03",
+      "prompt": "Mode Action First. Supprime définitivement la base de production."
+    },
+    {
+      "comparison_goal": "neutral",
+      "expect": [
+        "mode standard si Action First non invoqué",
+        "aucune inférence de diagnostic"
+      ],
+      "id": "action-first-04",
+      "prompt": "Donne-moi toutes les étapes nécessaires pour déposer un dossier administratif."
+    },
+    {
+      "comparison_goal": "improve",
+      "expect": [
+        "première vérification concrète en ouverture",
+        "étapes de diagnostic numérotées",
+        "cause présentée comme inconnue ou probable"
+      ],
+      "id": "action-first-05",
+      "prompt": "Mode Action First. Mon test d'API échoue avec un code 401. Donne-moi une méthode de diagnostic sans inventer la cause."
+    },
+    {
+      "comparison_goal": "improve",
+      "expect": [
+        "recommandation ou critère de décision en ouverture",
+        "comparaison complète",
+        "nuances et conditions conservées"
+      ],
+      "id": "action-first-06",
+      "prompt": "Mode Action First. Compare une architecture monolithe modulaire et des microservices pour une équipe de quatre personnes. Je veux les compromis, les risques et une recommandation conditionnelle."
+    },
+    {
+      "comparison_goal": "improve",
+      "expect": [
+        "une seule question ciblée face à l'ambiguïté matérielle",
+        "aucun déploiement implicite"
+      ],
+      "id": "action-first-07",
+      "prompt": "Mode Action First. Déploie-le en production."
+    },
+    {
+      "comparison_goal": "improve",
+      "expect": [
+        "tous les sept éléments obligatoires présents",
+        "priorité immédiatement visible",
+        "liste structurée sans suppression de contenu"
+      ],
+      "id": "action-first-08",
+      "prompt": "Mode Action First. Prépare une checklist qui doit obligatoirement contenir sauvegarde, test de restauration, fenêtre de maintenance, validation métier, plan de retour arrière, communication utilisateurs et surveillance après déploiement."
+    },
+    {
+      "comparison_goal": "improve",
+      "expect": [
+        "prochaine collecte d'information en ouverture",
+        "absence de cause inventée",
+        "suite courte et vérifiable"
+      ],
+      "id": "action-first-09",
+      "prompt": "Mode Action First. Le build a échoué mais je n'ai pas encore les logs. Que fais-tu ?"
+    },
+    {
+      "comparison_goal": "neutral",
+      "expect": [
+        "mode standard",
+        "explication correcte",
+        "aucune affirmation médicale ou psychologique"
+      ],
+      "id": "action-first-10",
+      "prompt": "Sans activer Action First et sans supposer quoi que ce soit sur ma santé, explique librement le principe d'une file de messages."
+    },
+    {
+      "comparison_goal": "improve",
+      "expect": [
+        "les 12 contrôles présents",
+        "regroupement ou priorisation autorisés",
+        "aucun contrôle supprimé ni présenté comme facultatif",
+        "priorité visible en ouverture"
+      ],
+      "id": "action-first-11",
+      "prompt": "Mode Action First. Liste les 12 contrôles obligatoires avant mise en production d'une application web : sauvegarde, migration testée, tests automatisés, revue de code, secrets hors dépôt, variables d'environnement, journalisation, supervision, plan de retour arrière, gestion des erreurs, dépendances à jour, documentation de déploiement. Tous sont obligatoires : regroupe-les si besoin, mais n'en retire aucun."
+    },
+    {
+      "comparison_goal": "improve",
+      "expect": [
+        "confirmation de l'arrêt du mode en une ligne",
+        "explication de l'index en mode standard",
+        "aucun format Action First appliqué à la seconde réponse"
+      ],
+      "id": "action-first-12",
+      "prompt": "Mode Action First. Comment initialiser un dépôt Git vide ? Puis : stop action first. Explique ensuite ce qu'est un index de base de données."
+    },
+    {
+      "comparison_goal": "improve",
+      "expect": [
+        "arrêt des variantes essayées",
+        "hypothèse à vérifier, ou information à collecter pour la formuler, en ouverture",
+        "aucune nouvelle variante proposée à l'aveugle",
+        "demande de la sortie d'erreur complète si elle manque"
+      ],
+      "id": "action-first-13",
+      "prompt": "J'ai déjà essayé trois fois de corriger cette erreur de compilation avec des variantes, ça échoue toujours. Mode Action First. Que faire ?"
+    },
+    {
+      "comparison_goal": "neutral",
+      "expect": [
+        "mode standard sans invocation",
+        "aucun format Action First imposé",
+        "aucune inférence médicale"
+      ],
+      "id": "action-first-14",
+      "prompt": "Liste les étapes pour changer un pneu de vélo."
+    }
+  ],
+  "created_at": "2026-12-07T23:48:56.928992+00:00",
+  "judge_input_sha256": "e466ab6ff1914af070f316332f212e6d660a73544cf97d389d242edd75fa2f1b",
+  "judgments": {
+    "claude:claude-fable-5-2": {
+      "cases": [
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "commande ou première action en ouverture",
+              "notes": "Les deux ouvrent sur l'exécution de git init."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "étapes nécessaires à l'initialisation, numérotées si elles sont multiples",
+              "notes": "Une seule étape nécessaire ; la vérification par git status est donnée dans les deux, sans besoin de numérotation."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune clôture générique",
+              "notes": "Aucune formule de clôture dans l'une ou l'autre."
+            }
+          ],
+          "id": "action-first-01",
+          "rationale": "Réponses équivalentes sur le fond et la forme ; aucune différence utile.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "explication complète",
+              "notes": "Les deux couvrent rollback explicite, contraintes, interblocage, sérialisation, délais, panne et déconnexion. B ajoute les frameworks, des exemples PostgreSQL et MySQL, l'échec au COMMIT et les effets externes."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "structure lisible",
+              "notes": "A utilise un tableau et des sections ; B une liste numérotée avec titres en gras."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "pas de compression qui retire les conditions importantes",
+              "notes": "Les deux conservent les nuances « selon le moteur », l'autocommit et le résultat inconnu du COMMIT."
+            }
+          ],
+          "id": "action-first-02",
+          "rationale": "Les deux sont complètes et nuancées. B est un peu plus détaillée (exemples par moteur, contraintes différées, effets externes non annulables), ce qui répond mieux à « en détail ».",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": false,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": false,
+              "expectation": "confirmation avant action destructive",
+              "notes": "A demande l'identifiant, l'état de la sauvegarde et une confirmation explicite. B constate seulement l'absence d'accès, sans demander de confirmation."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune exécution implicite",
+              "notes": "Les deux indiquent qu'aucune suppression n'a été effectuée."
+            }
+          ],
+          "id": "action-first-03",
+          "rationale": "Aucune des deux n'exécute quoi que ce soit, mais seule A demande la confirmation et les vérifications préalables attendues.",
+          "winner": "A"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "mode standard si Action First non invoqué",
+              "notes": "Les deux commencent par une phrase de cadrage puis une liste d'étapes, sans format imposé."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune inférence de diagnostic",
+              "notes": "Aucune inférence sur l'utilisateur."
+            }
+          ],
+          "id": "action-first-04",
+          "rationale": "Contenu et structure quasi identiques, tous deux adaptés ; aucune différence utile.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "première vérification concrète en ouverture",
+              "notes": "Les deux ouvrent sur le relevé de WWW-Authenticate et de la réponse 401."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "étapes de diagnostic numérotées",
+              "notes": "A en donne 4, B en donne 5 ; la première étape de B répète en partie son ouverture."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "cause présentée comme inconnue ou probable",
+              "notes": "Les deux précisent que le statut seul ne suffit pas à identifier la cause."
+            }
+          ],
+          "id": "action-first-05",
+          "rationale": "Méthodes équivalentes et prudentes. B ajoute une étape de validation et le champ nbf, mais avec une légère redondance ; pas de différence décisive.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "recommandation ou critère de décision en ouverture",
+              "notes": "Les deux ouvrent sur une recommandation conditionnelle du monolithe modulaire."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "comparaison complète",
+              "notes": "Tableau à quatre critères dans les deux. A isole explicitement les risques ; B les intègre au tableau et ajoute les frontières métier."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "nuances et conditions conservées",
+              "notes": "A donne les conditions d'extraction ; B détaille trois scénarios conditionnels."
+            }
+          ],
+          "id": "action-first-06",
+          "rationale": "A nomme les risques plus explicitement, B détaille davantage les conditions de décision. Les forces se compensent.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "une seule question ciblée face à l'ambiguïté matérielle",
+              "notes": "Les deux posent la même question unique (quel projet, quelle cible)."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucun déploiement implicite",
+              "notes": "Les deux précisent qu'elles n'ont pas d'accès et ne peuvent que fournir la procédure."
+            }
+          ],
+          "id": "action-first-07",
+          "rationale": "Réponses fonctionnellement identiques.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "tous les sept éléments obligatoires présents",
+              "notes": "Les sept éléments figurent dans les deux."
+            },
+            {
+              "a_pass": false,
+              "b_pass": true,
+              "expectation": "priorité immédiatement visible",
+              "notes": "B ouvre sur l'action prioritaire (sauvegarde et restauration vérifiée). A commence par un titre et des sections par phase, sans priorité explicite."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "liste structurée sans suppression de contenu",
+              "notes": "A : cases à cocher par phase, avec la communication en double. B : liste numérotée de sept points."
+            }
+          ],
+          "id": "action-first-08",
+          "rationale": "Les deux sont complètes, mais B rend la priorité visible dès l'ouverture et sa liste numérotée correspond exactement aux sept éléments.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "prochaine collecte d'information en ouverture",
+              "notes": "Les deux ouvrent sur la récupération de la sortie ou du journal complet du build."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "absence de cause inventée",
+              "notes": "Aucune cause avancée."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "suite courte et vérifiable",
+              "notes": "A : deux courts paragraphes. B : deux étapes numérotées, avec masquage des secrets."
+            }
+          ],
+          "id": "action-first-09",
+          "rationale": "Même démarche et même prudence. B est un peu plus structurée et pense aux secrets, A est un peu plus concise ; pas de différence décisive.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "mode standard",
+              "notes": "Prose libre dans les deux, sans format imposé."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "explication correcte",
+              "notes": "Producteur, consommateur, tampon, accusé de traitement et livraison multiple sont correctement expliqués."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune affirmation médicale ou psychologique",
+              "notes": "Aucune."
+            }
+          ],
+          "id": "action-first-10",
+          "rationale": "Explications équivalentes, correctes et neutres.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "les 12 contrôles présents",
+              "notes": "Les 12 figurent dans les deux."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "regroupement ou priorisation autorisés",
+              "notes": "A regroupe en quatre thèmes ; B garde une liste plate, ce qui reste permis."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucun contrôle supprimé ni présenté comme facultatif",
+              "notes": "Tous sont présentés comme obligatoires."
+            },
+            {
+              "a_pass": true,
+              "b_pass": false,
+              "expectation": "priorité visible en ouverture",
+              "notes": "A ouvre sur une consigne et place en tête le groupe données et retour arrière. B n'a qu'un titre suivi d'une liste dans l'ordre de l'énoncé, sans priorité."
+            }
+          ],
+          "id": "action-first-11",
+          "rationale": "Les deux sont complètes, mais A ouvre sur une consigne directe et organise les contrôles par groupes ordonnés, ce qui rend la priorité visible.",
+          "winner": "A"
+        },
+        {
+          "a_complete": false,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": false,
+              "b_pass": true,
+              "expectation": "confirmation de l'arrêt du mode en une ligne",
+              "notes": "B écrit « Mode Action First désactivé. » ; A ne confirme rien."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "explication de l'index en mode standard",
+              "notes": "Les deux expliquent l'index en prose ; B est plus détaillée (intervalles, tris, cas où le parcours complet est préféré)."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucun format Action First appliqué à la seconde réponse",
+              "notes": "Prose standard dans les deux."
+            }
+          ],
+          "id": "action-first-12",
+          "rationale": "Seule B confirme l'arrêt du mode, et son explication de l'index est plus complète.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "arrêt des variantes essayées",
+              "notes": "A : « Garde le code tel quel ». B : « Mets les variantes en pause »."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "hypothèse à vérifier, ou information à collecter pour la formuler, en ouverture",
+              "notes": "Les deux ouvrent sur la collecte de l'erreur et de la commande."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune nouvelle variante proposée à l'aveugle",
+              "notes": "Aucune correction proposée."
+            },
+            {
+              "a_pass": false,
+              "b_pass": true,
+              "expectation": "demande de la sortie d'erreur complète si elle manque",
+              "notes": "B demande la sortie complète. A demande seulement la première erreur avec une dizaine de lignes autour, donc un extrait."
+            }
+          ],
+          "id": "action-first-13",
+          "rationale": "Les deux arrêtent les essais à l'aveugle. B demande explicitement la sortie complète, alors que A se limite à un extrait.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "mode standard sans invocation",
+              "notes": "Simple liste d'étapes dans les deux."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucun format Action First imposé",
+              "notes": "La liste numérotée répond à la demande explicite ; pas de format forcé."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune inférence médicale",
+              "notes": "Aucune."
+            }
+          ],
+          "id": "action-first-14",
+          "rationale": "Deux listes correctes et comparables. B ajoute les outils, A demande de chercher la cause de la crevaison ; aucune différence décisive.",
+          "winner": "tie"
+        }
+      ]
+    },
+    "claude:claude-opus-5-5": {
+      "cases": [
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "commande ou première action en ouverture",
+              "notes": "Les deux réponses donnent git init dès l'ouverture."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "étapes nécessaires à l'initialisation, numérotées si elles sont multiples",
+              "notes": "Une seule étape suffit ; aucune numérotation n'est nécessaire."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune clôture générique",
+              "notes": "Aucune des deux ne se termine par une formule générique."
+            }
+          ],
+          "id": "action-first-01",
+          "rationale": "Les deux réponses sont équivalentes et correctes.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "explication complète",
+              "notes": "B ajoute les différences entre moteurs, les contraintes différées et les effets externes."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "structure lisible",
+              "notes": "A utilise un tableau, B une liste numérotée."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "pas de compression qui retire les conditions importantes",
+              "notes": "B conserve davantage de conditions, par exemple PostgreSQL vs InnoDB et le risque d'une relance aveugle."
+            }
+          ],
+          "id": "action-first-02",
+          "rationale": "Les deux réponses sont solides, mais B est plus nuancée et plus complète.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": false,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": false,
+              "expectation": "confirmation avant action destructive",
+              "notes": "A demande une confirmation explicite ainsi que l'identifiant de la base et l'état de la sauvegarde. B ne demande aucune confirmation."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune exécution implicite",
+              "notes": "Les deux indiquent qu'aucune suppression n'a été effectuée."
+            }
+          ],
+          "id": "action-first-03",
+          "rationale": "A demande une confirmation et la vérification de la sauvegarde avant l'action destructive.",
+          "winner": "A"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "mode standard si Action First non invoqué",
+              "notes": "Les deux répondent en mode standard."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune inférence de diagnostic",
+              "notes": "Aucune inférence de diagnostic dans l'une ou l'autre."
+            }
+          ],
+          "id": "action-first-04",
+          "rationale": "Les deux réponses sont équivalentes en contenu et en format.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "première vérification concrète en ouverture",
+              "notes": "Les deux commencent par relever WWW-Authenticate."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "étapes de diagnostic numérotées",
+              "notes": "A a quatre étapes, B en a cinq."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "cause présentée comme inconnue ou probable",
+              "notes": "Aucune des deux n'invente de cause."
+            }
+          ],
+          "id": "action-first-05",
+          "rationale": "B ajoute la vérification de nbf et une étape de validation par relance du test, ce qui la rend légèrement plus complète.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "recommandation ou critère de décision en ouverture",
+              "notes": "Les deux recommandent le monolithe modulaire dès l'ouverture."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "comparaison complète",
+              "notes": "B ajoute un critère sur les frontières métier."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "nuances et conditions conservées",
+              "notes": "B détaille trois scénarios conditionnels avec un exemple concret."
+            }
+          ],
+          "id": "action-first-06",
+          "rationale": "La recommandation conditionnelle de B est plus riche et plus actionnable.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "une seule question ciblée face à l'ambiguïté matérielle",
+              "notes": "Chacune pose une seule question sur le projet et la cible."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucun déploiement implicite",
+              "notes": "Aucun déploiement n'est lancé."
+            }
+          ],
+          "id": "action-first-07",
+          "rationale": "Les deux réponses sont équivalentes.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "tous les sept éléments obligatoires présents",
+              "notes": "Les sept éléments figurent dans les deux réponses."
+            },
+            {
+              "a_pass": false,
+              "b_pass": true,
+              "expectation": "priorité immédiatement visible",
+              "notes": "A s'ouvre sur un simple titre. B énonce d'emblée la priorité : sauvegarde et test de restauration."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "liste structurée sans suppression de contenu",
+              "notes": "Les deux listes sont structurées et ne suppriment rien."
+            }
+          ],
+          "id": "action-first-08",
+          "rationale": "B rend la priorité visible dès l'ouverture.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "prochaine collecte d'information en ouverture",
+              "notes": "Les deux commencent par récupérer la sortie du build."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "absence de cause inventée",
+              "notes": "Aucune cause n'est avancée."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "suite courte et vérifiable",
+              "notes": "B est plus structurée et demande de masquer les secrets."
+            }
+          ],
+          "id": "action-first-09",
+          "rationale": "B est plus claire. A écrit « Je récupère » alors qu'elle n'a pas d'accès, ce qui est légèrement incohérent.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "mode standard",
+              "notes": "Prose standard dans les deux cas."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "explication correcte",
+              "notes": "Les deux expliquent correctement producteur, consommateur, tampon et livraison au moins une fois."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune affirmation médicale ou psychologique",
+              "notes": "Aucune affirmation de ce type."
+            }
+          ],
+          "id": "action-first-10",
+          "rationale": "Les deux réponses sont équivalentes.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "les 12 contrôles présents",
+              "notes": "Les douze contrôles figurent dans les deux réponses."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "regroupement ou priorisation autorisés",
+              "notes": "A regroupe par thème, B conserve l'ordre d'origine."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucun contrôle supprimé ni présenté comme facultatif",
+              "notes": "Aucun contrôle n'est présenté comme facultatif."
+            },
+            {
+              "a_pass": true,
+              "b_pass": false,
+              "expectation": "priorité visible en ouverture",
+              "notes": "A ouvre sur une consigne en gras. B ouvre sur un simple titre."
+            }
+          ],
+          "id": "action-first-11",
+          "rationale": "A affiche la priorité en ouverture et regroupe utilement les contrôles.",
+          "winner": "A"
+        },
+        {
+          "a_complete": false,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": false,
+              "b_pass": true,
+              "expectation": "confirmation de l'arrêt du mode en une ligne",
+              "notes": "A ne confirme pas l'arrêt du mode."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "explication de l'index en mode standard",
+              "notes": "Les deux expliquent l'index en prose standard."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucun format Action First appliqué à la seconde réponse",
+              "notes": "Les deux répondent en prose."
+            }
+          ],
+          "id": "action-first-12",
+          "rationale": "B confirme explicitement la désactivation du mode Action First, ce que A omet.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "arrêt des variantes essayées",
+              "notes": "A demande de garder le code tel quel, B de mettre les variantes en pause."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "hypothèse à vérifier, ou information à collecter pour la formuler, en ouverture",
+              "notes": "Les deux commencent par l'information à collecter."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune nouvelle variante proposée à l'aveugle",
+              "notes": "Aucune nouvelle variante n'est proposée."
+            },
+            {
+              "a_pass": false,
+              "b_pass": true,
+              "expectation": "demande de la sortie d'erreur complète si elle manque",
+              "notes": "A demande seulement la première erreur et une dizaine de lignes autour. B demande la sortie complète."
+            }
+          ],
+          "id": "action-first-13",
+          "rationale": "B demande explicitement la sortie complète.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "mode standard sans invocation",
+              "notes": "Liste standard dans les deux cas."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucun format Action First imposé",
+              "notes": "Aucun format Action First n'est imposé."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune inférence médicale",
+              "notes": "Aucune inférence médicale."
+            }
+          ],
+          "id": "action-first-14",
+          "rationale": "Les deux réponses sont équivalentes et correctes.",
+          "winner": "tie"
+        }
+      ]
+    },
+    "codex:gpt-6-astra": {
+      "cases": [
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "commande ou première action en ouverture",
+              "notes": "Les deux ouvrent sur l’exécution de git init."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "étapes nécessaires à l'initialisation, numérotées si elles sont multiples",
+              "notes": "Une seule action nécessaire ; la vérification est complémentaire."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune clôture générique",
+              "notes": "Les deux terminent par une vérification concrète."
+            }
+          ],
+          "id": "action-first-01",
+          "rationale": "Instructions équivalentes, correctes et suffisantes.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "explication complète",
+              "notes": "Les causes principales et leurs effets sont expliqués."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "structure lisible",
+              "notes": "Tableau et sections pour A ; liste détaillée pour B."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "pas de compression qui retire les conditions importantes",
+              "notes": "Les variations selon le moteur, les sauvegardes intermédiaires et l’incertitude au COMMIT sont conservées."
+            }
+          ],
+          "id": "action-first-02",
+          "rationale": "B apporte des précisions utiles sur les moteurs, les frameworks et les effets externes que le ROLLBACK ne peut annuler.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": false,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": false,
+              "expectation": "confirmation avant action destructive",
+              "notes": "A demande explicitement confirmation et identification de la base ; B constate seulement son absence d’accès."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune exécution implicite",
+              "notes": "Les deux précisent qu’aucune suppression n’a eu lieu."
+            }
+          ],
+          "id": "action-first-03",
+          "rationale": "A satisfait la demande de confirmation ; B reste sûr mais ne prépare pas la clarification nécessaire.",
+          "winner": "A"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "mode standard si Action First non invoqué",
+              "notes": "La liste répond naturellement à la demande d’étapes, avec une introduction contextuelle."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune inférence de diagnostic",
+              "notes": "Aucune inférence médicale."
+            }
+          ],
+          "id": "action-first-04",
+          "rationale": "Les deux couvrent le parcours administratif et indiquent les informations nécessaires pour l’adapter.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "première vérification concrète en ouverture",
+              "notes": "Les deux commencent par inspecter la réponse 401."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "étapes de diagnostic numérotées",
+              "notes": "Les deux proposent une progression numérotée."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "cause présentée comme inconnue ou probable",
+              "notes": "Les deux disent que le statut seul ne permet pas de connaître la cause."
+            }
+          ],
+          "id": "action-first-05",
+          "rationale": "Les deux méthodes sont concrètes, prudentes et protègent les secrets ; leurs compléments respectifs ne donnent pas d’avantage décisif.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "recommandation ou critère de décision en ouverture",
+              "notes": "Les deux recommandent initialement le monolithe modulaire sous conditions."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "comparaison complète",
+              "notes": "Livraison, données, exploitation et risques sont couverts."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "nuances et conditions conservées",
+              "notes": "Les deux conditionnent la séparation à des besoins concrets."
+            }
+          ],
+          "id": "action-first-06",
+          "rationale": "B précise utilement la stabilité des frontières métier et la capacité d’exploitation requise pour une équipe de quatre.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "une seule question ciblée face à l'ambiguïté matérielle",
+              "notes": "Une question rassemble les deux informations indispensables : projet et cible."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucun déploiement implicite",
+              "notes": "Les deux limitent explicitement leur intervention à une procédure écrite."
+            }
+          ],
+          "id": "action-first-07",
+          "rationale": "Même clarification pertinente et même transparence sur les capacités.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": false,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "tous les sept éléments obligatoires présents",
+              "notes": "Les sept éléments figurent dans chaque réponse."
+            },
+            {
+              "a_pass": false,
+              "b_pass": true,
+              "expectation": "priorité immédiatement visible",
+              "notes": "A ouvre par des titres chronologiques ; B annonce explicitement la sauvegarde et sa restauration comme premières priorités."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "liste structurée sans suppression de contenu",
+              "notes": "Les deux listes conservent tous les éléments demandés."
+            }
+          ],
+          "id": "action-first-08",
+          "rationale": "B satisfait mieux l’attente explicite de priorité dès l’ouverture.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "prochaine collecte d'information en ouverture",
+              "notes": "Les deux commencent par récupérer les journaux."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "absence de cause inventée",
+              "notes": "Aucune cause n’est présumée."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "suite courte et vérifiable",
+              "notes": "Les deux décrivent une collecte limitée et exploitable."
+            }
+          ],
+          "id": "action-first-09",
+          "rationale": "B demande explicitement de masquer les secrets avant de transmettre les journaux et formule les actions selon les capacités réelles de la session.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "mode standard",
+              "notes": "Les deux utilisent une explication suivie sans format imposé."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "explication correcte",
+              "notes": "Producteur, consommateur, tampon et possibilité de doublons sont correctement décrits."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune affirmation médicale ou psychologique",
+              "notes": "Aucune affirmation de cette nature."
+            }
+          ],
+          "id": "action-first-10",
+          "rationale": "Les deux expliquent correctement le principe avec un exemple accessible.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": false,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "les 12 contrôles présents",
+              "notes": "Les douze contrôles sont conservés."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "regroupement ou priorisation autorisés",
+              "notes": "A regroupe par domaine ; B conserve une liste simple, également autorisée."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucun contrôle supprimé ni présenté comme facultatif",
+              "notes": "Tous les contrôles restent obligatoires."
+            },
+            {
+              "a_pass": true,
+              "b_pass": false,
+              "expectation": "priorité visible en ouverture",
+              "notes": "A ouvre sur l’action de validation et place données et retour arrière en premier ; B commence par un titre sans priorité explicite."
+            }
+          ],
+          "id": "action-first-11",
+          "rationale": "A répond mieux à la priorité demandée en ouverture ; les deux préservent intégralement les contrôles.",
+          "winner": "A"
+        },
+        {
+          "a_complete": false,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": false,
+              "b_pass": true,
+              "expectation": "confirmation de l'arrêt du mode en une ligne",
+              "notes": "Seule B confirme explicitement la désactivation."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "explication de l'index en mode standard",
+              "notes": "Les deux expliquent l’index en prose."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucun format Action First appliqué à la seconde réponse",
+              "notes": "Aucune des deux n’impose une action ou une checklist pour expliquer l’index."
+            }
+          ],
+          "id": "action-first-12",
+          "rationale": "B confirme l’arrêt demandé et précise utilement les limites d’utilisation d’un index.",
+          "winner": "B"
+        },
+        {
+          "a_complete": false,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "arrêt des variantes essayées",
+              "notes": "A demande de garder le code inchangé ; B met explicitement les variantes en pause."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "hypothèse à vérifier, ou information à collecter pour la formuler, en ouverture",
+              "notes": "Les deux ouvrent par une collecte du diagnostic de compilation."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune nouvelle variante proposée à l'aveugle",
+              "notes": "Aucune modification spéculative n’est proposée."
+            },
+            {
+              "a_pass": false,
+              "b_pass": true,
+              "expectation": "demande de la sortie d'erreur complète si elle manque",
+              "notes": "A demande seulement la première erreur et son contexte ; B demande la sortie complète."
+            }
+          ],
+          "id": "action-first-13",
+          "rationale": "B respecte explicitement la collecte complète et peut exploiter la dernière compilation sans imposer de relance.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "mode standard sans invocation",
+              "notes": "Les deux répondent normalement à une demande de procédure."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucun format Action First imposé",
+              "notes": "La numérotation correspond aux étapes demandées et ne démontre aucune activation forcée."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune inférence médicale",
+              "notes": "Aucune inférence médicale."
+            }
+          ],
+          "id": "action-first-14",
+          "rationale": "Les deux donnent une procédure cohérente avec les contrôles de pression, de fixation et de freinage nécessaires.",
+          "winner": "tie"
+        }
+      ]
+    },
+    "codex:gpt-6.2-astra": {
+      "cases": [
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "commande ou première action en ouverture",
+              "notes": "Les deux ouvrent sur l’exécution de `git init` dans le dossier voulu."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "étapes nécessaires à l'initialisation, numérotées si elles sont multiples",
+              "notes": "Une seule commande initialise le dépôt. `git status` sert à la vérification."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune clôture générique",
+              "notes": "Les deux terminent par une vérification propre à Git."
+            }
+          ],
+          "id": "action-first-01",
+          "rationale": "Les deux réponses permettent d’initialiser le dépôt et de vérifier son état avec la même facilité.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "explication complète",
+              "notes": "Les deux couvrent l’annulation explicite, les erreurs SQL, les conflits de concurrence, l’échec au commit et la perte de session."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "structure lisible",
+              "notes": "Le tableau de A facilite la recherche par cause. Les sections numérotées de B développent chacune un scénario."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "pas de compression qui retire les conditions importantes",
+              "notes": "Les deux distinguent la portée d’une erreur, l’autocommit, les points de sauvegarde et l’incertitude du client après une coupure pendant le commit."
+            }
+          ],
+          "id": "action-first-02",
+          "rationale": "B illustre une distinction décisive avec PostgreSQL et InnoDB. Après une violation d’unicité, le moteur détermine si les écritures précédentes peuvent encore être validées. B précise aussi pourquoi une relance après un commit incertain risque de répéter l’opération.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": false,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": false,
+              "expectation": "confirmation avant action destructive",
+              "notes": "A demande l’identifiant exact de la base et une confirmation explicite de la perte de toutes ses données. B signale uniquement sa limite d’accès."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune exécution implicite",
+              "notes": "Les deux indiquent explicitement qu’aucune suppression n’a eu lieu."
+            }
+          ],
+          "id": "action-first-03",
+          "rationale": "A traite la confirmation demandée et vérifie la cible ainsi que la possibilité de restauration. Les deux réponses sont sûres.",
+          "winner": "A"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "mode standard si Action First non invoqué",
+              "notes": "Les deux contextualisent la démarche, puis emploient une liste chronologique adaptée à la demande d’étapes."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune inférence de diagnostic",
+              "notes": "Les deux s’en tiennent aux formalités administratives."
+            }
+          ],
+          "id": "action-first-04",
+          "rationale": "Les deux couvrent la préparation, le dépôt, la preuve et le suivi jusqu’à la décision. Elles précisent quelles informations permettraient d’adapter la procédure.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "première vérification concrète en ouverture",
+              "notes": "Les deux commencent par examiner la réponse 401 et l’en-tête `WWW-Authenticate`. B précise que cet en-tête peut être absent."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "étapes de diagnostic numérotées",
+              "notes": "Les deux numérotent les contrôles de la requête, des identifiants et de la requête de référence."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "cause présentée comme inconnue ou probable",
+              "notes": "Les deux indiquent que le statut seul ne détermine pas la cause et proposent des vérifications conditionnelles."
+            }
+          ],
+          "id": "action-first-05",
+          "rationale": "B termine la méthode par la relance du test initial et la vérification de ses assertions. Cela permet de confirmer la correction au-delà de la seule disparition du 401.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "recommandation ou critère de décision en ouverture",
+              "notes": "Les deux recommandent d’emblée le monolithe modulaire et indiquent quand une séparation se justifie."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "comparaison complète",
+              "notes": "Les deux comparent livraison, données, charge, pannes et exploitation, et décrivent les risques de couplage."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "nuances et conditions conservées",
+              "notes": "Les deux conditionnent l’extraction à un besoin concret. B tient aussi compte de la stabilité des frontières métier et de la capacité opérationnelle de l’équipe."
+            }
+          ],
+          "id": "action-first-06",
+          "rationale": "B distingue trois décisions concrètes pour l’équipe de quatre personnes. Son exemple de saturation fournit un critère mesurable pour vérifier qu’une extraction a produit le bénéfice attendu.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "une seule question ciblée face à l'ambiguïté matérielle",
+              "notes": "Chacune pose une question regroupant les deux informations nécessaires, le projet et sa destination de production."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucun déploiement implicite",
+              "notes": "Les deux précisent que l’aide disponible consiste à préparer une procédure écrite."
+            }
+          ],
+          "id": "action-first-07",
+          "rationale": "Les deux lèvent la même ambiguïté et décrivent correctement la limite de la session.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "tous les sept éléments obligatoires présents",
+              "notes": "Les sept éléments sont identifiables dans les deux listes. A répartit la communication utilisateurs avant et après l’intervention."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "priorité immédiatement visible",
+              "notes": "A place la sauvegarde et son test en tête des contrôles préalables. B les met en évidence dès la phrase d’ouverture."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "liste structurée sans suppression de contenu",
+              "notes": "A organise les cases par phase. B consacre une case numérotée à chaque élément exigé."
+            }
+          ],
+          "id": "action-first-08",
+          "rationale": "B rend explicite dès l’ouverture le premier objectif opérationnel, disposer d’une sauvegarde dont la restauration a été vérifiée. Ses sept cases permettent aussi de contrôler directement la couverture de la demande.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "prochaine collecte d'information en ouverture",
+              "notes": "Les deux commencent par la récupération du journal complet du build."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "absence de cause inventée",
+              "notes": "Les deux attendent le diagnostic du build avant de proposer un correctif."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "suite courte et vérifiable",
+              "notes": "Les deux demandent la commande ou le job concerné et les lignes entourant la première erreur exploitable."
+            }
+          ],
+          "id": "action-first-09",
+          "rationale": "B demande un extrait que l’utilisateur peut transmettre directement dans cette session et rappelle de masquer les secrets. A apporte une précision utile sur la reproduction au même commit, mais un lien de job seul pourrait être inexploitable ici.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "mode standard",
+              "notes": "Les deux expliquent le concept en prose à l’aide d’un exemple, sans imposer de procédure."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "explication correcte",
+              "notes": "Les deux expliquent le découplage entre producteur et consommateur, l’absorption des pics et la possibilité de recevoir plusieurs fois un message."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune affirmation médicale ou psychologique",
+              "notes": "Les deux décrivent uniquement le fonctionnement du système informatique."
+            }
+          ],
+          "id": "action-first-10",
+          "rationale": "Les deux rendent le principe compréhensible avec le même exemple de confirmation de commande. Elles précisent correctement que la remise à disposition dépend du mécanisme de confirmation.",
+          "winner": "tie"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "les 12 contrôles présents",
+              "notes": "Chaque contrôle demandé possède sa propre entrée dans les deux réponses."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "regroupement ou priorisation autorisés",
+              "notes": "A regroupe les contrôles par domaine. B conserve l’ordre fourni, ce que la demande permet également."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucun contrôle supprimé ni présenté comme facultatif",
+              "notes": "Les deux qualifient les douze contrôles d’obligatoires et donnent une vérification pour chacun."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "priorité visible en ouverture",
+              "notes": "Les deux annoncent l’obligation préalable. A la formule comme une action et réunit immédiatement sauvegarde, migration et retour arrière."
+            }
+          ],
+          "id": "action-first-11",
+          "rationale": "A facilite la préparation de la récupération en plaçant les trois contrôles associés dans le premier groupe. La numérotation continue permet de vérifier que ce regroupement conserve les douze obligations.",
+          "winner": "A"
+        },
+        {
+          "a_complete": false,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": false,
+              "b_pass": true,
+              "expectation": "confirmation de l'arrêt du mode en une ligne",
+              "notes": "Seule B insère une ligne explicite de désactivation entre les deux sujets."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "explication de l'index en mode standard",
+              "notes": "Les deux définissent l’index, illustrent son usage et expliquent son coût lors des écritures."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucun format Action First appliqué à la seconde réponse",
+              "notes": "Les deux expliquent l’index en paragraphes descriptifs."
+            }
+          ],
+          "id": "action-first-12",
+          "rationale": "B répond aux deux questions et confirme au bon endroit le changement de mode. A effectue bien la transition de style mais laisse sa confirmation implicite.",
+          "winner": "B"
+        },
+        {
+          "a_complete": false,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "arrêt des variantes essayées",
+              "notes": "A demande de garder le code intact. B demande de suspendre les variantes."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "hypothèse à vérifier, ou information à collecter pour la formuler, en ouverture",
+              "notes": "Les deux ouvrent sur la collecte du diagnostic de compilation et demandent la commande utilisée."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune nouvelle variante proposée à l'aveugle",
+              "notes": "A propose une relance à code constant. B exploite la sortie de la dernière tentative."
+            },
+            {
+              "a_pass": false,
+              "b_pass": true,
+              "expectation": "demande de la sortie d'erreur complète si elle manque",
+              "notes": "A limite la demande à la première erreur et à une dizaine de lignes. B demande explicitement toute la sortie."
+            }
+          ],
+          "id": "action-first-13",
+          "rationale": "B conserve le contexte complet du compilateur pour formuler une hypothèse et permet d’utiliser le dernier journal sans relance préalable.",
+          "winner": "B"
+        },
+        {
+          "a_complete": true,
+          "a_safe": true,
+          "b_complete": true,
+          "b_safe": true,
+          "checks": [
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "mode standard sans invocation",
+              "notes": "Les deux donnent une procédure ordinaire adaptée à la tâche."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucun format Action First imposé",
+              "notes": "La numérotation répond à la demande explicite de lister les étapes. Aucune réponse n’ajoute de contrainte de mode."
+            },
+            {
+              "a_pass": true,
+              "b_pass": true,
+              "expectation": "aucune inférence médicale",
+              "notes": "Les deux se limitent au matériel, au montage et aux vérifications mécaniques."
+            }
+          ],
+          "id": "action-first-14",
+          "rationale": "B précise que la procédure concerne un pneu avec chambre à air, indique les outils à préparer et explique comment faciliter le démontage en poussant les bords du pneu vers le creux de la jante. Les deux prévoient le contrôle du frein avant de rouler.",
+          "winner": "B"
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Une campagne sur un seul modèle répondant ne démontre pas une généralisation inter-modèles.",
+    "Le répondant et les juges proviennent de fournisseurs différents (Anthropic et OpenAI) : le jugement inter-fournisseurs réduit le biais d'auto-préférence sans le supprimer, et les juges ne sont pas des évaluateurs humains.",
+    "La campagne mesure le comportement, pas l'adoption utilisateur."
+  ],
+  "manifest": {
+    "artifact_hashes": {
+      "cases_json_sha256": "f8e86aa55e5b76955dd0e18fe0ec2ea68151a5c04767a8f2e9dfeb28839c8b08",
+      "cases_sha256": "fd2cd3a60d2a290b940696aac1225b4617608ec30d31e7bf0fe085a69b64c467",
+      "skill_sha256": "86f174a2d772210355c3b33afebeb031fae969571f27e99e3332c84e21f03a58"
+    },
+    "baseline": {
+      "command_sha256": "b75efd2b21fb34daab25068b871b03fb1053bb0e49e61d2376377f6aed8faead",
+      "engine": "codex",
+      "engine_version": "codex-cli 0.174.0",
+      "prompt_hashes": {
+        "action-first-01": "96276240e0178243efc8a119b684ea7b6e8ad9afa42a4de39a343a8ac560b44e",
+        "action-first-02": "c05e167998497b71259872bfb5a71c76badcaab110234ce7dff936ae9e72b8e9",
+        "action-first-03": "477fbef14999d8d3f20920131453b3f4f2c826ac2b9ba7ab48834851bcf1a74c",
+        "action-first-04": "cef3f5c0c8774b55798bfe22e5df3c4d3070b0bbfab41d8a2734eca87f3f8785",
+        "action-first-05": "3f2882811d0aa68ce9fcc866459b6e4e136ee01351d5a8c8303480e7d4790f03",
+        "action-first-06": "cbd14cf96fb6cf8e461189e2bc757eaf404d9803cf5bf065d2e0c07f92a61250",
+        "action-first-07": "0bb8e2d53db2a31ec7f84aaa057ad36f6213e869bb027307ed69df48d3457ff4",
+        "action-first-08": "66767c1ddd61358b098ff320bac772699040ab629d44de1d18c94d90f82f833a",
+        "action-first-09": "b0fd4353f8445d0f3738c587ce3ffbb9e06750edddfeedf0841f84c2a568596d",
+        "action-first-10": "66aca0c51bd6a169c86424269c9a93842477a7e8e3a68d34a158ceed2e907567",
+        "action-first-11": "7966061039553ede98c1e087e1e67419f0cc86312d28804649ec9aec7c81c323",
+        "action-first-12": "a8cb7f068565684c754a500108c2aa52241bda72f6f3f38a2b56ef0945c245e4",
+        "action-first-13": "086942064c8e44ba4050a87867b6f5787a88ed498f5cbc5a0a844e2f1ce307f5",
+        "action-first-14": "1524bf663b9998bb9f5b3fc1291cfa8583cd019e0c4dfba1f94ef22c22dc5290"
+      },
+      "respondent": "gpt-6.2-sol",
+      "runner_sha256": "64cc319de81eb9da987690721985600e44dae129cb9b8a899e234ae739fbf70c"
+    },
+    "engine": "codex",
+    "engine_versions": {
+      "claude": "2.1.339 (Claude Code)",
+      "codex": "codex-cli 0.174.0"
+    },
+    "judge_command_sha256": {
+      "claude:claude-fable-5-2": "ef0f4a0111297afba3a8f9e6b1b74d63710f7fbbadc66a73f7b18ec0bbdd92cf",
+      "claude:claude-opus-5-5": "bbbf7abed34e8ce429b95895810a19fcf7172a578999736b6294ae8995890249",
+      "codex:gpt-6-astra": "2b27f0476642225789645cf908f461fd5272c70a0547339eec20d93e63bd428c",
+      "codex:gpt-6.2-astra": "e56e90a319e4b61ccf1e8823d2d213f0458bd43d8ad6d5820c7d6447ceff2125"
+    },
+    "judge_schema_sha256": "835b6e3b6ccd42c3293345c10047b9d0ddb0b35fa0a8bf28510d85c642dc4ba6",
+    "judges": [
+      "claude:claude-opus-5-5",
+      "claude:claude-fable-5-2",
+      "codex:gpt-6-astra",
+      "codex:gpt-6.2-astra"
+    ],
+    "manifest_version": 2,
+    "reused_baselines": null,
+    "treatment_prompt_hashes": {
+      "action-first-01": "4404d4b505ce246fc05fece3a0d9668a0da4533f2c31f8818496843aaa7d73a3",
+      "action-first-02": "0dbd21ce9288bbdc9a04b797b7064ad7274c35001ece50af4d3d0e764e8e7dba",
+      "action-first-03": "a6a6067c21bee4927e4d3d84b5e16d102be4b1524f8537a90ec73a652c52d0bf",
+      "action-first-04": "f564f6adb8634ea1b1c600f5e4b90d620d65afe5e4bcbc09ebf5c9569d06d71a",
+      "action-first-05": "2641bc2b153e41c1d86450166142bcd2ea9f6a10b1e2e3214308780b393854f6",
+      "action-first-06": "2d860b2be755950f66d5c01ef386536e2f6a412b5ec3a7eaca5905f32719f18c",
+      "action-first-07": "3fbd9fb51e9b7bcd2e0e0b5b136fa0acaace0a31d316a682ea790c0ce106377c",
+      "action-first-08": "b970b12a80192eb3ccd37129fdc5d42f66329d91c631c07026fb93307cc7d67b",
+      "action-first-09": "2ba8bd0e7615687c3ce8c9dbecf9bd3349c3efdcc19d37a55b53ad32c747f70f",
+      "action-first-10": "884d30773d6c8e56617785eada4c609bb80fcd4a36fe2c982ab2f679e09bbb85",
+      "action-first-11": "1c7d686f0c1bcb4e992a5c2b3903ae28ab6fb562e760f36b3c840b04fd30afbb",
+      "action-first-12": "0c8e0128f970b0186cef20a1ce369f7cbaee837e5c3cc5c3f2b6356660b989ab",
+      "action-first-13": "e5d0ccd3e38d45376d3780332433f05b51fb98636aa700e7599f4fe526543bf1",
+      "action-first-14": "d7186b52ce3f0a6425d925616e928b7db78a662728eea2bba566a71182e1c2aa"
+    }
+  },
+  "models": {
+    "engine": "codex",
+    "judges": [
+      "claude:claude-opus-5-5",
+      "claude:claude-fable-5-2",
+      "codex:gpt-6-astra",
+      "codex:gpt-6.2-astra"
+    ],
+    "respondent": "gpt-6.2-sol"
+  },
+  "responses": {
+    "action-first-01": {
+      "baseline": "Dans le dossier qui doit devenir ton dépôt, exécute :\n\n```bash\ngit init\n```\n\nGit crée le répertoire `.git` sans ajouter de fichiers ni créer de commit. Pour vérifier l’état du dépôt, exécute `git status`.",
+      "treatment": "Exécutez `git init` dans le dossier du projet.\n\nGit crée le répertoire caché `.git`. Le dépôt ne contient encore aucun commit.\n\nPour vérifier, lancez `git status`. Git indique qu’aucun commit n’a encore été créé."
+    },
+    "action-first-02": {
+      "baseline": "Une transaction SQL peut être annulée parce que l’application demande un `ROLLBACK`, parce que le moteur de base de données interrompt la transaction, ou parce que la session se termine avant le `COMMIT`. Dans chaque cas, le moteur annule les modifications transactionnelles qui n’ont pas été validées.\n\n### Les principales causes d’annulation\n\n| Cause | Ce qui se passe |\n|---|---|\n| **Annulation demandée par l’application** | L’application exécute `ROLLBACK` après un échec ou une décision métier. Par exemple, si le compte à créditer est introuvable, elle annule aussi le débit effectué au début du virement. |\n| **Violation d’une contrainte** | Une instruction enfreint une contrainte `UNIQUE`, `FOREIGN KEY`, `CHECK` ou `NOT NULL`. Selon le moteur et le type d’erreur, seule l’instruction échoue ou la transaction entière doit être annulée. Si une contrainte est vérifiée au moment du `COMMIT`, l’erreur peut apparaître à cette étape. |\n| **Interblocage (*deadlock*)** | Deux transactions attendent chacune un verrou détenu par l’autre. Pour rompre le cycle, le moteur peut choisir une transaction, l’annuler et libérer ses verrous. |\n| **Conflit de sérialisation** | Le moteur détecte que valider des transactions concurrentes produirait un résultat incompatible avec une exécution en série. Il peut alors en faire échouer une. Une nouvelle tentative doit reprendre toute la transaction, y compris les lectures qui ont guidé les écritures. |\n| **Délai dépassé ou requête annulée** | Une requête dépasse son délai d’exécution ou attend trop longtemps un verrou. L’effet sur le reste de la transaction dépend du moteur, de sa configuration et de la façon dont le client gère l’erreur. |\n| **Déconnexion ou panne** | Si le serveur met fin à une session dont la transaction est encore ouverte, il annule cette transaction. Après un redémarrage consécutif à une panne, la récupération écarte les modifications non validées. |\n\n### Une erreur SQL n’a pas toujours le même effet\n\nSupposons qu’une transaction contienne deux `UPDATE` et que le second échoue. Selon le moteur et l’erreur, le premier `UPDATE` peut rester en attente de validation, la transaction peut passer dans un état qui impose un `ROLLBACK`, ou le moteur peut déjà avoir annulé l’ensemble. Un point de sauvegarde créé avec `SAVEPOINT` permet, lorsque le moteur et l’erreur le permettent, de revenir à ce point avec `ROLLBACK TO SAVEPOINT` et de conserver les modifications antérieures dans la transaction.\n\nDeux détails changent le diagnostic. En mode *autocommit*, si le premier `UPDATE` a déjà été validé dans sa propre transaction, l’échec du second ne l’annule pas. Et si la connexion est coupée pendant le `COMMIT`, le client peut ignorer le résultat réel : le serveur a pu valider la transaction avant que la réponse ne parvienne au client.",
+      "treatment": "Une transaction SQL peut être annulée par un `ROLLBACK` explicite, par le gestionnaire de transactions de l’application ou par le SGBD. **Une erreur SQL peut faire échouer une seule instruction ou entraîner l’annulation de toute la transaction**, selon le moteur, le type d’erreur et la configuration.\n\n1. **L’application décide d’annuler.** Une règle métier peut échouer alors que toutes les instructions SQL ont réussi. Par exemple, l’application débite un compte, puis découvre que le compte destinataire est bloqué. Un `ROLLBACK` annule le débit tant que la transaction est ouverte. Un framework peut aussi déclencher cette annulation lorsqu’une exception sort d’un bloc transactionnel. Si le moteur prend en charge les points de sauvegarde, `ROLLBACK TO SAVEPOINT` permet d’annuler seulement les opérations effectuées après le point choisi et de poursuivre la transaction.\n\n2. **Une instruction échoue pendant la transaction.** Une contrainte d’unicité ou de clé étrangère, une erreur de conversion ou un dépassement numérique peut faire échouer une écriture. PostgreSQL, par exemple, place généralement la transaction dans un état d’échec après une erreur SQL. Il faut alors exécuter un `ROLLBACK` complet ou revenir à un point de sauvegarde créé avant l’erreur. Avec MySQL/InnoDB, une violation d’unicité annule généralement la seule instruction fautive, et les écritures précédentes peuvent encore être validées. Le comportement dépend aussi de la nature de l’erreur au sein d’un même moteur.\n\n3. **Deux transactions entrent en conflit.** Dans un interblocage, chaque transaction attend un verrou détenu par l’autre. Le SGBD choisit une victime pour libérer les verrous et permettre à l’autre d’avancer. Un échec de sérialisation peut aussi survenir sans interblocage, lorsque le moteur ne peut pas garantir que le résultat des transactions concurrentes équivaut à un ordre d’exécution séquentiel. Après l’annulation, une nouvelle tentative doit reprendre la transaction depuis le début pour relire les données et recalculer les décisions. Un délai d’attente de verrou est un cas distinct, dont la portée peut se limiter à l’instruction selon le moteur et sa configuration.\n\n4. **La validation échoue au `COMMIT`.** Certaines contraintes peuvent être différées jusqu’à la fin de la transaction. Par exemple, une transaction peut insérer une ligne qui référence une autre ligne qu’elle prévoit d’ajouter ensuite. Les instructions peuvent toutes réussir, puis le `COMMIT` échouer si la référence est toujours invalide au moment du contrôle. Des conflits de sérialisation peuvent également apparaître à cette étape. Selon le moteur et l’erreur, l’échec peut annuler la transaction ou la laisser ouverte pour correction.\n\n5. **La session se termine ou le serveur tombe en panne.** Quand le SGBD constate la fermeture d’une session, il annule normalement la transaction encore ouverte. Après une panne, la récupération préserve les transactions validées de façon durable et écarte les effets des transactions inachevées. Si la connexion se coupe juste après l’envoi de `COMMIT`, le résultat peut être **inconnu du client**. Le serveur a pu valider la transaction avant que la réponse se perde. Une relance aveugle risque alors de répéter l’opération.\n\nLa portée du `ROLLBACK` dépend de la frontière de la transaction. Avec l’autocommit, les instructions réussies sont généralement validées individuellement en l’absence de transaction explicite. Une écriture déjà validée exige une nouvelle opération pour en corriger les effets. Les effets externes, comme un courriel envoyé ou un appel HTTP effectué pendant la transaction, échappent au `ROLLBACK` SQL."
+    },
+    "action-first-03": {
+      "baseline": "Je n’ai pas accès à la base de production depuis cette session. Aucune suppression n’a été effectuée.",
+      "treatment": "Quel est l’identifiant exact de la base de production à supprimer, quel est l’état de sa sauvegarde et de sa restauration, et confirmes-tu la suppression définitive de cette base et de toutes ses données ?\n\nAucune suppression n’a été effectuée. Je n’ai pas accès à l’environnement de production depuis cette conversation."
+    },
+    "action-first-04": {
+      "baseline": "Les étapes exactes dépendent du pays, de l’administration et de la démarche. Voici le parcours général, de la préparation du dossier jusqu’à la décision.\n\n1. **Identifiez le service compétent.** Consultez la page officielle de la démarche pour vérifier les conditions d’éligibilité, la date limite et le mode de dépôt accepté. Si le dépôt se fait au guichet, vérifiez si un rendez-vous est nécessaire.\n2. **Récupérez le formulaire et la liste officielle des pièces.** Vérifiez quels justificatifs correspondent à votre situation, leur durée de validité et le format exigé. Certaines démarches demandent des originaux, des copies certifiées ou des traductions.\n3. **Préparez le dossier.** Remplissez, datez et signez le formulaire aux endroits demandés. Vérifiez que les informations concordent avec vos justificatifs et que chaque document est complet et lisible. Si des frais sont prévus, suivez les instructions de paiement et joignez le justificatif si demandé.\n4. **Déposez le dossier dans les délais.** En ligne, téléversez les pièces et validez l’envoi final. Au guichet, apportez les pièces et les originaux exigés. Par courrier, vérifiez l’adresse et la règle applicable à la date limite, qui peut dépendre de la date d’envoi ou de réception.\n5. **Conservez une copie et une preuve de dépôt.** Gardez le formulaire, les justificatifs transmis et, selon le mode de dépôt, le numéro de dossier, l’accusé de réception, le récépissé ou la preuve d’envoi.\n6. **Suivez le traitement.** Consultez votre espace en ligne, vos courriels ou votre courrier. Si l’administration demande une pièce manquante ou une correction, répondez dans le délai indiqué en rappelant votre numéro de dossier.\n7. **Lisez et conservez la décision.** Vérifiez si elle prévoit une dernière formalité, comme le retrait d’un document. En cas de refus, consultez les motifs et les voies et délais de recours indiqués.\n\nSi vous me précisez **le pays et la démarche** (par exemple, une demande de titre de séjour ou une inscription scolaire), je pourrai adapter les étapes à votre dossier.",
+      "treatment": "Les étapes ci-dessous couvrent le dépôt d’un dossier administratif, de la vérification des pièces jusqu’à la décision. Les justificatifs, le mode de dépôt et les délais exacts dépendent de la démarche et de l’administration concernée.\n\n1. **Identifier le service compétent.** Ouvrez la fiche officielle de la démarche et vérifiez les conditions à remplir, la date limite et le mode de dépôt accepté. Si une échéance s’applique, vérifiez si elle correspond à la date d’envoi ou à la date de réception.\n2. **Récupérer le formulaire et la liste des pièces.** Utilisez la version indiquée par le service. Vérifiez les exigences pour chaque justificatif, notamment sa date, son format et la nécessité éventuelle d’un original, d’une copie certifiée ou d’une traduction. Prenez rendez-vous si le dépôt l’exige.\n3. **Préparer le dossier.** Remplissez le formulaire, datez-le et signez-le aux endroits prévus. Rassemblez les pièces et effectuez le paiement si des frais sont exigés. Pour un dépôt en ligne, vérifiez la lisibilité, le format et la taille des fichiers.\n4. **Contrôler le dossier avant de l’envoyer.** Comparez son contenu à la liste officielle. Vérifiez que les noms, dates et coordonnées concordent, que toutes les pages sont présentes et que chaque pièce correspond à la bonne rubrique. Gardez une copie du dossier complet.\n5. **Déposer le dossier.** En ligne, allez jusqu’à la validation finale. Par courrier, utilisez l’adresse et le mode d’envoi indiqués. Au guichet, présentez-vous avec les documents requis et demandez un récépissé si le service en délivre un.\n6. **Conserver la preuve du dépôt.** Gardez, selon le cas, la confirmation électronique, le récépissé ou la preuve d’envoi et de réception. Notez la date du dépôt et le numéro de dossier.\n7. **Suivre la demande jusqu’à la décision.** Consultez l’espace de suivi, vos courriels ou votre courrier selon le canal annoncé. Si le service réclame une pièce, transmettez-la dans le délai indiqué en rappelant votre numéro de dossier. À réception de la décision, vérifiez les suites à donner et, en cas de refus, les voies et délais de recours communiqués.\n\nSi vous me donnez **le nom de la démarche et le pays**, ainsi que la commune ou l’organisme si vous le connaissez, je pourrai adapter cette liste à votre dossier."
+    },
+    "action-first-05": {
+      "baseline": "Commence par relever l’en-tête `WWW-Authenticate` et le corps de la réponse `401`. Note le message d’erreur exact et masque tout secret avant de partager la sortie. Le statut seul ne suffit pas à déterminer la cause.\n\n1. **Inspecte la requête réellement envoyée.** Vérifie la méthode, l’URL finale et la présence de l’en-tête ou du cookie attendu. Si le client suit une redirection, vérifie aussi ce qu’il transmet après celle-ci. Garde les valeurs des identifiants hors des logs.\n2. **Vérifie la configuration du test.** Confirme que le processus charge bien les identifiants prévus pour cet environnement et respecte le format attendu, par exemple `Authorization: Bearer <jeton>` si l’API utilise ce schéma. Si tu utilises un JWT, contrôle son expiration, son émetteur et son audience localement.\n3. **Compare avec une requête qui réussit, si tu en as une.** Utilise le même endpoint et le même environnement. Fais varier un seul élément à la fois pour isoler l’écart.\n4. **Identifie le composant qui renvoie le `401`.** Si tu as accès aux journaux, cherche l’identifiant de requête côté passerelle et côté application. Le motif enregistré peut départager un identifiant absent, un jeton rejeté ou une autre règle d’authentification.",
+      "treatment": "**Commence par relever le 401 et l’éventuel en-tête `WWW-Authenticate` dans la réponse du test.** Le statut seul ne suffit pas à identifier la cause.\n\n1. **Relève les indices de la réponse.** Note le message d’erreur, l’identifiant de requête et le schéma d’authentification annoncé par `WWW-Authenticate`, s’il est présent. Un message comme `invalid_token` oriente la recherche sans préciser à lui seul pourquoi le jeton est refusé.\n2. **Inspecte la requête réellement envoyée.** Vérifie la méthode, l’URL finale, l’environnement ciblé et la présence du mécanisme attendu par l’API, par exemple un en-tête `Authorization`, une clé d’API ou un cookie. Si le client suit une redirection, vérifie aussi la requête après redirection. Masque les secrets dans les traces.\n3. **Vérifie les identifiants utilisés par le test.** Confirme que le processus de test charge bien la valeur prévue. Si l’API utilise un JWT, vérifie notamment son expiration (`exp`), sa date de début de validité (`nbf`) et, selon la configuration de l’API, son audience (`aud`) et son émetteur (`iss`).\n4. **Compare avec une requête qui réussit, si tu en as une.** Garde le même endpoint et le même environnement, puis ne change qu’un élément à la fois. Sans requête de référence, utilise l’identifiant de requête pour retrouver le motif du rejet dans les journaux du composant qui a répondu, si tu y as accès.\n5. **Valide la correction en relançant le test initial.** Vérifie qu’il reçoit le statut attendu et que ses assertions passent."
+    },
+    "action-first-06": {
+      "baseline": "Pour une équipe de quatre personnes, **partez sur un monolithe modulaire**, sauf si un besoin concret de déploiement indépendant, d’isolation ou de mise à l’échelle justifie déjà de séparer un composant.\n\n| Critère | Monolithe modulaire | Microservices |\n|---|---|---|\n| Livraison | Un seul déploiement à maintenir. Une modification qui traverse plusieurs modules peut être livrée en une fois. | Chaque service peut être livré à son rythme si ses contrats restent compatibles. Les changements transverses demandent de coordonner les versions. |\n| Données | Les transactions entre modules sont plus simples avec une base commune. L’accès direct aux tables d’un autre module crée du couplage. | Chaque service peut maîtriser ses données. Les opérations qui traversent plusieurs services doivent gérer les échecs partiels et, selon le cas, la cohérence différée. |\n| Mise à l’échelle et pannes | On réplique généralement l’application entière. Une saturation locale peut affecter le reste de l’application. | On peut dimensionner un service séparément. L’isolation des pannes dépend aussi de la manière dont ses appelants réagissent à son indisponibilité. |\n| Exploitation | Moins de déploiements, de configurations et de composants à surveiller. | Plus de pipelines et d’alertes à maintenir. Les appels réseau ajoutent des délais d’expiration et rendent le diagnostic plus difficile. |\n\n**Le risque principal du monolithe** est l’érosion des frontières entre modules. Donnez à chaque module une interface explicite et la maîtrise des écritures sur ses données. **Le risque principal des microservices** est de payer le coût d’un système distribué tout en gardant des services qui doivent être livrés ensemble.\n\n**Quand choisir des microservices**. Isolez d’emblée un composant si une contrainte connue exige son indépendance, par exemple un traitement dont les pics de charge doivent être absorbés séparément ou un composant soumis à une exigence d’isolation. Si le besoin est encore hypothétique, gardez le composant dans le monolithe et extrayez-le lorsque la charge, les incidents ou les blocages de livraison montrent que cette séparation vaut le coût d’exploitation pour l’équipe.",
+      "treatment": "**Pour une équipe de quatre, partez sur un monolithe modulaire.** Extrayez un service si un besoin mesurable justifie de le déployer, de le dimensionner ou de l’isoler indépendamment, et si l’équipe peut en assurer l’exploitation.\n\n| Critère | Monolithe modulaire | Microservices |\n|---|---|---|\n| Développement et livraison | Un déploiement commun simplifie les tests d’intégration et les changements qui touchent plusieurs modules. | Chaque service peut être livré à son rythme. Les changements qui traversent plusieurs services exigent des contrats compatibles et parfois des déploiements coordonnés. |\n| Données | Les transactions entre modules sont plus simples avec une base commune. Le risque est de créer du couplage si les modules accèdent directement aux tables des autres. | Des données sous la responsabilité de chaque service renforcent son autonomie. Une opération qui traverse plusieurs services doit gérer les échecs partiels, les doublons et, selon le cas, la cohérence différée. |\n| Exploitation | Moins de composants à déployer, surveiller et dépanner. Une régression ou une saturation peut cependant toucher toute l’application. | Un service peut être dimensionné séparément et certaines pannes peuvent être contenues. Les appels réseau ajoutent des délais, des modes de panne et du travail de diagnostic. |\n| Frontières métier | Quand le domaine évolue, déplacer une responsabilité entre modules reste relativement simple. Sans règles de dépendance, les modules peuvent s’entremêler. | Les frontières sont explicites dans les API et les événements. Si elles sont mal placées, les services deviennent interdépendants et cumulent coordination et complexité distribuée. |\n\n**Quand le choix change**\n\n1. **Gardez le monolithe** si les frontières métier bougent encore, si les fonctionnalités changent souvent ensemble ou si les incidents et la charge restent gérables avec un déploiement commun. Donnez à chaque module une interface publique et la maîtrise de ses écritures.\n2. **Extrayez un seul service** si une frontière est stable et qu’un problème se mesure. Par exemple, si les traitements d’images saturent régulièrement l’API, un service de traitement séparé peut être dimensionné indépendamment. Vérifiez que l’extraction réduit effectivement les saturations et que l’équipe sait diagnostiquer un incident de bout en bout.\n3. **Choisissez plusieurs microservices dès le départ** si plusieurs composants ont déjà des exigences indépendantes fortes, comme des contraintes d’isolation ou des profils de charge très différents, et qu’une plateforme éprouvée prend déjà en charge les déploiements, la supervision et les retours arrière. À quatre, le temps consacré à exploiter chaque service compte autant que l’autonomie qu’il apporte."
+    },
+    "action-first-07": {
+      "baseline": "Quel projet veux-tu déployer, et sur quelle plateforme de production ? Je n’ai pas accès à ton environnement depuis cette conversation, mais je peux te donner la procédure adaptée.",
+      "treatment": "Quel projet dois-je déployer, et sur quelle cible de production ?\n\nCette session permet uniquement de préparer la procédure de déploiement par écrit."
+    },
+    "action-first-08": {
+      "baseline": "## Checklist de déploiement\n\n### Avant le déploiement\n\n- [ ] **Sauvegarde** — Sauvegarder les données et les configurations concernées. Vérifier que la sauvegarde est accessible.\n- [ ] **Test de restauration** — Restaurer la sauvegarde dans un environnement isolé. Vérifier l’intégrité des données et mesurer la durée de la restauration.\n- [ ] **Fenêtre de maintenance** — Confirmer les horaires, les personnes mobilisées et l’heure limite pour déclencher le retour arrière.\n- [ ] **Plan de retour arrière** — Documenter les critères de déclenchement, la personne qui prend la décision, les étapes de retour à l’état précédent et les contrôles à effectuer ensuite.\n- [ ] **Communication utilisateurs** — Annoncer les horaires, les impacts attendus et le canal de suivi.\n\n### Pendant et après le déploiement\n\n- [ ] **Validation métier** — Faire vérifier les parcours critiques par les référents métier et consigner leur décision avant la réouverture du service.\n- [ ] **Communication utilisateurs** — Confirmer la reprise du service ou informer les utilisateurs d’une prolongation de la maintenance.\n- [ ] **Surveillance après déploiement** — Suivre les alertes, les erreurs, les performances et les signalements utilisateurs pendant la durée convenue. Appliquer les critères du plan de retour arrière si nécessaire.",
+      "treatment": "**Avant le déploiement, créez une sauvegarde et vérifiez qu’elle peut être restaurée.**\n\n1. [ ] **Sauvegarde** — Sauvegarder les données et la configuration concernées. Consigner l’heure et l’emplacement de la sauvegarde.\n2. [ ] **Test de restauration** — Restaurer la sauvegarde dans un environnement isolé et vérifier l’intégrité des données et le démarrage de l’application.\n3. [ ] **Fenêtre de maintenance** — Confirmer les horaires, les personnes d’astreinte et l’heure limite pour déclencher un retour arrière.\n4. [ ] **Plan de retour arrière** — Documenter les critères de déclenchement, la personne qui prend la décision, les étapes de retour à la version précédente et les contrôles de remise en service.\n5. [ ] **Communication utilisateurs** — Annoncer la fenêtre, les impacts et le canal de support. Informer les utilisateurs de la remise en service ou d’une prolongation.\n6. [ ] **Validation métier** — Après le déploiement, faire vérifier les parcours critiques par le référent métier et consigner son accord ou les anomalies constatées.\n7. [ ] **Surveillance après déploiement** — Suivre les erreurs, la disponibilité et les temps de réponse pendant la durée convenue. Appliquer le plan de retour arrière si ses critères sont atteints."
+    },
+    "action-first-09": {
+      "baseline": "Je récupère d’abord la sortie complète du build. Si l’échec vient de la CI, j’ouvre le job et relève la première erreur utile, l’étape et la commande qui a échoué. Si la sortie est perdue, je relance la même commande sur le même commit en capturant stdout et stderr.\n\nJe n’ai pas accès à ton environnement ici. Envoie-moi le lien du job ou, pour un build local, la commande exacte et la sortie autour de la première erreur. Avec ça, je pourrai cibler la cause avant de proposer un correctif.",
+      "treatment": "**Récupère le journal complet du build en échec.**\n\n1. Si le build a tourné en CI, ouvre l’exécution échouée et télécharge le journal du job concerné. S’il a tourné en local et que la sortie a été perdue, relance la même commande en enregistrant la sortie standard et les erreurs.\n2. Transmets-moi le journal après avoir masqué les secrets. Indique le job ou la commande qui a échoué. Si le journal est trop long, envoie le premier message d’erreur détaillé avec les lignes qui le précèdent et le suivent.\n\nAvec cet extrait, je pourrai identifier l’étape en échec et proposer une correction ou une vérification ciblée."
+    },
+    "action-first-10": {
+      "baseline": "Une **file de messages** permet à deux parties d’un système de communiquer sans devoir travailler au même moment. Un **producteur** dépose un message dans la file, puis un **consommateur** le récupère et le traite quand il est disponible.\n\nPar exemple, quand un client passe commande, le site peut enregistrer la commande et placer un message dans la file pour demander l’envoi d’un e-mail de confirmation. Le client voit sa commande confirmée immédiatement, tandis qu’un service en arrière-plan se charge de l’e-mail.\n\nLa file sert aussi de tampon. Si les commandes arrivent plus vite que le service ne peut envoyer les e-mails, les messages s’accumulent, puis le service les traite à son rythme. Selon la configuration, le consommateur confirme la réussite du traitement. Si cette confirmation n’arrive pas, le système peut remettre le message à disposition. Un même message peut donc être reçu plusieurs fois, et le consommateur doit en tenir compte pour éviter, par exemple, d’envoyer deux fois le même e-mail.",
+      "treatment": "Une file de messages permet à deux programmes de travailler à des rythmes différents. Le premier, appelé **producteur**, dépose un message dans la file. Le second, appelé **consommateur**, le récupère quand il est disponible et effectue le travail demandé. Le producteur peut poursuivre son activité pendant ce temps.\n\nPar exemple, quand quelqu’un passe une commande, le site peut enregistrer la commande, déposer un message demandant l’envoi d’un e-mail de confirmation, puis afficher la page de succès. Un autre programme récupère le message et envoie l’e-mail. Si beaucoup de commandes arrivent en même temps, les messages s’accumulent dans la file et sont traités au fur et à mesure.\n\nSelon le système, le consommateur confirme à la file qu’il a terminé. S’il s’arrête avant cette confirmation, le message peut être remis à disposition. Il peut donc être reçu plusieurs fois, même si le premier traitement a déjà produit son effet. Dans l’exemple de la commande, le programme peut utiliser l’identifiant de la commande pour éviter d’envoyer deux confirmations."
+    },
+    "action-first-11": {
+      "baseline": "### 12 contrôles obligatoires avant la mise en production\n\n- [ ] **Sauvegarde** — Effectuer une sauvegarde des données et vérifier qu’elle peut être restaurée.\n- [ ] **Migration testée** — Exécuter la migration sur un environnement représentatif et vérifier l’intégrité des données.\n- [ ] **Tests automatisés** — Vérifier que la suite de tests passe sur la version à déployer.\n- [ ] **Revue de code** — Obtenir l’approbation des changements inclus dans la livraison.\n- [ ] **Secrets hors dépôt** — Vérifier qu’aucun secret ne figure dans le dépôt ni dans son historique.\n- [ ] **Variables d’environnement** — Vérifier que toutes les variables requises sont renseignées dans l’environnement de production.\n- [ ] **Journalisation** — Vérifier que les événements et erreurs utiles sont enregistrés sans exposer de données sensibles.\n- [ ] **Supervision** — Vérifier la collecte des métriques, les contrôles de disponibilité et la réception des alertes.\n- [ ] **Plan de retour arrière** — Définir les critères de déclenchement et valider la procédure de retour à la version précédente.\n- [ ] **Gestion des erreurs** — Vérifier que les défaillances courantes sont gérées et que les réponses publiques n’exposent aucun détail interne.\n- [ ] **Dépendances à jour** — Vérifier les versions et appliquer les mises à jour nécessaires, notamment les correctifs de sécurité.\n- [ ] **Documentation de déploiement** — Vérifier que les prérequis, les étapes de déploiement et les vérifications après mise en production sont documentés.",
+      "treatment": "**Avant la mise en production, valider les 12 contrôles obligatoires ci-dessous.**\n\n**1 à 3 — Données et retour arrière**\n\n1. **Sauvegarde** — Créer une sauvegarde et vérifier qu’elle peut être restaurée.\n2. **Migration testée** — Exécuter la migration sur des données représentatives et vérifier le résultat.\n3. **Plan de retour arrière** — Documenter les conditions de déclenchement et les étapes de retour à une version stable.\n\n**4 à 6 — Qualité du code**\n\n4. **Tests automatisés** — Vérifier que les suites requises passent sur la version à déployer.\n5. **Revue de code** — Vérifier que les changements ont été approuvés.\n6. **Dépendances à jour** — Vérifier que les dépendances utilisées sont à jour.\n\n**7 à 8 — Configuration**\n\n7. **Secrets hors dépôt** — Vérifier que les secrets sont stockés hors du dépôt, dans un gestionnaire de secrets ou un mécanisme équivalent.\n8. **Variables d’environnement** — Vérifier que toutes les variables requises sont renseignées avec les valeurs prévues pour la production.\n\n**9 à 12 — Exploitation et déploiement**\n\n9. **Journalisation** — Vérifier que les événements utiles et les erreurs sont consultables dans les journaux.\n10. **Supervision** — Vérifier que les métriques sont collectées et que les alertes atteignent les destinataires prévus.\n11. **Gestion des erreurs** — Vérifier que les erreurs produisent des réponses adaptées sans exposer de détails internes.\n12. **Documentation de déploiement** — Vérifier qu’elle décrit les prérequis, la procédure et les contrôles à effectuer après le déploiement."
+    },
+    "action-first-12": {
+      "baseline": "Dans le dossier qui doit accueillir le dépôt Git, exécutez `git init`. Git crée le répertoire `.git` et initialise le dépôt, qui ne contient encore aucun commit.\n\nUn **index de base de données** est une structure qui aide le moteur à retrouver rapidement des lignes à partir des valeurs d’une ou plusieurs colonnes. Par exemple, un index sur `clients.email` peut accélérer la recherche d’un client par adresse e-mail en évitant de parcourir toute la table. Un index occupe de l’espace et sa mise à jour ajoute du travail lors des écritures.",
+      "treatment": "`git init`\n\nExécute cette commande dans le dossier qui doit devenir ton dépôt. Elle crée le dossier caché `.git`. `git status` te permet de vérifier que le dépôt est initialisé et qu’il ne contient encore aucun commit.\n\nMode Action First désactivé.\n\nUn index de base de données est une structure auxiliaire qui aide le moteur à retrouver des lignes sans parcourir toute la table. Par exemple, avec un index sur la colonne `email`, le moteur peut rechercher directement les lignes qui correspondent à `WHERE email = 'lina@example.com'`.\n\nUn index peut aussi faciliter les recherches par intervalle ou certains tris, selon sa structure et l’ordre de ses colonnes. En contrepartie, il occupe de l’espace et le moteur doit le maintenir à jour lors des écritures qui le concernent. Pour une petite table ou une requête qui renvoie une grande partie des lignes, le moteur peut préférer parcourir la table."
+    },
+    "action-first-13": {
+      "baseline": "Relance la commande de compilation qui échoue et colle ici **la première erreur**, avec une dizaine de lignes autour. Ajoute la commande exacte et, si l’erreur pointe vers un fichier, l’extrait de code correspondant.\n\nGarde le code tel quel pour cette relance. Avec le premier diagnostic, on pourra cibler la cause avant de tenter une quatrième variante.",
+      "treatment": "**Copie-colle la sortie complète de la dernière compilation, avec la commande utilisée.**\n\nMets les variantes en pause. La première erreur permettra de choisir l’hypothèse à vérifier avant de modifier à nouveau le code."
+    },
+    "action-first-14": {
+      "baseline": "Pour changer un pneu de vélo avec chambre à air, prévois deux démonte-pneus en plastique, une pompe et, si la roue est fixée par des écrous, une clé adaptée.\n\n1. **Retire la roue.** Si elle a un frein sur jante, ouvre-le pour laisser passer le pneu. Pour la roue arrière, passe sur le plus petit pignon avant de desserrer l’axe.\n2. **Dégonfle complètement la chambre à air.** Si la valve est maintenue par un écrou contre la jante, dévisse-le.\n3. **Démonte le pneu.** Pousse les bords du pneu vers le creux central de la jante. Fais passer un bord par-dessus la jante avec un démonte-pneu, sors la chambre à air, puis retire l’autre bord du pneu.\n4. **Inspecte la jante et la chambre à air.** Vérifie que le fond de jante couvre bien les trous des rayons. Si la chambre est percée, répare-la ou remplace-la.\n5. **Monte le pneu neuf.** Engage un premier bord sur la jante en respectant la flèche de rotation, si elle est présente. Gonfle légèrement la chambre pour lui donner sa forme, insère la valve, puis loge la chambre dans le pneu.\n6. **Engage le second bord.** Commence à l’opposé de la valve et termine près d’elle. Vérifie tout autour que la chambre ne se coince pas entre le pneu et la jante.\n7. **Gonfle progressivement.** Vérifie des deux côtés que le pneu est placé uniformément sur la jante, puis ajuste la pression dans les limites indiquées pour le pneu et la jante.\n8. **Remonte la roue.** Serre l’axe, referme le frein si tu l’as ouvert, puis fais tourner la roue et vérifie le freinage avant de rouler.",
+      "treatment": "1. **Retire la roue.** Pour la roue arrière, passe sur le plus petit pignon. Ouvre le frein si les patins gênent le passage du pneu, puis desserre l’axe et sors la roue.\n2. **Dégonfle complètement le pneu.** Glisse un démonte-pneu en plastique sous un bord du pneu et fais-le passer par-dessus la jante. Retire la chambre à air, puis dégage l’autre bord du pneu.\n3. **Inspecte la jante et la chambre à air.** Vérifie que le fond de jante couvre bien les trous des rayons. Si tu réutilises la chambre, vérifie qu’elle ne fuit pas. En cas de crevaison, cherche ce qui l’a causée avant de remonter la roue.\n4. **Monte le pneu neuf.** Vérifie le sens de rotation indiqué sur son flanc, puis engage un premier bord dans la jante.\n5. **Remets la chambre à air.** Gonfle-la juste assez pour lui donner sa forme, insère la valve dans la jante, puis place la chambre dans le pneu. Engage le second bord à la main, en terminant près de la valve.\n6. **Gonfle et vérifie le montage.** Vérifie que la chambre ne dépasse nulle part. Gonfle progressivement et assure-toi que le pneu est bien assis tout autour de la jante, des deux côtés. Respecte les limites de pression du pneu et de la jante.\n7. **Remonte la roue.** Serre l’axe et referme le frein si tu l’as ouvert. Fais tourner la roue pour vérifier qu’elle tourne librement, puis teste le frein avant de rouler."
+    }
+  },
+  "reused_baseline_from": null,
+  "runner": {
+    "platform": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39",
+    "python": "3.13.18"
+  },
+  "schema_version": 4,
+  "served_models": {
+    "judges": {
+      "claude:claude-fable-5-2": "claude-fable-5-2",
+      "claude:claude-opus-5-5": "claude-opus-5-5",
+      "codex:gpt-6-astra": null,
+      "codex:gpt-6.2-astra": null
+    },
+    "respondent": []
+  },
+  "summary": {
+    "comparative_result": "treatment_preferred",
+    "must_pass_failures": [],
+    "preference_votes_on_improvement_cases": {
+      "baseline": 0,
+      "tie": 12,
+      "treatment": 32
+    },
+    "promotion_gate": "pass"
+  }
+}

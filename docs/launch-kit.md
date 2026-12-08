@@ -1,6 +1,13 @@
 # Kit de lancement
 
-> **Note (audit 2026-12-04)** : une campagne conforme au skill livré existe désormais
+> **Note (2026-12-07, 0.1.3)** : barrière franchie avec le répondant Codex, pas avec Claude
+> (`docs/audit/2026-12-07-cross-vendor.md`). Ne pas annoncer l'efficacité comme validée.
+>
+> **Note (2026-12-07, 0.1.2)** : la campagne croisée Claude/OpenAI (`docs/audit/2026-12-07-cross-vendor.md`)
+> montre une préférence nette pour le skill (60 votes contre 8) mais une barrière de complétude
+> non franchie avec des juges OpenAI. Ne pas annoncer l'efficacité comme validée.
+>
+> **Note (audit 2026-12-04)** : une campagne conforme au skill livré existe
 > (`eval/evidence/2026-12-04-claude-run2`, modèles Claude uniquement). Toute affirmation
 > publique doit citer ses limites : un seul répondant, juges du même fournisseur. La campagne du 2026-09-21 a été exécutée sur une
 > variante non commitée du skill ; voir `eval/evidence/2026-09-21-final-pilot/README.md`.
