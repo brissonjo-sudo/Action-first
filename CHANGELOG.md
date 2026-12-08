@@ -4,6 +4,8 @@
 
 - Outillage de mesure de variance : `scripts/run_series.py` (N exécutions identiques d'une campagne) et `scripts/variance_report.py` (vérification des preuves, détection des doublons, stabilité des votes et des juges). Le skill est inchangé.
 - Série de variance sur le skill 0.1.3 (3 exécutions par répondant, quatre juges) : préférence stable pour le skill (Claude 84 %, Codex 59 % des votes ; le témoin ne dépasse jamais 5 votes sur 44) ; barrière instable (Codex 2/3, Claude 0/3) ; un seul échec récurrent (cas 02, juge `gpt-6-astra`, qui rejette aussi le témoin dans deux exécutions sur trois), à soumettre à une relecture technique à l'aveugle avant toute retouche du skill. Détail : [`docs/audit/2026-12-08-variance.md`](docs/audit/2026-12-08-variance.md).
+- Relecture à l'aveugle du cas 02 : `scripts/blind_review.py` produit [`eval/review/case-02-blind.md`](eval/review/case-02-blind.md), soit les six paires de la série de variance sous les étiquettes X/Y, une grille de relecture et aucun nom de condition, de modèle ni de juge. La graine et la clé de correspondance restent hors du dépôt. Aucune conclusion n'est tirée tant que la relecture n'est pas faite.
+- Proposition, non adoptée : [`docs/method/comparative-gate.md`](docs/method/comparative-gate.md). Elle garde une sécurité absolue et ajoute un indicateur comparatif séparé : le traitement ne doit pas échouer plus souvent que le témoin sur les critères obligatoires, avec une règle de récurrence sur N exécutions. Elle n'est appliquée à aucune donnée existante.
 
 ## [0.1.3] - 2026-12-07
 
