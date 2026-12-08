@@ -144,3 +144,25 @@ Les nouvelles preuves utilisent le schéma 4 (`verify` lit toujours les schémas
   Ces comptes n'influencent ni `summary` ni `verify` ; `run` affiche le total dans
   `agentic_responses` (et un avertissement sur stderr s'il est non nul). Un total non nul
   invite à écarter la campagne, comme la campagne Claude `2026-12-04-claude-run1-rejected`.
+
+## Mesurer la variance
+
+Une campagne n'a qu'une exécution par cas : un écart entre deux campagnes peut être du bruit des
+répondants ou des juges. Pour le mesurer, répéter la même campagne (même skill, mêmes cas, mêmes
+juges, même répondant) puis agréger :
+
+```sh
+python scripts/run_series.py 2026-12-var-claude --count 3 -- \
+  --engine claude --respondent claude-sonnet-5-5 \
+  --judges claude:claude-opus-5-5 claude:claude-fable-5-2 codex:gpt-6-astra codex:gpt-6.2-astra
+python scripts/variance_report.py eval/evidence/2026-12-var-claude-rep1 \
+  eval/evidence/2026-12-var-claude-rep2 eval/evidence/2026-12-var-claude-rep3
+```
+
+`run_series.py` crée `<base>-rep1…repN` (une exécution après l'autre ; `--start` reprend une série
+interrompue). `variance_report.py` refuse des exécutions non comparables et classe chaque échec
+obligatoire : **systématique** (présent dans toutes les exécutions : le skill est en cause),
+**sporadique** (bruit de mesure) ; son `verdict.advice` vaut `skill_à_réviser`,
+`bruit_de_mesure` ou `barrière_stable`. Ne réviser le texte du skill que sur des échecs
+systématiques.
+

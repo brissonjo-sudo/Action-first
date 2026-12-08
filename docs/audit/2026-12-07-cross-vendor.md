@@ -91,5 +91,7 @@ la sortie d'erreur complète avant toute modification. Protocole et critères in
   répondants, et la variance d'une exécution à l'autre n'est pas mesurée.
 - Avant toute nouvelle révision du texte, mesurer la variance (plusieurs exécutions par
   campagne, rapport agrégé) : sinon chaque retouche risque de s'ajuster au bruit des juges.
-- Corriger la fuite d'environnement du moteur Claude (`--exclude-dynamic-system-prompt-sections`
-  existe dans le CLI) avant la prochaine campagne.
+- Fuite d'environnement du moteur Claude (cwd, plateforme, proxy) : non corrigée. Test du
+  2026-12-08 : `--exclude-dynamic-system-prompt-sections` est sans effet avec `--system-prompt`, et
+  le contexte reste visible du modèle (provenance non identifiée, probablement le conteneur cloud).
+  Elle touche les deux conditions et 1 à 2 réponses sur 28 ; à garder comme limite.
