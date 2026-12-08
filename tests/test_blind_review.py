@@ -172,20 +172,54 @@ class BlindReviewTests(unittest.TestCase):
             self.assertEqual(BR.hashlib.sha256(document).hexdigest(), key["document_sha256"])
             self.assertEqual(len(key["pairs"]), 6)
 
+    def test_unpublished_evidence_gives_a_review_document(self):
+        fake = series()
+        self.addCleanup(fake.close)
+        document, key = self.build(fake)
+        self.assertEqual(key["mode"], "decision")
+        self.assertTrue(document.startswith("# Relecture à l'aveugle, cas 02\n"))
+        self.assertNotIn("démonstration", document.lower())
+
+    def test_published_evidence_gives_a_demonstration(self):
+        fake = series()
+        self.addCleanup(fake.close)
+        document, key = BR.build(fake.paths, "graine-a", CASE, published=True)
+        self.assertEqual(key["mode"], "demonstration")
+        self.assertTrue(document.startswith("# Démonstration du format de relecture, cas 02\n"))
+        self.assertIn("ne doit pas servir à décider d'une promotion", document)
+        self.assertIn("eval/review/README.md", document)
+        # Seul l'en-tête change : les paires et leur tirage restent les mêmes.
+        self.assertEqual(pair_blocks(document), pair_blocks(self.build(fake)[0]))
+
     def test_main_requires_seed(self):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             BR.main(["--out", "x.md", "--key", "k.json"])
 
 
+class PublicationTests(unittest.TestCase):
+    def test_tracked_evidence_is_published(self):
+        self.assertTrue(BR.is_published(BR.DEFAULT_EVIDENCE[0]))
+
+    def test_evidence_outside_repository_is_not_published(self):
+        with tempfile.TemporaryDirectory() as temp:
+            self.assertFalse(BR.is_published(Path(temp)))
+
+    def test_untracked_evidence_inside_repository_is_not_published(self):
+        # Une campagne neuve écrit dans eval/evidence/ sans être ajoutée à git.
+        self.assertFalse(BR.is_published(ROOT / "eval" / "evidence" / "campagne-non-publiee"))
+
+
 class RealSeriesTests(unittest.TestCase):
     """Les six preuves versionnées de la série de variance 0.1.3."""
 
-    def test_real_series_builds_six_blind_pairs(self):
+    def test_real_series_builds_six_pairs_as_a_demonstration(self):
         document, key = BR.build(BR.DEFAULT_EVIDENCE, "graine-de-test")
         self.assertEqual(len(key["pairs"]), 6)
         self.assertEqual(len(pair_blocks(document)), 6)
         self.assertNotIn("Mode Action First", document)
         self.assertEqual({p["engine"] for p in key["pairs"]}, {"claude", "codex"})
+        self.assertEqual(key["mode"], "demonstration")
+        self.assertIn("Statut : démonstration du format.", document)
 
 
 if __name__ == "__main__":

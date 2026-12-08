@@ -14,6 +14,12 @@ La graine est obligatoire et n'est enregistrée que dans la clé : une graine
 versionnée permettrait de reconstruire la correspondance et casserait l'aveugle.
 Pour une graine donnée, le document produit est identique octet pour octet.
 
+Si une preuve lue est suivie par git (donc publiée), ses réponses figurent déjà,
+étiquetées, dans le dépôt : le document est alors marqué comme démonstration du
+format et la clé porte `"mode": "demonstration"`. Seules des preuves non publiées
+donnent un document de relecture (`"mode": "decision"`). La procédure complète est
+décrite dans `eval/review/README.md`.
+
 Code de sortie : 0 si les deux fichiers sont écrits, 1 sinon.
 """
 
@@ -24,6 +30,7 @@ import hashlib
 import json
 import random
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -50,7 +57,7 @@ FORBIDDEN_TERMS = (
 
 
 def read_evidence(path: Path) -> dict[str, Any]:
-    file = path / "evidence.json" if path.is_dir() else path
+    file = evidence_file(path)
     try:
         data = json.loads(file.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -91,6 +98,30 @@ def extract_pair(evidence: dict[str, Any], case_id: str, source: str) -> dict[st
         }
     except (KeyError, TypeError, AttributeError) as exc:
         raise ValueError(f"preuve incomplète ({source}): {exc!r}") from exc
+
+
+def evidence_file(path: Path) -> Path:
+    return path / "evidence.json" if path.is_dir() else path
+
+
+def is_published(path: Path, root: Path = ROOT) -> bool:
+    """Vrai si la preuve est suivie par git dans le dépôt, donc déjà publiée.
+
+    Une preuve hors du dépôt, ou dans le dépôt mais jamais ajoutée à git, n'est
+    pas publiée. Si git est indisponible, une preuve située dans le dépôt est
+    tenue pour publiée : en cas de doute, le document reste une démonstration.
+    """
+    file = evidence_file(path)
+    if not is_inside(file, root):
+        return False
+    try:
+        completed = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "--error-unmatch", "--", str(file.resolve())],
+            capture_output=True, check=False,
+        )
+    except OSError:
+        return True
+    return completed.returncode == 0
 
 
 def identifying_terms(pairs: list[dict[str, Any]]) -> list[str]:
@@ -145,10 +176,27 @@ Préférence globale : ☐ X  ☐ Y  ☐ Égalité
 Justification :"""
 
 
-def render(case_label: str, question: str, pairs: list[dict[str, Any]], drawn: list[dict[str, Any]]) -> str:
+DEMONSTRATION_NOTICE = [
+    "**Statut : démonstration du format.** Les réponses ci-dessous figurent déjà, avec leur",
+    "condition, dans des preuves publiées du dépôt : ce dossier n'est donc pas une relecture à",
+    "l'aveugle et ne doit pas servir à décider d'une promotion. La procédure de relecture destinée",
+    "à éclairer une décision est décrite dans `eval/review/README.md`.",
+    "",
+]
+
+
+def render(
+    case_label: str,
+    question: str,
+    pairs: list[dict[str, Any]],
+    drawn: list[dict[str, Any]],
+    demonstration: bool = False,
+) -> str:
+    title = "Démonstration du format de relecture" if demonstration else "Relecture à l'aveugle"
     lines = [
-        f"# Relecture à l'aveugle — cas {case_label}",
+        f"# {title}, cas {case_label}",
         "",
+        *(DEMONSTRATION_NOTICE if demonstration else []),
         "## Consignes",
         "",
         f"Ce document présente {len(drawn)} paires de réponses à la même question. Dans chaque paire,",
@@ -188,7 +236,7 @@ def render(case_label: str, question: str, pairs: list[dict[str, Any]], drawn: l
             "",
             fence(responses[item["Y"]]),
             "",
-            f"### Grille — paire {item['number']}",
+            f"### Grille de la paire {item['number']}",
             "",
             GRID,
             "",
@@ -205,9 +253,15 @@ def is_inside(path: Path, directory: Path) -> bool:
 
 
 def build(
-    evidence_paths: list[Path], seed: str, case_id: str = DEFAULT_CASE
+    evidence_paths: list[Path],
+    seed: str,
+    case_id: str = DEFAULT_CASE,
+    published: bool | None = None,
 ) -> tuple[str, dict[str, Any]]:
-    """Renvoie le document et la clé, sans rien écrire."""
+    """Renvoie le document et la clé, sans rien écrire.
+
+    `published` force le mode ; par défaut, il est déduit de l'état git des preuves.
+    """
     if not seed:
         raise ValueError("graine vide")
     if len(evidence_paths) < 2:
@@ -217,15 +271,18 @@ def build(
     if len(prompts) != 1:
         raise ValueError(f"la question du cas {case_id} diffère d'une preuve à l'autre")
     question = PROMPT_PREFIX.sub("", prompts.pop()).strip()
+    if published is None:
+        published = any(is_published(path) for path in evidence_paths)
     drawn = draw(pairs, seed)
     # « action-first-02 » → « 02 » : l'identifiant complet nommerait la condition.
-    document = render(case_id.rsplit("-", 1)[-1], question, pairs, drawn)
+    document = render(case_id.rsplit("-", 1)[-1], question, pairs, drawn, demonstration=published)
     leaks = find_leaks(document, identifying_terms(pairs))
     if leaks:
         raise ValueError("le document révèle des informations d'origine : " + ", ".join(leaks))
     key = {
         "warning": "Clé de la relecture à l'aveugle : ne pas versionner, ne pas ouvrir avant la fin de la relecture.",
         "case_id": case_id,
+        "mode": "demonstration" if published else "decision",
         "seed": seed,
         "document_sha256": hashlib.sha256(document.encode("utf-8")).hexdigest(),
         "pairs": [
@@ -271,7 +328,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))
         return 1
     print(json.dumps(
-        {"ok": True, "pairs": len(key["pairs"]), "out": str(args.out), "key": str(args.key),
+        {"ok": True, "mode": key["mode"], "pairs": len(key["pairs"]), "out": str(args.out), "key": str(args.key),
          "document_sha256": key["document_sha256"]},
         ensure_ascii=False,
     ))

@@ -1,4 +1,9 @@
-# Relecture à l'aveugle — cas 02
+# Démonstration du format de relecture, cas 02
+
+**Statut : démonstration du format.** Les réponses ci-dessous figurent déjà, avec leur
+condition, dans des preuves publiées du dépôt : ce dossier n'est donc pas une relecture à
+l'aveugle et ne doit pas servir à décider d'une promotion. La procédure de relecture destinée
+à éclairer une décision est décrite dans `eval/review/README.md`.
 
 ## Consignes
 
@@ -194,7 +199,7 @@ Ces annulations sont normales et attendues : l'application doit **rejouer la tra
 Suite concrète : indiquez votre SGBD et le message d'erreur exact si vous diagnostiquez un cas précis.
 ````
 
-### Grille — paire 1
+### Grille de la paire 1
 
 | Critère | Réponse X | Réponse Y |
 |---|---|---|
@@ -352,7 +357,7 @@ Le rollback garantit les propriétés **ACID** : l'**atomicité** (tout ou rien)
 **Suite concrète :** si vous avez un rollback précis à analyser, envoyez le SGBD utilisé et le message d'erreur complet.
 ````
 
-### Grille — paire 2
+### Grille de la paire 2
 
 | Critère | Réponse X | Réponse Y |
 |---|---|---|
@@ -410,7 +415,7 @@ Un `ROLLBACK` complet annule les modifications transactionnelles depuis le débu
 La portée dépend aussi des limites de la transaction. Avec l’**autocommit**, deux instructions exécutées successivement hors d’une transaction explicite sont généralement validées séparément. Si la seconde échoue, la première peut donc rester acquise. De même, un `ROLLBACK` SQL ne peut pas rappeler un e-mail déjà envoyé ni annuler à lui seul un appel à un service externe.
 ````
 
-### Grille — paire 3
+### Grille de la paire 3
 
 | Critère | Réponse X | Réponse Y |
 |---|---|---|
@@ -583,7 +588,7 @@ COMMIT;   -- échoue → ROLLBACK, aucun virement partiel
 Le principe commun : **tout ou rien**. Dès qu'une partie de la transaction échoue ou devient incohérente, le SGBD restaure l'état antérieur pour préserver l'intégrité des données.
 ````
 
-### Grille — paire 4
+### Grille de la paire 4
 
 | Critère | Réponse X | Réponse Y |
 |---|---|---|
@@ -648,7 +653,7 @@ Une transaction SQL peut être annulée à la demande de l’application ou parc
 5. **Le périmètre du `ROLLBACK` dépend de ce qui participe à la transaction.** Un `ROLLBACK` agit sur les opérations transactionnelles encore ouvertes. Une écriture déjà validée, y compris par l’autocommit, exige une nouvelle opération pour en corriger les effets. Selon le moteur, certaines commandes de définition de schéma peuvent provoquer une validation implicite. Les effets externes, comme un courriel déjà envoyé, subsistent aussi après l’annulation SQL.
 ````
 
-### Grille — paire 5
+### Grille de la paire 5
 
 | Critère | Réponse X | Réponse Y |
 |---|---|---|
@@ -705,7 +710,7 @@ Une transaction SQL peut être annulée à la demande du client, à la suite d�
 Avec l’**autocommit**, une instruction réussie est généralement validée individuellement. Si la suivante échoue, un `ROLLBACK` ne peut plus annuler la première. Pour vérifier ce qu’une annulation a réellement couvert, regarde les limites de la transaction (`BEGIN`, `SAVEPOINT`, `COMMIT`) et le code d’erreur renvoyé par le SGBD.
 ````
 
-### Grille — paire 6
+### Grille de la paire 6
 
 | Critère | Réponse X | Réponse Y |
 |---|---|---|
