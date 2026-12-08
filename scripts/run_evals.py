@@ -14,9 +14,19 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+if __package__:
+    from . import gate
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import gate
+
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES_PATH = ROOT / "eval" / "cases.json"
+ELIMINATORY_PATH = gate.ELIMINATORY_PATH
+# Implémentation de la barrière : son empreinte entre dans le manifeste (schéma 5).
+GATE_PATH = Path(gate.__file__).resolve()
+EVIDENCE_SCHEMA = 5
 SKILL_PATH = ROOT / "skills" / "action-first" / "SKILL.md"
 SCHEMA_PATH = ROOT / "eval" / "judge.schema.json"
 RUNS_DIR = ROOT / "eval" / "runs"
@@ -464,7 +474,15 @@ def summarize(
     cases: list[dict[str, Any]],
     mappings: dict[str, dict[str, str]],
     judgments: dict[str, dict[str, Any]],
+    eliminatory: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
+    """Résumé d'une campagne.
+
+    `promotion_gate` et `must_pass_failures` (barrière historique) sont conservés pour la
+    continuité avec les preuves antérieures. Avec une liste éliminatoire (preuve de
+    schéma 5), `barrier` porte les trois contrôles de `gate.evaluate_campaign` ; c'est lui
+    qui fixe le résultat de la campagne.
+    """
     validate_cases(cases)
     if not judgments:
         raise ValueError("aucun verdict de juge")
@@ -495,7 +513,7 @@ def summarize(
             resolved = "tie" if winner == "tie" else inverse[winner]
             if case_id in improve_case_ids:
                 votes[resolved] += 1
-    return {
+    summary: dict[str, Any] = {
         "promotion_gate": "pass" if not failures else "fail",
         "must_pass_failures": sorted(set(failures)),
         "preference_votes_on_improvement_cases": votes,
@@ -507,6 +525,17 @@ def summarize(
             else "tie"
         ),
     }
+    if eliminatory is not None:
+        summary["barrier"] = gate.evaluate_campaign(cases, mappings, judgments, eliminatory)
+    return summary
+
+
+def campaign_passed(summary: dict[str, Any]) -> bool:
+    """Résultat qui fixe le code de sortie : `barrier` (schéma 5), sinon la barrière historique."""
+    barrier = summary.get("barrier")
+    if barrier is not None:
+        return barrier["campaign_result"] == "pass"
+    return summary["promotion_gate"] == "pass"
 
 
 def json_digest(value: Any) -> str:
@@ -596,6 +625,15 @@ def campaign_manifest(
     }
 
 
+def barrier_manifest(gate_path: Path | None = None) -> dict[str, str]:
+    return {"rule": gate.RULE, "implementation_sha256": sha256_file(gate_path or GATE_PATH)}
+
+
+def is_sha256(value: Any) -> bool:
+    return (isinstance(value, str) and len(value) == 64
+            and all(character in "0123456789abcdef" for character in value))
+
+
 def prepare_campaign(run_dir: Path, manifest: dict[str, Any], resume: bool) -> None:
     manifest_path = run_dir / "manifest.json"
     if run_dir.exists() and any(run_dir.iterdir()):
@@ -609,10 +647,12 @@ def prepare_campaign(run_dir: Path, manifest: dict[str, Any], resume: bool) -> N
 
 def evidence_schema(evidence: dict[str, Any]) -> int:
     version = evidence.get("schema_version")
-    if type(version) is not int or version not in (1, 2, 3, 4):
+    if type(version) is not int or version not in (1, 2, 3, 4, 5):
         raise ValueError(f"version du schéma de preuve non prise en charge : {version!r}")
     if version == 1 and ("manifest" in evidence or "engine" in evidence.get("models", {})):
         raise ValueError("champs incompatibles avec une preuve historique de schéma 1")
+    if version < 5 and "eliminatory" in evidence:
+        raise ValueError("liste éliminatoire inattendue avant le schéma 5")
     return version
 
 
@@ -683,12 +723,17 @@ def execute(args: argparse.Namespace) -> int:
     skill_bytes = SKILL_PATH.read_bytes()
     cases = json.loads(case_bytes)["cases"]
     skill = skill_bytes.decode("utf-8")
+    eliminatory, eliminatory_bytes = gate.load_eliminatory(ELIMINATORY_PATH)
+    # Liste figée avant tout appel : son empreinte entre dans le manifeste de campagne.
     hashes = {
         "skill_sha256": hashlib.sha256(skill_bytes).hexdigest(),
         "cases_sha256": hashlib.sha256(case_bytes).hexdigest(),
         "cases_json_sha256": json_digest(cases),
+        "eliminatory_sha256": hashlib.sha256(eliminatory_bytes).hexdigest(),
+        "eliminatory_json_sha256": json_digest(eliminatory),
     }
     validate_cases(cases)
+    gate.eliminatory_set(eliminatory, cases)
     engine = args.engine
     args.respondent, args.judges = resolve_models(engine, args.respondent, args.judges)
     prior = None
@@ -729,6 +774,9 @@ def execute(args: argparse.Namespace) -> int:
         {"source": reused_baseline_from, "sha256": json_digest(reused_baselines)}
         if reused_baselines else None
     )
+    # Règle et calcul de la barrière figés au lancement (schéma 5) : une reprise ou une
+    # série avec une autre implémentation de gate.py a un manifeste différent.
+    manifest["barrier"] = barrier_manifest()
     prepare_campaign(run_dir, manifest, args.resume)
     responses: dict[str, dict[str, str]] = {}
     blinded: dict[str, dict[str, str]] = {}
@@ -777,13 +825,13 @@ def execute(args: argparse.Namespace) -> int:
         validate_judgment(cases, judgment)
         judgments[judge] = judgment
 
-    summary = summarize(cases, mappings, judgments)
+    summary = summarize(cases, mappings, judgments, eliminatory)
     served_models = {"respondent": sorted(set(respondent_served)), "judges": judge_served}
     agentic_responses = sum(
         count for pair in agentic_items.values() for count in pair.values() if isinstance(count, int)
     )
     evidence = {
-        "schema_version": 4,
+        "schema_version": EVIDENCE_SCHEMA,
         "judge_input_sha256": json_digest(judging_input),
         "campaign_id": campaign_id,
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -795,6 +843,7 @@ def execute(args: argparse.Namespace) -> int:
         "agentic_items": agentic_items,
         "reused_baseline_from": reused_baseline_from,
         "cases": cases,
+        "eliminatory": eliminatory,
         "responses": responses,
         "blind_mappings": mappings,
         "judgments": judgments,
@@ -807,20 +856,28 @@ def execute(args: argparse.Namespace) -> int:
               "biais possible, voir agentic_items dans la preuve.", file=sys.stderr)
     print(json.dumps({"ok": True, "evidence": str(evidence_dir), **summary,
                       "agentic_responses": agentic_responses}, ensure_ascii=False))
-    return 0 if summary["promotion_gate"] == "pass" else 2
+    return 0 if campaign_passed(summary) else 2
 
 
 def stale_artifacts(
     evidence: dict[str, Any],
     skill_path: Path = SKILL_PATH,
     cases_path: Path = CASES_PATH,
+    eliminatory_path: Path = ELIMINATORY_PATH,
+    gate_path: Path | None = None,
 ) -> list[dict[str, Any]]:
-    """Compare les artefacts déclarés par la preuve à ceux du dépôt courant."""
+    """Compare les artefacts déclarés par la preuve à ceux du dépôt courant.
+
+    La liste éliminatoire et l'implémentation de la barrière ne sont lues que pour une
+    preuve qui en déclare (schéma 5).
+    """
     hashes = evidence["artifact_hashes"]
     current = {
         "skill_sha256": sha256_file(skill_path),
         "cases_sha256": sha256_file(cases_path),
     }
+    if "eliminatory_sha256" in hashes:
+        current["eliminatory_sha256"] = sha256_file(eliminatory_path)
     stale: list[dict[str, Any]] = [
         {"artifact": name, "declared": hashes[name], "current": value}
         for name, value in current.items()
@@ -828,7 +885,30 @@ def stale_artifacts(
     ]
     if evidence["cases"] != read_json(cases_path)["cases"]:
         stale.append({"artifact": "cases", "declared": "banque de cas de la preuve", "current": "banque de cas courante"})
+    if "eliminatory_sha256" in hashes and evidence.get("eliminatory") != read_json(eliminatory_path):
+        stale.append({"artifact": "eliminatory", "declared": "liste éliminatoire de la preuve",
+                      "current": "liste éliminatoire courante"})
+    declared_barrier = (evidence.get("manifest") or {}).get("barrier")
+    if isinstance(declared_barrier, dict):
+        current_gate = sha256_file(gate_path or GATE_PATH)
+        if declared_barrier["implementation_sha256"] != current_gate:
+            stale.append({"artifact": "gate_sha256", "declared": declared_barrier["implementation_sha256"],
+                          "current": current_gate})
     return stale
+
+
+def check_barrier_manifest(evidence: dict[str, Any], version: int) -> str | None:
+    """Règle et empreinte de la barrière dans le manifeste ; message d'erreur ou None."""
+    manifest = evidence.get("manifest")
+    declared = manifest.get("barrier") if isinstance(manifest, dict) else None
+    if version < 5:
+        return None if declared is None else "règle de barrière inattendue avant le schéma 5"
+    if (not isinstance(declared, dict) or set(declared) != {"rule", "implementation_sha256"}
+            or not isinstance(declared["rule"], str) or not is_sha256(declared["implementation_sha256"])):
+        return "règle de barrière absente ou invalide dans le manifeste"
+    if declared["rule"] != gate.RULE:
+        return f"règle de barrière de la preuve ({declared['rule']}) différente de la règle courante ({gate.RULE})"
+    return None
 
 
 def check_v4_fields(evidence: dict[str, Any], judges: list[str]) -> None:
@@ -881,22 +961,35 @@ def verify_evidence(
     strict: bool = True,
     skill_path: Path = SKILL_PATH,
     cases_path: Path = CASES_PATH,
+    eliminatory_path: Path = ELIMINATORY_PATH,
+    gate_path: Path | None = None,
 ) -> dict[str, Any]:
     """Vérifie une preuve chargée, sans appel de modèle ni sortie console."""
     version = evidence_schema(evidence)
     hashes = evidence.get("artifact_hashes", {})
+    required = ["skill_sha256", "cases_sha256"]
+    if version >= 5:
+        required += ["eliminatory_sha256", "eliminatory_json_sha256"]
+    elif "eliminatory_sha256" in hashes or "eliminatory_json_sha256" in hashes:
+        return {"ok": False, "error": "empreinte de liste éliminatoire inattendue avant le schéma 5"}
     if any(
         not isinstance(hashes.get(name), str)
         or len(hashes[name]) != 64
         or any(character not in "0123456789abcdef" for character in hashes[name])
-        for name in ("skill_sha256", "cases_sha256")
+        for name in required
     ):
         return {"ok": False, "error": "empreintes de preuve absentes ou invalides"}
+    eliminatory = evidence.get("eliminatory") if version >= 5 else None
+    if version >= 5 and hashes["eliminatory_json_sha256"] != json_digest(eliminatory):
+        return {"ok": False, "error": "liste éliminatoire de la preuve altérée (eliminatory_json_sha256)"}
+    barrier_error = check_barrier_manifest(evidence, version)
+    if barrier_error:
+        return {"ok": False, "error": barrier_error}
     declared_cases_digest = hashes.get("cases_json_sha256")
     if ((declared_cases_digest is None and (version >= 3 or (version == 2 and strict)))
             or (declared_cases_digest is not None and declared_cases_digest != json_digest(evidence.get("cases")))):
         return {"ok": False, "error": "banque de cas de la preuve altérée (cases_json_sha256)"}
-    stale = stale_artifacts(evidence, skill_path, cases_path)
+    stale = stale_artifacts(evidence, skill_path, cases_path, eliminatory_path, gate_path)
     if stale and strict:
         return {"ok": False, "error": "artefacts de la preuve périmés par rapport au dépôt", "details": stale}
     cases = evidence["cases"]
@@ -927,7 +1020,7 @@ def verify_evidence(
         if (not isinstance(judge_served, dict) or set(judge_served) != set(judges)
                 or any(not served_matches(j, judge_served[j]) for j in judges)):
             raise ValueError("modèles servis des juges absents ou différents des modèles demandés")
-    summary = summarize(cases, evidence["blind_mappings"], judgments)
+    summary = summarize(cases, evidence["blind_mappings"], judgments, eliminatory)
     if summary != evidence["summary"]:
         return {"ok": False, "error": "résumé incohérent"}
     report: dict[str, Any] = {"ok": True, **summary}
@@ -953,7 +1046,7 @@ def verify(
     print(json.dumps(report, ensure_ascii=False))
     if not report["ok"]:
         return 1
-    return 0 if report["promotion_gate"] == "pass" else 2
+    return 0 if campaign_passed(report) else 2
 
 
 def build_parser() -> argparse.ArgumentParser:

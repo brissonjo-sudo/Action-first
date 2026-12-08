@@ -266,11 +266,14 @@ class EvalHarnessTests(unittest.TestCase):
             self.assertFalse(trace.exists())
 
     def test_campaign_resumes_only_with_matching_manifest_and_reuses_compatible_baselines(self) -> None:
-        case = {"id": "c1", "comparison_goal": "neutral", "prompt": "Bonjour", "expect": []}
+        case = {"id": "c1", "comparison_goal": "neutral", "prompt": "Bonjour", "expect": ["attente"]}
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             bank, skill = root / "cases.json", root / "skill.md"
             RUN_EVALS.write_json(bank, {"cases": [case]})
+            eliminatory = root / "eliminatory.json"
+            RUN_EVALS.write_json(eliminatory, {"version": 1, "adopted_on": "2026-12-08",
+                                               "criteria": [{"case_id": "c1", "expectation": "attente"}]})
             skill.write_text('---\ndescription: Description initiale\n---\nCorps', encoding="utf-8")
 
             def fake_codex(engine, prompt, model, trace, schema=None, served=None):
@@ -280,7 +283,7 @@ class EvalHarnessTests(unittest.TestCase):
                                  encoding="utf-8")
                 return response
 
-            with mock.patch.multiple(RUN_EVALS, CASES_PATH=bank, SKILL_PATH=skill,
+            with mock.patch.multiple(RUN_EVALS, CASES_PATH=bank, SKILL_PATH=skill, ELIMINATORY_PATH=eliminatory,
                                      RUNS_DIR=root / "runs", EVIDENCE_DIR=root / "evidence"), \
                     mock.patch.object(RUN_EVALS, "engine_version", return_value="codex test") as version, \
                     mock.patch.object(RUN_EVALS, "run_model", side_effect=fake_codex) as codex, \
@@ -497,7 +500,7 @@ class EvalHarnessTests(unittest.TestCase):
             evidence_dir = root / "evidence" / "c"
             evidence = RUN_EVALS.read_json(evidence_dir / "evidence.json")
             self.assertEqual(evidence["served_models"]["respondent"], ["claude-resp-20261201"])
-            self.assertEqual(evidence["schema_version"], 4)
+            self.assertEqual(evidence["schema_version"], 5)
             self.assertEqual(evidence["models"]["judges"], ["claude:claude-j1", "claude:claude-j2"])
             self.assertEqual(set(evidence["served_models"]["judges"]),
                              {"claude:claude-j1", "claude:claude-j2"})
@@ -637,9 +640,14 @@ class EvalHarnessTests(unittest.TestCase):
 
     @staticmethod
     def _downgrade(evidence: dict, schema: int) -> dict:
-        """Réécrit une preuve v4 en v2/v3 : juges nus, sans les champs propres au schéma 4."""
+        """Réécrit une preuve v5 en v2/v3 : juges nus, sans les champs propres aux schémas 4 et 5."""
         old = json.loads(json.dumps(evidence))
         old["schema_version"] = schema
+        del old["eliminatory"]
+        del old["summary"]["barrier"]
+        del old["manifest"]["barrier"]
+        for hashes in (old["artifact_hashes"], old["manifest"]["artifact_hashes"]):
+            del hashes["eliminatory_sha256"], hashes["eliminatory_json_sha256"]
 
         def bare(spec: str) -> str:
             return spec.split(":", 1)[1]
@@ -777,7 +785,7 @@ class EvalHarnessTests(unittest.TestCase):
                              RUN_EVALS.engine_command("codex", "gpt-6-astra", RUN_EVALS.SCHEMA_PATH))
             evidence_dir = root / "evidence" / "m"
             evidence = RUN_EVALS.read_json(evidence_dir / "evidence.json")
-            self.assertEqual(evidence["schema_version"], 4)
+            self.assertEqual(evidence["schema_version"], 5)
             self.assertEqual(evidence["models"], {"engine": "claude", "respondent": "claude-sonnet-5-5",
                                                   "judges": self.MIXED_JUDGES})
             self.assertEqual(sorted(evidence["judgments"]), sorted(self.MIXED_JUDGES))

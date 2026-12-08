@@ -191,6 +191,12 @@ class CrossReportTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertTrue(report["unanimous_pass"])
 
+    def test_schema_5_fields_outside_schema_5_are_refused(self) -> None:
+        # Un résultat de barrière non vérifiable n'est jamais repris tel quel.
+        self.b["summary"]["barrier"] = {"campaign_result": "pass"}
+        with self.assertRaisesRegex(ValueError, "autre schéma"):
+            self.report(self.a, self.b)
+
     def test_non_comparable_skill_or_cases(self) -> None:
         other_skill = evidence("codex", "g", {"codex:g": judgment("B", "A")}, skill="z" * 64)
         da, db = write(self.base, "a", self.a), write(self.base, "b", other_skill)

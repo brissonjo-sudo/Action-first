@@ -76,6 +76,17 @@ class RunSeriesTests(unittest.TestCase):
         self.assertEqual(run.call_count, 1)
         self.assertFalse(reports[0]["ok"])
 
+    def test_schema_5_exit_code_follows_the_barrier(self) -> None:
+        # Barrière historique en échec, barrière comparative en succès : code 0 attendu.
+        ok = json.dumps({"ok": True, "promotion_gate": "fail", "barrier": {"campaign_result": "pass"}})
+        with mock.patch.object(RUN_SERIES.subprocess, "run", return_value=completed(ok, returncode=0)):
+            reports = RUN_SERIES.run_series("b", 1, 2, [])
+        self.assertEqual([r["ok"] for r in reports], [True, True])
+        with mock.patch.object(RUN_SERIES.subprocess, "run", return_value=completed(ok, returncode=2)) as run:
+            reports = RUN_SERIES.run_series("b", 1, 2, [])
+        self.assertEqual(run.call_count, 1)
+        self.assertIn("incohérents", reports[0]["error"])
+
 
 if __name__ == "__main__":
     unittest.main()

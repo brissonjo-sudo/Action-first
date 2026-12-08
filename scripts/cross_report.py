@@ -6,6 +6,14 @@ matrice répondant x juge, afin de détecter un biais d'auto-préférence.
 
 Code de sortie : 0 si toutes les portes sont `pass`, 2 si une porte échoue,
 1 si l'entrée est invalide.
+
+Preuves de schéma 5 : chaque preuve est vérifiée (`run_evals.verify_evidence`,
+cohérence interne comme avec `--allow-stale`) et la porte d'une campagne est le
+`campaign_result` de la barrière recalculée (méthode
+`docs/method/comparative-gate.md`) ; `gate` reste la barrière historique, à titre
+d'information. Un rapport refuse de mêler les schémas, des listes éliminatoires
+différentes ou des implémentations de barrière différentes. Les preuves
+antérieures sont lues comme avant, sans vérification.
 """
 
 from __future__ import annotations
@@ -15,6 +23,12 @@ import json
 import sys
 from pathlib import Path
 from typing import Any
+
+if __package__:
+    from . import run_evals
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import run_evals
 
 VENDORS = {"claude": "Anthropic", "codex": "OpenAI"}
 OUTCOMES = ("treatment", "baseline", "tie")
@@ -75,6 +89,7 @@ def analyse_campaign(evidence: dict[str, Any], source: str) -> dict[str, Any]:
         raise ValueError(f"preuve incomplète ({source}): champ absent {exc}") from exc
     if not judgments:
         raise ValueError(f"aucun verdict de juge ({source})")
+    barrier = checked_barrier(evidence, summary, source)
     respondent_model = respondent.split(":", 1)[1] if respondent.startswith(f"{engine}:") else respondent
     respondent_vendor = vendor_of(engine)
     campaign_id = evidence.get("campaign_id") or Path(source).name
@@ -144,6 +159,9 @@ def analyse_campaign(evidence: dict[str, Any], source: str) -> dict[str, Any]:
         "skill_sha256": skill,
         "gate": summary.get("promotion_gate"),
         "must_pass_failures": summary.get("must_pass_failures", []),
+        "_campaign_result": barrier["campaign_result"] if barrier else None,
+        "_eliminatory": barrier["eliminatory"] if barrier else None,
+        "_barrier_rule": barrier["rule"] if barrier else None,
         "cases": cases,
         "_judges": judges,
         "_same": same,
@@ -164,6 +182,32 @@ def analyse_campaign(evidence: dict[str, Any], source: str) -> dict[str, Any]:
     }
 
 
+def checked_barrier(evidence: dict[str, Any], summary: dict[str, Any], source: str) -> dict[str, Any] | None:
+    """Schéma 5 : barrière recalculée par verify ; avant : None (lecture historique)."""
+    if evidence.get("schema_version") != 5:
+        if "barrier" in summary or "eliminatory" in evidence:
+            raise ValueError(f"barrière de schéma 5 dans une preuve d'un autre schéma ({source})")
+        return None
+    try:
+        verification = run_evals.verify_evidence(evidence, strict=False)
+    except (KeyError, TypeError, AttributeError, ValueError) as exc:
+        raise ValueError(f"preuve invalide ({source}): {exc}") from exc
+    if not verification.get("ok"):
+        raise ValueError(f"preuve invalide ({source}): {verification.get('error')}")
+    return {
+        "campaign_result": verification["barrier"]["campaign_result"],
+        "eliminatory": evidence["artifact_hashes"]["eliminatory_json_sha256"],
+        "rule": json.dumps(evidence["manifest"]["barrier"], sort_keys=True),
+    }
+
+
+def campaign_passed(analysis: dict[str, Any]) -> bool:
+    """Schéma 5 : `campaign_result` ; avant : barrière historique."""
+    if analysis["_campaign_result"] is not None:
+        return analysis["_campaign_result"] == "pass"
+    return analysis["gate"] == "pass"
+
+
 def build_report(directories: list[Path]) -> dict[str, Any]:
     if not directories:
         raise ValueError("aucun dossier de preuve fourni")
@@ -174,6 +218,12 @@ def build_report(directories: list[Path]) -> dict[str, Any]:
         warnings.append("skill_sha256 différents entre campagnes")
     if any(a["cases"] != analyses[0]["cases"] for a in analyses[1:]):
         warnings.append("listes de cas différentes entre campagnes")
+    if len({a["_campaign_result"] is None for a in analyses}) > 1:
+        warnings.append("barrière historique et barrière comparative (schéma 5) mêlées entre campagnes")
+    if len({a["_eliminatory"] for a in analyses if a["_eliminatory"]}) > 1:
+        warnings.append("listes éliminatoires différentes entre campagnes")
+    if len({a["_barrier_rule"] for a in analyses if a["_barrier_rule"]}) > 1:
+        warnings.append("règles ou implémentations de barrière différentes entre campagnes")
     if warnings:
         raise CampaignsNotComparable(warnings)
 
@@ -207,12 +257,16 @@ def build_report(directories: list[Path]) -> dict[str, Any]:
         for cid in neutral_ids
     ]
 
+    campaigns = []
+    for a in analyses:
+        campaign = {k: a[k] for k in ("campaign_id", "respondent", "skill_sha256", "gate", "must_pass_failures")}
+        if a["_campaign_result"] is not None:
+            campaign["campaign_result"] = a["_campaign_result"]
+        campaigns.append(campaign)
+
     return {
         "ok": True,
-        "campaigns": [
-            {k: a[k] for k in ("campaign_id", "respondent", "skill_sha256", "gate", "must_pass_failures")}
-            for a in analyses
-        ],
+        "campaigns": campaigns,
         "matrix": matrix,
         "by_vendor_pair": [
             {
@@ -227,7 +281,7 @@ def build_report(directories: list[Path]) -> dict[str, Any]:
         "vendor_disagreements": [d for a in analyses for d in a["_disagreements"]],
         "neutral_cases": neutral_cases,
         "consistent_skill": True,
-        "unanimous_pass": all(a["gate"] == "pass" for a in analyses),
+        "unanimous_pass": all(campaign_passed(a) for a in analyses),
         "warnings": warnings,
     }
 
@@ -242,7 +296,8 @@ def human_summary(report: dict[str, Any]) -> str:
     lines = ["Rapport croisé :"]
     for c in report["campaigns"]:
         r = c["respondent"]
-        lines.append(f"- {c['campaign_id']} ({r['vendor']}/{r['model']}) : porte {c['gate']}")
+        result = f", barrière {c['campaign_result']}" if "campaign_result" in c else ""
+        lines.append(f"- {c['campaign_id']} ({r['vendor']}/{r['model']}) : porte {c['gate']}{result}")
     for s in report["self_preference"]:
         diff = s["difference_pp"]
         lines.append(
