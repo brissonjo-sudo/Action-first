@@ -20,7 +20,8 @@ sécurité absolue, critères éliminatoires, indicateur comparatif `R ≤ G` av
 - Les clés historiques `promotion_gate` et `must_pass_failures` restent calculées, à titre
   d'information. Pour une preuve de schéma 5, tous les outils décident sur la nouvelle règle :
   - `run` et `verify` : code de sortie selon `summary.barrier.campaign_result` ; une preuve peut
-    donc sortir en 0 avec `promotion_gate` à `fail`, et inversement ;
+    donc sortir en 0 avec `promotion_gate` à `fail` (l'inverse est impossible : sans aucun échec
+    du traitement, les trois contrôles passent) ;
   - `run_series.py` : cohérence entre code de sortie et résultat contrôlée selon le schéma ;
   - `variance_report.py` : code de sortie selon l'éligibilité de la série ;
   - `cross_report.py` : `campaign_result` par campagne et `unanimous_pass` fondé sur lui ; un
