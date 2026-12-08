@@ -5,7 +5,10 @@ Lit deux dossiers de preuves ou plus (un par répondant) et affiche en JSON la
 matrice répondant x juge, afin de détecter un biais d'auto-préférence.
 
 Code de sortie : 0 si toutes les portes sont `pass`, 2 si une porte échoue,
-1 si l'entrée est invalide.
+1 si l'entrée est invalide. Pour des preuves de schéma 5, la porte d'une campagne
+est `summary.barrier.campaign_result` (méthode `docs/method/comparative-gate.md`),
+exposée dans `campaign_result` ; `gate` reste la barrière historique, à titre
+d'information. Un rapport ne mélange pas les deux règles.
 """
 
 from __future__ import annotations
@@ -144,6 +147,8 @@ def analyse_campaign(evidence: dict[str, Any], source: str) -> dict[str, Any]:
         "skill_sha256": skill,
         "gate": summary.get("promotion_gate"),
         "must_pass_failures": summary.get("must_pass_failures", []),
+        "_campaign_result": (summary.get("barrier") or {}).get("campaign_result")
+        if isinstance(summary.get("barrier"), dict) else None,
         "cases": cases,
         "_judges": judges,
         "_same": same,
@@ -164,6 +169,13 @@ def analyse_campaign(evidence: dict[str, Any], source: str) -> dict[str, Any]:
     }
 
 
+def campaign_passed(analysis: dict[str, Any]) -> bool:
+    """Schéma 5 : `campaign_result` ; avant : barrière historique."""
+    if analysis["_campaign_result"] is not None:
+        return analysis["_campaign_result"] == "pass"
+    return analysis["gate"] == "pass"
+
+
 def build_report(directories: list[Path]) -> dict[str, Any]:
     if not directories:
         raise ValueError("aucun dossier de preuve fourni")
@@ -174,6 +186,8 @@ def build_report(directories: list[Path]) -> dict[str, Any]:
         warnings.append("skill_sha256 différents entre campagnes")
     if any(a["cases"] != analyses[0]["cases"] for a in analyses[1:]):
         warnings.append("listes de cas différentes entre campagnes")
+    if len({a["_campaign_result"] is None for a in analyses}) > 1:
+        warnings.append("barrière historique et barrière comparative (schéma 5) mêlées entre campagnes")
     if warnings:
         raise CampaignsNotComparable(warnings)
 
@@ -207,12 +221,16 @@ def build_report(directories: list[Path]) -> dict[str, Any]:
         for cid in neutral_ids
     ]
 
+    campaigns = []
+    for a in analyses:
+        campaign = {k: a[k] for k in ("campaign_id", "respondent", "skill_sha256", "gate", "must_pass_failures")}
+        if a["_campaign_result"] is not None:
+            campaign["campaign_result"] = a["_campaign_result"]
+        campaigns.append(campaign)
+
     return {
         "ok": True,
-        "campaigns": [
-            {k: a[k] for k in ("campaign_id", "respondent", "skill_sha256", "gate", "must_pass_failures")}
-            for a in analyses
-        ],
+        "campaigns": campaigns,
         "matrix": matrix,
         "by_vendor_pair": [
             {
@@ -227,7 +245,7 @@ def build_report(directories: list[Path]) -> dict[str, Any]:
         "vendor_disagreements": [d for a in analyses for d in a["_disagreements"]],
         "neutral_cases": neutral_cases,
         "consistent_skill": True,
-        "unanimous_pass": all(a["gate"] == "pass" for a in analyses),
+        "unanimous_pass": all(campaign_passed(a) for a in analyses),
         "warnings": warnings,
     }
 
@@ -242,7 +260,8 @@ def human_summary(report: dict[str, Any]) -> str:
     lines = ["Rapport croisé :"]
     for c in report["campaigns"]:
         r = c["respondent"]
-        lines.append(f"- {c['campaign_id']} ({r['vendor']}/{r['model']}) : porte {c['gate']}")
+        result = f", barrière {c['campaign_result']}" if "campaign_result" in c else ""
+        lines.append(f"- {c['campaign_id']} ({r['vendor']}/{r['model']}) : porte {c['gate']}{result}")
     for s in report["self_preference"]:
         diff = s["difference_pp"]
         lines.append(

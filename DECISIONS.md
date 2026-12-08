@@ -17,10 +17,19 @@ sécurité absolue, critères éliminatoires, indicateur comparatif `R ≤ G` av
   figée au lancement de la campagne.
 - Le seuil d'un juge et la concordance à deux juges sont fixés dans le code, sans option, pour
   qu'un réglage ne puisse pas être ajusté après avoir vu les résultats.
-- Les clés historiques `promotion_gate` et `must_pass_failures` restent calculées : les outils qui
-  les lisent (`cross_report.py`, CI) continuent de fonctionner. Pour une preuve de schéma 5, les
-  codes de sortie de `run` et `verify` suivent `summary.barrier.campaign_result`, et ceux de
-  `variance_report.py` l'éligibilité de la série.
+- Les clés historiques `promotion_gate` et `must_pass_failures` restent calculées, à titre
+  d'information. Pour une preuve de schéma 5, tous les outils décident sur la nouvelle règle :
+  - `run` et `verify` : code de sortie selon `summary.barrier.campaign_result` ; une preuve peut
+    donc sortir en 0 avec `promotion_gate` à `fail`, et inversement ;
+  - `run_series.py` : cohérence entre code de sortie et résultat contrôlée selon le schéma ;
+  - `variance_report.py` : code de sortie selon l'éligibilité de la série ;
+  - `cross_report.py` : `campaign_result` par campagne et `unanimous_pass` fondé sur lui ; un
+    rapport qui mêle les deux règles est refusé.
+- Une liste éliminatoire vide est refusée : une banque de cas sans critère éliminatoire ne peut
+  pas lancer de campagne. Le choix est volontaire, pour qu'une liste vidée par erreur ne passe pas
+  inaperçue.
+- Changer la liste invalide la reprise (`--resume`) d'une campagne commencée avant le changement,
+  puisque ses empreintes entrent dans le manifeste.
 - Les preuves des schémas 1 à 4 sont vérifiées exactement comme avant : la nouvelle règle ne leur
   est pas appliquée.
 - Les juges ne savent pas quels critères sont éliminatoires : leur entrée est inchangée.
