@@ -25,6 +25,14 @@ def series_ids(base: str, start: int, count: int) -> list[str]:
     return [f"{base}-rep{index}" for index in range(start, start + count)]
 
 
+def campaign_result(report: dict) -> str | None:
+    """Résultat qui fixe le code de sortie de `run` : `barrier` (schéma 5), sinon la barrière historique."""
+    barrier = report.get("barrier")
+    if isinstance(barrier, dict):
+        return barrier.get("campaign_result")
+    return report.get("promotion_gate")
+
+
 def run_series(base: str, start: int, count: int, passthrough: list[str]) -> list[dict]:
     # Bloque également les formes --option=valeur et les abréviations d'argparse.
     for token in passthrough:
@@ -45,7 +53,7 @@ def run_series(base: str, start: int, count: int, passthrough: list[str]) -> lis
         except ValueError:
             report = {"ok": False, "error": completed.stderr.strip()[-400:] or "sortie illisible"}
         # Le runner renvoie 2 pour une preuve valide dont la barrière échoue.
-        if report.get("ok") is True and (completed.returncode, report.get("promotion_gate")) not in (
+        if report.get("ok") is True and (completed.returncode, campaign_result(report)) not in (
             (0, "pass"), (2, "fail")
         ):
             report = {"ok": False, "error": f"code de sortie ou barrière incohérents ({completed.returncode})"}
@@ -78,6 +86,7 @@ def main(argv: list[str] | None = None) -> int:
         "ok": all(report.get("ok") for report in reports) and len(reports) == args.count,
         "runs": [
             {"campaign_id": r["campaign_id"], "ok": r.get("ok"), "promotion_gate": r.get("promotion_gate"),
+             "campaign_result": (r.get("barrier") or {}).get("campaign_result"),
              "votes": r.get("preference_votes_on_improvement_cases"), "error": r.get("error")}
             for r in reports
         ],

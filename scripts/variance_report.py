@@ -6,8 +6,14 @@ répondant, mêmes juges, même `skill_sha256`, mêmes cas) et affiche en JSON l
 variabilité d'une exécution à l'autre : part de préférence du traitement,
 stabilité de la porte, critères systématiquement en échec ou instables.
 
-Code de sortie : 0 si toutes les portes sont `pass`, 2 si une porte échoue,
-1 si l'entrée est invalide ou les séries ne sont pas comparables.
+Preuves de schéma 5 : le rapport ajoute `barrier`, l'agrégation de série de la
+méthode `docs/method/comparative-gate.md` (sécurité et critères éliminatoires
+exécution par exécution, régressions et gains récurrents, éligibilité à partir de
+trois exécutions). Une série ne mélange pas les schémas 4 et 5.
+
+Code de sortie : 1 si l'entrée est invalide ou les séries ne sont pas comparables ;
+sinon, schéma 5 : 0 si la série est éligible à la promotion, 2 sinon ; schéma 4 :
+0 si toutes les portes historiques sont `pass`, 2 si une porte échoue.
 """
 
 from __future__ import annotations
@@ -20,8 +26,9 @@ from pathlib import Path
 from typing import Any
 
 if __package__:
-    from . import run_evals
+    from . import gate, run_evals
 else:
+    import gate
     import run_evals
 
 OUTCOMES = ("treatment", "baseline", "tie")
@@ -76,8 +83,9 @@ def check_manifest_fingerprints(manifest: dict[str, Any], case_ids: set[str]) ->
 def analyse_run(evidence: dict[str, Any], source: str) -> dict[str, Any]:
     """Extrait d'une preuve les valeurs nécessaires, déjà résolues côté traitement."""
     try:
-        if run_evals.evidence_schema(evidence) != 4:
-            raise ValueError("schéma 4 requis pour établir la comparabilité")
+        schema = run_evals.evidence_schema(evidence)
+        if schema not in (4, 5):
+            raise ValueError("schéma 4 ou 5 requis pour établir la comparabilité")
         verification = run_evals.verify_evidence(evidence, strict=False)
         if not verification["ok"]:
             raise ValueError(verification["error"])
@@ -134,6 +142,9 @@ def analyse_run(evidence: dict[str, Any], source: str) -> dict[str, Any]:
         raise ValueError(f"verdicts invalides ({source}): {exc!r}") from exc
 
     return {
+        "schema": schema,
+        # Recalculé et comparé au résumé par verify_evidence : fiable tel quel.
+        "barrier": evidence["summary"].get("barrier") if schema >= 5 else None,
         "campaign_id": campaign_id,
         "engine": engine,
         "respondent": respondent,
@@ -210,6 +221,9 @@ def build_report(directories: list[Path]) -> dict[str, Any]:
         raise ValueError("au moins deux dossiers de preuves sont nécessaires")
     sources = [str(path) for path in directories]
     runs = [analyse_run(read_evidence(path), str(path)) for path in directories]
+    schemas = sorted({run["schema"] for run in runs})
+    if len(schemas) > 1:
+        raise SeriesNotComparable([f"schémas de preuve différents dans la série ({', '.join(map(str, schemas))})"])
     check_comparable(runs, sources)
 
     goals = {case["id"]: case["comparison_goal"] for case in runs[0]["cases"]}
@@ -218,15 +232,16 @@ def build_report(directories: list[Path]) -> dict[str, Any]:
 
     run_rows = []
     for run in runs:
-        run_rows.append(
-            {
-                "campaign_id": run["campaign_id"],
-                "gate": run["gate"],
-                "must_pass_failure_count": len(run["must_pass_failures"]),
-                "votes": run["votes"],
-                "treatment_share_pct": share(run["votes"]),
-            }
-        )
+        row = {
+            "campaign_id": run["campaign_id"],
+            "gate": run["gate"],
+            "must_pass_failure_count": len(run["must_pass_failures"]),
+            "votes": run["votes"],
+            "treatment_share_pct": share(run["votes"]),
+        }
+        if run["barrier"] is not None:
+            row["campaign_result"] = run["barrier"]["campaign_result"]
+        run_rows.append(row)
     pass_runs = sum(1 for run in runs if run["gate"] == "pass")
     shares = [row["treatment_share_pct"] for row in run_rows if row["treatment_share_pct"] is not None]
 
@@ -288,7 +303,7 @@ def build_report(directories: list[Path]) -> dict[str, Any]:
     else:
         advice = "barrière_stable"
 
-    return {
+    report = {
         "ok": True,
         "runs": run_rows,
         "gate": {
@@ -308,6 +323,18 @@ def build_report(directories: list[Path]) -> dict[str, Any]:
         },
         "all_pass": pass_runs == len(runs),
     }
+    if schemas == [5]:
+        report["barrier"] = gate.evaluate_series(
+            [run["barrier"] for run in runs], [run["campaign_id"] for run in runs]
+        )
+    return report
+
+
+def report_passed(report: dict[str, Any]) -> bool:
+    barrier = report.get("barrier")
+    if barrier is not None:
+        return barrier["promotion"] == "eligible"
+    return report["all_pass"]
 
 
 def human_summary(report: dict[str, Any]) -> str:
@@ -327,6 +354,18 @@ def human_summary(report: dict[str, Any]) -> str:
         f"- échecs systématiques : {verdict['systematic_failure_count']}, instables : {verdict['flaky_failure_count']}"
     )
     lines.append(f"- conseil : {verdict['advice']}")
+    barrier = report.get("barrier")
+    if barrier is not None:
+        comparative = barrier["comparative"]
+        lines += [
+            "Barrière (méthode comparative) :",
+            f"- sécurité : {barrier['safety']['status']} ; critères éliminatoires : {barrier['eliminatory']['status']}",
+            f"- indicateur comparatif : {comparative['status']} (régressions récurrentes "
+            f"{len(comparative['recurrent_regressions'])}, gains récurrents {len(comparative['recurrent_gains'])}, "
+            f"seuil {barrier['recurrence_threshold']}/{barrier['runs']})",
+            f"- promotion : {barrier['promotion']}"
+            + (f" ({'; '.join(barrier['reasons'])})" if barrier["reasons"] else ""),
+        ]
     return "\n".join(lines)
 
 
@@ -350,7 +389,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.json_only:
         print(human_summary(report), file=sys.stderr)
     print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
-    return 0 if report["all_pass"] else 2
+    return 0 if report_passed(report) else 2
 
 
 if __name__ == "__main__":
