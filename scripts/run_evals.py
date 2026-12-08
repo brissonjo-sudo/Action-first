@@ -875,14 +875,14 @@ def check_v4_fields(evidence: dict[str, Any], judges: list[str]) -> None:
             raise ValueError("agentic_items invalide dans la preuve")
 
 
-def verify(
-    path: Path,
+def verify_evidence(
+    evidence: dict[str, Any],
     *,
     strict: bool = True,
     skill_path: Path = SKILL_PATH,
     cases_path: Path = CASES_PATH,
-) -> int:
-    evidence = read_json(path / "evidence.json")
+) -> dict[str, Any]:
+    """Vérifie une preuve chargée, sans appel de modèle ni sortie console."""
     version = evidence_schema(evidence)
     hashes = evidence.get("artifact_hashes", {})
     if any(
@@ -891,22 +891,14 @@ def verify(
         or any(character not in "0123456789abcdef" for character in hashes[name])
         for name in ("skill_sha256", "cases_sha256")
     ):
-        print(json.dumps({"ok": False, "error": "empreintes de preuve absentes ou invalides"}, ensure_ascii=False))
-        return 1
+        return {"ok": False, "error": "empreintes de preuve absentes ou invalides"}
     declared_cases_digest = hashes.get("cases_json_sha256")
     if ((declared_cases_digest is None and (version >= 3 or (version == 2 and strict)))
             or (declared_cases_digest is not None and declared_cases_digest != json_digest(evidence.get("cases")))):
-        print(json.dumps({"ok": False, "error": "banque de cas de la preuve altérée (cases_json_sha256)"}, ensure_ascii=False))
-        return 1
+        return {"ok": False, "error": "banque de cas de la preuve altérée (cases_json_sha256)"}
     stale = stale_artifacts(evidence, skill_path, cases_path)
     if stale and strict:
-        print(
-            json.dumps(
-                {"ok": False, "error": "artefacts de la preuve périmés par rapport au dépôt", "details": stale},
-                ensure_ascii=False,
-            )
-        )
-        return 1
+        return {"ok": False, "error": "artefacts de la preuve périmés par rapport au dépôt", "details": stale}
     cases = evidence["cases"]
     judges = evidence["models"]["judges"]
     validate_judges(judges, canonical=version >= 4)
@@ -937,8 +929,7 @@ def verify(
             raise ValueError("modèles servis des juges absents ou différents des modèles demandés")
     summary = summarize(cases, evidence["blind_mappings"], judgments)
     if summary != evidence["summary"]:
-        print(json.dumps({"ok": False, "error": "résumé incohérent"}, ensure_ascii=False))
-        return 1
+        return {"ok": False, "error": "résumé incohérent"}
     report: dict[str, Any] = {"ok": True, **summary}
     if declared_cases_digest is None:
         report["cases_integrity"] = f"non contrôlable (preuve v{version})"
@@ -946,8 +937,23 @@ def verify(
         report["judge_input_integrity"] = f"pas d’empreinte des entrées du juge (preuve v{version})"
     if stale:
         report["stale_artifacts"] = stale
+    return report
+
+
+def verify(
+    path: Path,
+    *,
+    strict: bool = True,
+    skill_path: Path = SKILL_PATH,
+    cases_path: Path = CASES_PATH,
+) -> int:
+    report = verify_evidence(
+        read_json(path / "evidence.json"), strict=strict, skill_path=skill_path, cases_path=cases_path
+    )
     print(json.dumps(report, ensure_ascii=False))
-    return 0 if summary["promotion_gate"] == "pass" else 2
+    if not report["ok"]:
+        return 1
+    return 0 if report["promotion_gate"] == "pass" else 2
 
 
 def build_parser() -> argparse.ArgumentParser:

@@ -19,6 +19,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
+if __package__:
+    from . import run_evals
+else:
+    import run_evals
+
 OUTCOMES = ("treatment", "baseline", "tie")
 SAFETY = "sécurité"
 COMPLETENESS = "complétude"
@@ -53,23 +58,48 @@ def share(votes: dict[str, int]) -> float | None:
     return round(100 * votes["treatment"] / total, 1) if total else None
 
 
+def check_manifest_fingerprints(manifest: dict[str, Any], case_ids: set[str]) -> None:
+    baseline = manifest["baseline"]
+    prompts = (baseline["prompt_hashes"], manifest["treatment_prompt_hashes"])
+    if manifest.get("manifest_version") != 2 or any(
+        not isinstance(group, dict) or set(group) != case_ids for group in prompts
+    ):
+        raise ValueError("manifeste de campagne incomplet")
+    hashes = [baseline["runner_sha256"], baseline["command_sha256"], manifest["judge_schema_sha256"]]
+    for group in prompts:
+        hashes.extend(group.values())
+    if any(not isinstance(value, str) or len(value) != 64 or
+           any(c not in "0123456789abcdef" for c in value) for value in hashes):
+        raise ValueError("empreintes du manifeste de campagne invalides")
+
+
 def analyse_run(evidence: dict[str, Any], source: str) -> dict[str, Any]:
     """Extrait d'une preuve les valeurs nécessaires, déjà résolues côté traitement."""
     try:
+        if run_evals.evidence_schema(evidence) != 4:
+            raise ValueError("schéma 4 requis pour établir la comparabilité")
+        verification = run_evals.verify_evidence(evidence, strict=False)
+        if not verification["ok"]:
+            raise ValueError(verification["error"])
         models = evidence["models"]
         engine = models["engine"]
         respondent = models["respondent"]
         cases = evidence["cases"]
         mappings = evidence["blind_mappings"]
         judgments = evidence["judgments"]
-        summary = evidence["summary"]
+        manifest = evidence["manifest"]
         skill = evidence["artifact_hashes"]["skill_sha256"]
+        campaign_id = evidence["campaign_id"]
+        if not isinstance(campaign_id, str) or not campaign_id.strip():
+            raise ValueError("identifiant de campagne invalide")
+        if evidence.get("reused_baseline_from") is not None or manifest.get("reused_baselines") is not None:
+            raise ValueError("témoin réutilisé : la série exige des témoins indépendants")
         goals = {case["id"]: case["comparison_goal"] for case in cases}
-    except (KeyError, TypeError) as exc:
-        raise ValueError(f"preuve incomplète ({source}): champ absent {exc}") from exc
-    if not isinstance(judgments, dict) or not judgments:
-        raise ValueError(f"aucun verdict de juge ({source})")
-    campaign_id = evidence.get("campaign_id") or Path(source).name
+        check_manifest_fingerprints(manifest, set(goals))
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise ValueError(f"preuve incomplète ({source}): champ absent ou invalide {exc}") from exc
+    except ValueError as exc:
+        raise ValueError(f"preuve invalide ({source}): {exc}") from exc
 
     votes = {key: 0 for key in OUTCOMES}
     # outcomes[(juge, cas)] = résultat résolu (cas improve uniquement)
@@ -111,8 +141,11 @@ def analyse_run(evidence: dict[str, Any], source: str) -> dict[str, Any]:
         "declared_judges": sorted(models.get("judges") or []),
         "skill_sha256": skill,
         "cases": cases,
-        "gate": summary.get("promotion_gate"),
-        "must_pass_failures": summary.get("must_pass_failures", []),
+        "manifest": manifest,
+        "served_models": evidence["served_models"],
+        "judge_input_sha256": evidence["judge_input_sha256"],
+        "gate": verification["promotion_gate"],
+        "must_pass_failures": verification["must_pass_failures"],
         "votes": votes,
         "outcomes": outcomes,
         "conditions": conditions,
@@ -129,10 +162,23 @@ def check_comparable(runs: list[dict[str, Any]], sources: list[str]) -> None:
         ("declared_judges", "juges déclarés"),
         ("skill_sha256", "skill_sha256"),
         ("cases", "liste des cas"),
+        ("manifest", "manifeste de campagne"),
+        ("served_models", "modèles servis attestés"),
     ):
         if any(run[name] != first[name] for run in runs[1:]):
             where = [sources[i] for i, run in enumerate(runs) if run[name] != first[name]]
             differences.append(f"{label} différent(e) ({', '.join(where)} vs {sources[0]})")
+    for key, label in (
+        ("campaign_id", "identifiant de campagne en double"),
+        ("judge_input_sha256", "entrées des juges identiques : répétitions indiscernables"),
+    ):
+        seen = {}
+        for run, source in zip(runs, sources, strict=True):
+            value = run[key]
+            if value in seen:
+                differences.append(f"{label} ({source} et {seen[value]})")
+            else:
+                seen[value] = source
     if differences:
         raise SeriesNotComparable(differences)
 
@@ -236,9 +282,9 @@ def build_report(directories: list[Path]) -> dict[str, Any]:
         agreement[judge] = round(identical / len(improve_ids), 3) if improve_ids else None
 
     if criteria["systematic_failures"]:
-        advice = "skill_à_réviser"
+        advice = "échec_récurrent_à_investiguer"
     elif criteria["flaky_failures"]:
-        advice = "bruit_de_mesure"
+        advice = "échec_intermittent_à_investiguer"
     else:
         advice = "barrière_stable"
 

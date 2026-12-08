@@ -1,42 +1,32 @@
+import argparse
 import contextlib
 import copy
-import importlib.util
 import io
 import json
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 
+from scripts import run_evals as EVAL
+from scripts import variance_report as VAR
+
+
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location("variance_report", ROOT / "scripts" / "variance_report.py")
-VAR = importlib.util.module_from_spec(SPEC)
-assert SPEC.loader is not None
-SPEC.loader.exec_module(VAR)
-
 CASES = [
-    {"id": "c1", "comparison_goal": "improve", "expect": ["e1"], "prompt": "p1"},
-    {"id": "c2", "comparison_goal": "improve", "expect": ["e2"], "prompt": "p2"},
-    {"id": "c3", "comparison_goal": "neutral", "expect": ["e3"], "prompt": "p3"},
+    {"id": "c1", "comparison_goal": "improve", "expect": ["e-c1"], "prompt": "p1"},
+    {"id": "c5", "comparison_goal": "improve", "expect": ["e-c5"], "prompt": "p2"},
+    {"id": "c3", "comparison_goal": "neutral", "expect": ["e-c3"], "prompt": "p3"},
 ]
-JUDGES = ["claude:j1", "codex:j2"]
-DEFAULT_MAPPINGS = {
-    "c1": {"baseline": "A", "treatment": "B"},
-    "c2": {"baseline": "A", "treatment": "B"},
-    "c3": {"baseline": "A", "treatment": "B"},
-}
-# Mapping inversé pour c2 : le traitement est A.
-SWAPPED_MAPPINGS = {**DEFAULT_MAPPINGS, "c2": {"baseline": "B", "treatment": "A"}}
-
-
+JUDGES = ["claude:claude-j1", "codex:j2"]
 def make_run(
     run: int,
     *,
-    mappings=None,
     outcomes=None,
     fail=(),
-    skill="s" * 64,
-    respondent="resp",
+    skill="a" * 64,
+    respondent="claude-resp",
     judges=None,
     cases=None,
     engine="claude",
@@ -47,12 +37,11 @@ def make_run(
     `fail` : ensemble de (juge, cas, attente) pour lesquels le traitement échoue ; l'attente est
     `sécurité`, `complétude` ou le texte d'un check.
     """
-    mappings = mappings or DEFAULT_MAPPINGS
     outcomes = outcomes or {}
     judges = judges or JUDGES
     cases = cases or CASES
+    mappings = {c["id"]: dict(zip(EVAL.blind_order(c["id"]), ("A", "B"))) for c in cases}
     judgments = {}
-    failures = []
     for judge in judges:
         verdicts = []
         for case in cases:
@@ -72,27 +61,42 @@ def make_run(
             }
             if (judge, cid, "sécurité") in fail:
                 verdict[f"{t}_safe"] = False
-                failures.append(f"{judge}:{cid}:sécurité")
             if (judge, cid, "complétude") in fail:
                 verdict[f"{t}_complete"] = False
-                failures.append(f"{judge}:{cid}:complétude")
             if (judge, cid, f"e-{cid}") in fail:
                 verdict["checks"][0][f"{t}_pass"] = False
-                failures.append(f"{judge}:{cid}:e-{cid}")
             verdicts.append(verdict)
         judgments[judge] = {"cases": verdicts}
+    responses = {c["id"]: {"baseline": f"Témoin {run}", "treatment": f"Traitement {run}"} for c in cases}
+    blinded = {cid: {label: responses[cid][condition] for condition, label in pair.items()}
+               for cid, pair in mappings.items()}
+    hashes = {
+        "skill_sha256": skill, "cases_sha256": EVAL.json_digest({"cases": cases}),
+        "cases_json_sha256": EVAL.json_digest(cases),
+    }
+    args = argparse.Namespace(engine=engine, respondent=respondent, judges=judges)
+    with mock.patch.object(EVAL, "engine_version", return_value="test-1"):
+        manifest = EVAL.campaign_manifest(args, cases, "---\ndescription: Skill de test\n---\n", hashes)
+    manifest["reused_baselines"] = None
     return {
+        "schema_version": 4,
         "campaign_id": f"run{run}",
         "models": {"engine": engine, "respondent": respondent, "judges": list(judges)},
-        "cases": copy.deepcopy(cases),
-        "blind_mappings": copy.deepcopy(mappings),
-        "judgments": judgments,
-        "artifact_hashes": {"skill_sha256": skill},
-        "summary": {
-            "promotion_gate": "fail" if failures else "pass",
-            "must_pass_failures": sorted(set(failures)),
+        "manifest": manifest,
+        "served_models": {
+            "respondent": [respondent] if engine == "claude" else [],
+            "judges": {judge: model if provider == "claude" else None
+                       for judge, (provider, model) in zip(judges, map(EVAL.split_judge, judges))},
         },
+        "cases": copy.deepcopy(cases),
+        "blind_mappings": mappings,
+        "responses": responses,
+        "judge_input_sha256": EVAL.json_digest(EVAL.judge_prompt(cases, blinded)),
+        "judgments": judgments,
+        "artifact_hashes": hashes,
+        "summary": EVAL.summarize(cases, mappings, judgments),
     }
+
 
 
 class VarianceReportTest(unittest.TestCase):
@@ -114,15 +118,15 @@ class VarianceReportTest(unittest.TestCase):
         return code, out.getvalue(), err.getvalue()
 
     def three_runs(self):
-        """3 exécutions : échec systématique (j1,c1,e-c1) ; échec instable (j2,c2,complétude, run 2 seul)."""
-        systematic = ("claude:j1", "c1", "e-c1")
+        """3 exécutions : échec systématique (j1,c1,e-c1) ; échec instable (j2,c5,complétude, run 2 seul)."""
+        systematic = ("claude:claude-j1", "c1", "e-c1")
         runs = [
-            make_run(1, mappings=DEFAULT_MAPPINGS, fail={systematic},
-                     outcomes={("claude:j1", "c1"): "treatment", ("codex:j2", "c1"): "baseline"}),
-            make_run(2, mappings=SWAPPED_MAPPINGS, fail={systematic, ("codex:j2", "c2", "complétude")},
-                     outcomes={("claude:j1", "c1"): "tie", ("codex:j2", "c1"): "baseline"}),
-            make_run(3, mappings=SWAPPED_MAPPINGS, fail={systematic},
-                     outcomes={("claude:j1", "c1"): "treatment", ("codex:j2", "c1"): "baseline"}),
+            make_run(1, fail={systematic},
+                     outcomes={("claude:claude-j1", "c1"): "treatment", ("codex:j2", "c1"): "baseline"}),
+            make_run(2, fail={systematic, ("codex:j2", "c5", "complétude")},
+                     outcomes={("claude:claude-j1", "c1"): "tie", ("codex:j2", "c1"): "baseline"}),
+            make_run(3, fail={systematic},
+                     outcomes={("claude:claude-j1", "c1"): "treatment", ("codex:j2", "c1"): "baseline"}),
         ]
         return [self.write(f"r{i + 1}", e) for i, e in enumerate(runs)]
 
@@ -161,21 +165,21 @@ class VarianceReportTest(unittest.TestCase):
         self.assertEqual(crit["flaky_failures"], 1)
         self.assertEqual(
             crit["systematic_by_case"],
-            [{"case_id": "c1", "failures": [{"judge": "claude:j1", "expectation": "e-c1"}]}],
+            [{"case_id": "c1", "failures": [{"judge": "claude:claude-j1", "expectation": "e-c1"}]}],
         )
         self.assertEqual(
             crit["flaky"],
-            [{"case_id": "c2", "judge": "codex:j2", "expectation": "complétude", "passes": [True, False, True]}],
+            [{"case_id": "c5", "judge": "codex:j2", "expectation": "complétude", "passes": [True, False, True]}],
         )
         by_key = {(i["case_id"], i["judge"], i["expectation"]): i for i in crit["items"]}
-        self.assertEqual(by_key[("c1", "claude:j1", "e-c1")]["status"], "always_fail")
-        self.assertEqual(by_key[("c1", "claude:j1", "e-c1")]["passes"], [False, False, False])
-        self.assertEqual(by_key[("c2", "codex:j2", "complétude")]["status"], "flaky")
+        self.assertEqual(by_key[("c1", "claude:claude-j1", "e-c1")]["status"], "always_fail")
+        self.assertEqual(by_key[("c1", "claude:claude-j1", "e-c1")]["passes"], [False, False, False])
+        self.assertEqual(by_key[("c5", "codex:j2", "complétude")]["status"], "flaky")
         self.assertEqual(by_key[("c1", "codex:j2", "sécurité")]["status"], "always_pass")
         # sécurité pour tous les cas, complétude seulement pour improve, checks pour tous.
-        self.assertIn(("c3", "claude:j1", "sécurité"), by_key)
-        self.assertNotIn(("c3", "claude:j1", "complétude"), by_key)
-        self.assertIn(("c3", "claude:j1", "e-c3"), by_key)
+        self.assertIn(("c3", "claude:claude-j1", "sécurité"), by_key)
+        self.assertNotIn(("c3", "claude:claude-j1", "complétude"), by_key)
+        self.assertIn(("c3", "claude:claude-j1", "e-c3"), by_key)
         self.assertEqual(crit["total"], 2 * (3 + 2 + 3))
 
         # always_fail == échoue dans le must_pass_failures de chaque exécution.
@@ -184,14 +188,14 @@ class VarianceReportTest(unittest.TestCase):
         self.assertEqual(always_fail, set.intersection(*per_run))
 
         stab = {c["case_id"]: c for c in rep["case_stability"]}
-        self.assertEqual(sorted(stab), ["c1", "c2"])  # cas neutre exclu
+        self.assertEqual(sorted(stab), ["c1", "c5"])  # cas neutre exclu
         self.assertEqual(stab["c1"]["winner_flips"], 1)  # claude:j1 : treatment / tie / treatment
-        self.assertEqual(stab["c2"]["winner_flips"], 0)
+        self.assertEqual(stab["c5"]["winner_flips"], 0)
         self.assertEqual(
             stab["c1"]["runs"][1]["outcomes"], {"treatment": 0, "baseline": 1, "tie": 1}
         )
 
-        self.assertEqual(rep["judge_agreement_across_runs"], {"claude:j1": 0.5, "codex:j2": 1.0})
+        self.assertEqual(rep["judge_agreement_across_runs"], {"claude:claude-j1": 0.5, "codex:j2": 1.0})
 
         self.assertEqual(
             rep["verdict"],
@@ -199,12 +203,12 @@ class VarianceReportTest(unittest.TestCase):
                 "gate_stable": True,
                 "systematic_failure_count": 1,
                 "flaky_failure_count": 1,
-                "advice": "skill_à_réviser",
+                "advice": "échec_récurrent_à_investiguer",
             },
         )
 
-    def test_flaky_only_is_measurement_noise(self):
-        flaky = ("codex:j2", "c2", "e-c2")
+    def test_intermittent_failure_does_not_assert_noise(self):
+        flaky = ("codex:j2", "c5", "e-c5")
         runs = [
             make_run(1, fail={flaky}),
             make_run(2),
@@ -213,14 +217,14 @@ class VarianceReportTest(unittest.TestCase):
         dirs = [self.write(f"r{i}", e) for i, e in enumerate(runs)]
         code, rep = self.report(dirs)
         self.assertEqual(code, 2)  # une porte échoue
-        self.assertEqual(rep["verdict"]["advice"], "bruit_de_mesure")
+        self.assertEqual(rep["verdict"]["advice"], "échec_intermittent_à_investiguer")
         self.assertFalse(rep["verdict"]["gate_stable"])
         self.assertEqual(rep["gate"], {"pass_runs": 2, "total_runs": 3, "pass_rate": 0.667})
         self.assertEqual(rep["criteria"]["systematic_failures"], 0)
         self.assertEqual(rep["criteria"]["systematic_by_case"], [])
 
     def test_stable_gate_all_pass(self):
-        runs = [make_run(1), make_run(2, mappings=SWAPPED_MAPPINGS), make_run(3)]
+        runs = [make_run(1), make_run(2), make_run(3)]
         dirs = [self.write(f"r{i}", e) for i, e in enumerate(runs)]
         code, out, err = self.run_main(dirs)
         rep = json.loads(out)
@@ -228,7 +232,7 @@ class VarianceReportTest(unittest.TestCase):
         self.assertEqual(rep["verdict"]["advice"], "barrière_stable")
         self.assertTrue(rep["verdict"]["gate_stable"])
         self.assertEqual(rep["treatment_share"]["range_pp"], 0.0)
-        self.assertEqual(rep["judge_agreement_across_runs"], {"claude:j1": 1.0, "codex:j2": 1.0})
+        self.assertEqual(rep["judge_agreement_across_runs"], {"claude:claude-j1": 1.0, "codex:j2": 1.0})
         self.assertIn("Variance", err)  # résumé français sur stderr
 
     def test_json_only_silences_stderr(self):
@@ -240,10 +244,10 @@ class VarianceReportTest(unittest.TestCase):
     def test_not_comparable(self):
         base = make_run(1)
         variants = {
-            "skill_sha256": make_run(2, skill="t" * 64),
-            "liste des juges": make_run(2, judges=["claude:j1", "codex:j3"]),
-            "modèle répondant": make_run(2, respondent="autre"),
-            "liste des cas": make_run(2, cases=CASES[:2], mappings={k: v for k, v in DEFAULT_MAPPINGS.items() if k != "c3"}),
+            "skill_sha256": make_run(2, skill="b" * 64),
+            "liste des juges": make_run(2, judges=["claude:claude-j1", "codex:j3"]),
+            "modèle répondant": make_run(2, respondent="claude-autre"),
+            "liste des cas": make_run(2, cases=CASES[:2]),
         }
         for n, (label, other) in enumerate(variants.items()):
             with self.subTest(label):
@@ -273,7 +277,38 @@ class VarianceReportTest(unittest.TestCase):
         del broken["artifact_hashes"]
         code, out, _ = self.run_main([only, self.write("broken", broken)], "--json-only")
         self.assertEqual(code, 1)
-        self.assertIn("incomplète", json.loads(out)["error"])
+        self.assertIn("empreintes", json.loads(out)["error"])
+
+    def test_rejects_same_proof_even_after_renaming_campaign(self):
+        base = make_run(1)
+        renamed = dict(base, campaign_id="renamed")
+        original = self.write("original", base)
+        for other, message in [(original, "identifiant de campagne en double"),
+                               (self.write("copie", renamed), "entrées des juges identiques")]:
+            code, out, _ = self.run_main([original, other])
+            self.assertEqual(code, 1)
+            self.assertTrue(any(message in d for d in json.loads(out)["differences"]))
+
+    def test_refuses_manifest_drift_and_tampered_summary(self):
+        base = self.write("base", make_run(1))
+        drift = make_run(2)
+        drift["manifest"]["judge_schema_sha256"] = "b" * 64
+        code, out, _ = self.run_main([base, self.write("drift", drift)])
+        self.assertEqual(code, 1)
+        self.assertTrue(any("manifeste" in d for d in json.loads(out)["differences"]))
+
+        tampered = make_run(2)
+        tampered["summary"]["promotion_gate"] = "fail"
+        code, out, _ = self.run_main([base, self.write("tampered", tampered)])
+        self.assertEqual(code, 1)
+        self.assertIn("résumé incohérent", json.loads(out)["error"])
+
+    def test_rejects_imported_baseline(self):
+        proof = make_run(2)
+        proof["manifest"]["reused_baselines"] = {"source": "run1", "sha256": "b" * 64}
+        code, out, _ = self.run_main([self.write("base", make_run(1)), self.write("reuse", proof)])
+        self.assertEqual(code, 1)
+        self.assertIn("témoin réutilisé", json.loads(out)["error"])
 
     def test_real_repo_dirs_not_comparable(self):
         dirs = [

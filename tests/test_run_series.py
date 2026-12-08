@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import contextlib
+import io
 import importlib.util
 import json
 import sys
@@ -14,8 +16,8 @@ sys.modules["run_series"] = RUN_SERIES
 SPEC.loader.exec_module(RUN_SERIES)
 
 
-def completed(stdout: str, stderr: str = "") -> mock.Mock:
-    return mock.Mock(stdout=stdout, stderr=stderr, returncode=0)
+def completed(stdout: str, stderr: str = "", returncode: int = 0) -> mock.Mock:
+    return mock.Mock(stdout=stdout, stderr=stderr, returncode=returncode)
 
 
 class RunSeriesTests(unittest.TestCase):
@@ -43,11 +45,36 @@ class RunSeriesTests(unittest.TestCase):
         self.assertEqual(run.call_count, 1)
         self.assertFalse(reports[0]["ok"])
 
-    def test_main_rejects_campaign_id_and_reports(self) -> None:
-        self.assertEqual(RUN_SERIES.main(["b", "--", "--campaign-id", "z"]), 1)
+    def test_documented_cli_count_and_resume_start(self) -> None:
         ok = json.dumps({"ok": True, "promotion_gate": "fail"})
-        with mock.patch.object(RUN_SERIES.subprocess, "run", return_value=completed(ok)):
-            self.assertEqual(RUN_SERIES.main(["b", "--count", "2", "--", "--engine", "claude"]), 0)
+        with mock.patch.object(RUN_SERIES.subprocess, "run", return_value=completed(ok, returncode=2)) as run:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(RUN_SERIES.main([
+                    "b", "--count", "2", "--start", "3", "--",
+                    "--engine", "claude", "--resume",
+                ]), 0)
+        self.assertEqual([r["campaign_id"] for r in json.loads(out.getvalue())["runs"]], ["b-rep3", "b-rep4"])
+        self.assertEqual(run.call_count, 2)
+        for call in run.call_args_list:
+            self.assertEqual(call.args[0][-3:], ["--engine", "claude", "--resume"])
+
+    def test_rejects_id_overrides_and_imported_witnesses_before_any_run(self) -> None:
+        for arguments in (
+            ["--campaign-id", "z"], ["--campaign-id=z"], ["--camp=z"],
+            ["--reuse-baseline-from", "old"], ["--reuse-base=old"],
+        ):
+            with self.subTest(arguments=arguments), contextlib.redirect_stdout(io.StringIO()):
+                with mock.patch.object(RUN_SERIES.subprocess, "run") as run:
+                    self.assertEqual(RUN_SERIES.main(["b", "--", *arguments]), 1)
+                    run.assert_not_called()
+
+    def test_stops_on_incoherent_process_status(self) -> None:
+        ok = json.dumps({"ok": True, "promotion_gate": "pass"})
+        with mock.patch.object(RUN_SERIES.subprocess, "run", return_value=completed(ok, returncode=1)) as run:
+            reports = RUN_SERIES.run_series("b", 1, 2, [])
+        self.assertEqual(run.call_count, 1)
+        self.assertFalse(reports[0]["ok"])
 
 
 if __name__ == "__main__":

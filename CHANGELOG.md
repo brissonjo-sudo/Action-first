@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Outillage de mesure de variance : `scripts/run_series.py` (N exécutions identiques d'une campagne) et `scripts/variance_report.py` (échecs systématiques ou sporadiques, stabilité des votes et des juges). Aucune campagne de série n'a encore été exécutée ; le skill est inchangé.
+- Outillage de mesure de variance : `scripts/run_series.py` (N exécutions identiques d'une campagne) et `scripts/variance_report.py` (vérification des preuves, détection des doublons, stabilité des votes et des juges). Aucune campagne de série n'a encore été exécutée ; le skill est inchangé.
 
 ## [0.1.3] - 2026-12-07
 

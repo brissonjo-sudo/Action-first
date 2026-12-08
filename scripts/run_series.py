@@ -26,14 +26,29 @@ def series_ids(base: str, start: int, count: int) -> list[str]:
 
 
 def run_series(base: str, start: int, count: int, passthrough: list[str]) -> list[dict]:
+    # Bloque également les formes --option=valeur et les abréviations d'argparse.
+    for token in passthrough:
+        option = token.split("=", 1)[0]
+        if option.startswith("--") and len(option) > 2:
+            if "--campaign-id".startswith(option):
+                raise ValueError("--campaign-id est dérivé de <base>")
+            if "--reuse-baseline-from".startswith(option):
+                raise ValueError("une série doit régénérer ses témoins à chaque répétition")
     reports = []
     for campaign_id in series_ids(base, start, count):
         command = [sys.executable, str(RUN_EVALS), "run", "--campaign-id", campaign_id, *passthrough]
         completed = subprocess.run(command, capture_output=True, text=True, check=False)
         try:
             report = json.loads(completed.stdout)
-        except json.JSONDecodeError:
+            if not isinstance(report, dict):
+                raise ValueError("sortie illisible")
+        except ValueError:
             report = {"ok": False, "error": completed.stderr.strip()[-400:] or "sortie illisible"}
+        # Le runner renvoie 2 pour une preuve valide dont la barrière échoue.
+        if report.get("ok") is True and (completed.returncode, report.get("promotion_gate")) not in (
+            (0, "pass"), (2, "fail")
+        ):
+            report = {"ok": False, "error": f"code de sortie ou barrière incohérents ({completed.returncode})"}
         report["campaign_id"] = campaign_id
         reports.append(report)
         if not report.get("ok"):
@@ -42,17 +57,18 @@ def run_series(base: str, start: int, count: int, passthrough: list[str]) -> lis
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0],
+        epilog="Arguments de run_evals.py run après --.",
+        allow_abbrev=False,
+    )
     parser.add_argument("base", help="préfixe des identifiants (ex. 2026-12-var-claude)")
     parser.add_argument("--count", type=int, default=3, help="nombre d'exécutions (défaut 3)")
     parser.add_argument("--start", type=int, default=1, help="numéro de la première exécution")
-    parser.add_argument("passthrough", nargs=argparse.REMAINDER,
-                        help="arguments de `run_evals.py run`, précédés de `--`")
-    args = parser.parse_args(argv)
-    passthrough = args.passthrough[1:] if args.passthrough[:1] == ["--"] else args.passthrough
-    if "--campaign-id" in passthrough:
-        print(json.dumps({"ok": False, "error": "--campaign-id est dérivé de <base>"}))
-        return 1
+    argv = list(sys.argv[1:] if argv is None else argv)
+    split = argv.index("--") if "--" in argv else len(argv)
+    args = parser.parse_args(argv[:split])
+    passthrough = argv[split + 1:]
     try:
         reports = run_series(args.base, args.start, args.count, passthrough)
     except ValueError as error:
