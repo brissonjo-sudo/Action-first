@@ -85,7 +85,6 @@ def analyse_run(evidence: dict[str, Any], source: str) -> dict[str, Any]:
                 case_id = verdict["id"]
                 mapping = mappings[case_id]
                 prefix = mapping["treatment"].lower()
-                label = (case_id, judge)
 
                 def record(expectation: str, passed: bool) -> None:
                     key = (case_id, judge, expectation)
@@ -100,7 +99,7 @@ def analyse_run(evidence: dict[str, Any], source: str) -> dict[str, Any]:
                 if goals[case_id] == "improve":
                     resolved = resolve(verdict["winner"], mapping)
                     votes[resolved] += 1
-                    outcomes[(judge, label[0])] = resolved
+                    outcomes[(judge, case_id)] = resolved
     except (KeyError, TypeError, AttributeError) as exc:
         raise ValueError(f"verdicts invalides ({source}): {exc!r}") from exc
 
