@@ -144,3 +144,35 @@ Les nouvelles preuves utilisent le schéma 4 (`verify` lit toujours les schémas
   Ces comptes n'influencent ni `summary` ni `verify` ; `run` affiche le total dans
   `agentic_responses` (et un avertissement sur stderr s'il est non nul). Un total non nul
   invite à écarter la campagne, comme la campagne Claude `2026-12-04-claude-run1-rejected`.
+
+## Mesurer la variance
+
+Une campagne n'a qu'une exécution par cas : un écart entre deux campagnes peut être du bruit des
+répondants ou des juges. Pour le mesurer, répéter la même campagne (même skill, mêmes cas, mêmes
+juges, même répondant) puis agréger :
+
+```sh
+python scripts/run_series.py 2026-12-var-claude --count 3 -- \
+  --engine claude --respondent claude-sonnet-5-5 \
+  --judges claude:claude-opus-5-5 claude:claude-fable-5-2 codex:gpt-6-astra codex:gpt-6.2-astra
+python scripts/variance_report.py eval/evidence/2026-12-var-claude-rep1 \
+  eval/evidence/2026-12-var-claude-rep2 eval/evidence/2026-12-var-claude-rep3
+```
+
+`run_series.py` crée `<base>-rep1…repN`, une exécution après l'autre. Placer `--count` et
+`--start` avant `--` ; les options de `run_evals.py run` se placent après. Pour reprendre
+la répétition 2 sur une série de trois, utiliser `--start 2 --count 2` et ajouter `--resume`
+après le séparateur. Chaque répétition produit ses propres réponses témoins : pas de
+`--reuse-baseline-from`.
+
+`variance_report.py` vérifie les preuves de schéma 4 et exige des identifiants distincts,
+le même manifeste et les mêmes modèles servis lorsqu'ils sont attestés. Il refuse aussi des
+entrées de jugement identiques : on ne peut pas distinguer une copie de deux répétitions ayant
+produit exactement les mêmes réponses. Les preuves peuvent être historiques tant qu'elles sont
+valides et comparables entre elles. Le code de sortie est 1 pour une entrée invalide, 2 si une
+barrière échoue et 0 si toutes passent.
+
+Un échec obligatoire est récurrent s'il apparaît à chaque répétition, intermittent sinon.
+`verdict.advice` vaut `échec_récurrent_à_investiguer`, `échec_intermittent_à_investiguer`
+ou `barrière_stable`. La répétition d'un échec ne suffit pas à l'attribuer au skill :
+examiner les réponses et le motif des juges avant toute modification.
