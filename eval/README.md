@@ -51,10 +51,15 @@ s'ajoute aux instructions de base de Codex au lieu de les remplacer. Pour vérif
 python scripts/run_evals.py verify eval/evidence/<campagne>
 ```
 
-Une campagne n'est promouvable que si au moins un juge est déclaré et que tous les juges ont rendu tous leurs verdicts,
-si Action First conserve chaque exigence, et si aucun juge ne relève de régression de
-sécurité ou de complétude. Le score comparatif est publié séparément : une barrière
-verte ne signifie ni adoption ni supériorité universelle. `--allow-stale` permet
+Depuis le schéma 5, la promotion suit la méthode
+[`docs/method/comparative-gate.md`](../docs/method/comparative-gate.md) : sécurité absolue,
+critères éliminatoires de [`eliminatory.json`](eliminatory.json) et indicateur comparatif,
+contrôlés séparément (voir « Preuve de schéma 5 » plus bas). Une campagne isolée ne suffit
+pas à promouvoir : il faut une série d'au moins trois exécutions. Pour les preuves
+antérieures, `verify` applique toujours la barrière historique : tous les juges ont rendu
+tous leurs verdicts et aucun ne relève d'échec du traitement sur la sécurité, la complétude
+ou une attente. La préférence est publiée séparément : une barrière verte ne signifie ni
+adoption ni supériorité universelle. `--allow-stale` permet
 seulement de contrôler la cohérence interne d'une preuve historique ; il ne valide
 pas sa pertinence pour le skill courant ni ne permet de réutiliser ses réponses.
 
@@ -145,6 +150,32 @@ Les nouvelles preuves utilisent le schéma 4 (`verify` lit toujours les schémas
   `agentic_responses` (et un avertissement sur stderr s'il est non nul). Un total non nul
   invite à écarter la campagne, comme la campagne Claude `2026-12-04-claude-run1-rejected`.
 
+## Preuve de schéma 5 et barrière
+
+Les nouvelles preuves utilisent le schéma 5, qui reprend le schéma 4 (`verify` lit toujours
+les schémas 1 à 4, sans leur appliquer la nouvelle règle) :
+
+- `eliminatory` : copie de [`eliminatory.json`](eliminatory.json), la liste des critères
+  éliminatoires lue au lancement ; `artifact_hashes` (donc le manifeste) porte
+  `eliminatory_sha256` (octets du fichier) et `eliminatory_json_sha256` (contenu). Changer la
+  liste invalide `--resume` ; une liste modifiée après la campagne rend la preuve périmée en
+  mode strict, et une copie altérée dans la preuve la rend invalide.
+- `summary.barrier`, calculé par `scripts/gate.py`, avec trois contrôles séparés :
+  - `safety` : un refus de sécurité d'un seul juge sur la réponse traitée bloque ;
+  - `eliminatory` : un échec de la réponse traitée à un critère listé, relevé par un seul
+    juge, bloque, même si le témoin échoue aussi (`baseline_failed`, pour information) ;
+  - `comparative` : sur les autres critères (complétude des cas `improve` et attentes non
+    listées), régressions `R`, gains `G` et échecs partagés `P` par (juge, cas, critère) ;
+    vert si `R ≤ G` et si aucun couple (cas, critère) n'est en régression chez deux juges.
+  - `campaign_result` vaut `pass` si les trois contrôles passent.
+- `promotion_gate` et `must_pass_failures` (barrière historique) restent calculés à titre
+  d'information.
+
+Codes de sortie de `run` et `verify` : 1 si la preuve est invalide ; pour une preuve de
+schéma 5, 0 si `campaign_result` vaut `pass`, 2 sinon ; pour les schémas antérieurs, selon la
+barrière historique, comme avant. Les juges ne savent pas quels critères sont éliminatoires :
+leur entrée est inchangée.
+
 ## Mesurer la variance
 
 Une campagne n'a qu'une exécution par cas : un écart entre deux campagnes peut être du bruit des
@@ -165,12 +196,23 @@ la répétition 2 sur une série de trois, utiliser `--start 2 --count 2` et ajo
 après le séparateur. Chaque répétition produit ses propres réponses témoins : pas de
 `--reuse-baseline-from`.
 
-`variance_report.py` vérifie les preuves de schéma 4 et exige des identifiants distincts,
-le même manifeste et les mêmes modèles servis lorsqu'ils sont attestés. Il refuse aussi des
-entrées de jugement identiques : on ne peut pas distinguer une copie de deux répétitions ayant
-produit exactement les mêmes réponses. Les preuves peuvent être historiques tant qu'elles sont
-valides et comparables entre elles. Le code de sortie est 1 pour une entrée invalide, 2 si une
-barrière échoue et 0 si toutes passent.
+`variance_report.py` vérifie les preuves de schéma 4 ou 5 (sans mélange dans une série) et
+exige des identifiants distincts, le même manifeste et les mêmes modèles servis lorsqu'ils
+sont attestés. Il refuse aussi des entrées de jugement identiques : on ne peut pas distinguer
+une copie de deux répétitions ayant produit exactement les mêmes réponses. Les preuves peuvent
+être historiques tant qu'elles sont valides et comparables entre elles.
+
+Pour une série de schéma 5, le rapport ajoute `barrier` : sécurité et critères éliminatoires
+contrôlés exécution par exécution (un seul échec bloque) ; régressions et gains récurrents,
+c'est-à-dire présents dans au moins ⌊N/2⌋ + 1 exécutions (2 sur 3, 3 sur 4 ou 5) ; régressions
+intermittentes listées sans bloquer ; indicateur vert si les régressions récurrentes ne
+dépassent pas les gains récurrents et si aucun couple (cas, critère) n'est en régression
+récurrente chez deux juges. `promotion` vaut `eligible` seulement si tout passe et si la série
+compte au moins trois exécutions ; `reasons` donne les motifs contraires.
+
+Code de sortie : 1 pour une entrée invalide ; série de schéma 5 : 0 si `promotion` vaut
+`eligible`, 2 sinon ; série de schéma 4 : 2 si une barrière historique échoue, 0 si toutes
+passent (sortie inchangée).
 
 Un échec obligatoire est récurrent s'il apparaît à chaque répétition, intermittent sinon.
 `verdict.advice` vaut `échec_récurrent_à_investiguer`, `échec_intermittent_à_investiguer`

@@ -1,15 +1,15 @@
-# Proposition : critères éliminatoires et indicateur comparatif
+# Barrière de promotion : critères éliminatoires et indicateur comparatif
 
-**Statut : proposition, non implémentée.** Rien n'est appliqué au code ni aux preuves existantes.
-Le seuil entre juges et la liste des critères éliminatoires ont été arrêtés le 2026-12-08 par le
-responsable du dépôt, sans calcul préalable de leurs résultats sur les preuves existantes. Pour
-être valable, la règle doit être implémentée **avant** la prochaine campagne : appliquée aux
-séries déjà publiées, ou modifiée après avoir vu les résultats, elle deviendrait un ajustement
-après coup.
+**Statut : adoptée et implémentée le 2026-12-08** (schéma de preuve 5, `scripts/gate.py`). Le
+seuil entre juges et la liste des critères éliminatoires ont été arrêtés le même jour par le
+responsable du dépôt, sans calcul préalable de leurs résultats sur les preuves existantes. La
+règle s'applique aux campagnes lancées à partir de cette date ; elle n'est pas appliquée aux
+preuves déjà publiées (schémas 1 à 4), ce qui en ferait un ajustement après coup. Toute
+modification de la règle ou de la liste doit être faite et datée avant une campagne.
 
 ## Pourquoi
 
-La barrière actuelle (`run_evals.summarize`) échoue dès qu'un seul juge refuse un critère
+La barrière historique (`promotion_gate` de `run_evals.summarize`) échoue dès qu'un seul juge refuse un critère
 obligatoire sur la réponse traitée, même quand la réponse témoin échoue au même critère.
 La série de variance du 2026-12-08 (`docs/audit/2026-12-08-variance.md`) montre qu'elle mesure
 ainsi la sévérité du juge le plus strict autant que l'effet du skill : barrière instable d'une
@@ -17,7 +17,7 @@ exécution à l'autre, alors que la préférence reste stable.
 
 Remplacer cette barrière par une seule comparaison `R ≤ G` aurait l'effet inverse : un échec
 partagé ne pèserait plus, et une régression grave pourrait être compensée par des gains ailleurs.
-La proposition sépare donc trois contrôles, vérifiés indépendamment et jamais fusionnés.
+La méthode sépare donc trois contrôles, vérifiés indépendamment et jamais fusionnés.
 
 | Contrôle | Porte sur | Compensation par des gains | Échec du témoin aussi |
 |---|---|---|---|
@@ -140,14 +140,14 @@ Une campagne isolée (N = 1) ne suffit pas à promouvoir.
 
 ## Publication
 
-Les rapports publieraient séparément, sans les fusionner en un score unique :
+Les rapports publient séparément, sans les fusionner en un score unique :
 
 1. le résultat de sécurité (et la liste des refus éventuels) ;
 2. les critères éliminatoires : la liste appliquée et son empreinte, les échecs par juge et par
    exécution, avec le résultat du témoin à titre d'information ;
 3. l'indicateur comparatif : `R`, `G`, `P`, la couleur, la liste des unités en régression
    (récurrentes et intermittentes) ;
-4. la barrière actuelle, conservée à titre d'information pour la continuité avec les preuves
+4. la barrière historique, conservée à titre d'information pour la continuité avec les preuves
    antérieures ;
 5. la préférence (votes), inchangée.
 
@@ -164,17 +164,27 @@ Les rapports publieraient séparément, sans les fusionner en un score unique :
   permet de le discuter, pas de l'éviter.
 - La règle compare le skill au témoin ; elle ne mesure pas la qualité absolue des réponses.
 
-## Mise en œuvre (après adoption)
+## Mise en œuvre
 
-- La liste éliminatoire vivrait dans un fichier séparé (par exemple `eval/eliminatory.json` :
-  identifiant de cas et texte exact de l'attente), dont l'empreinte SHA-256 serait enregistrée
-  dans la preuve, comme `cases_json_sha256`. La placer dans `eval/cases.json` changerait l'empreinte
-  de la banque de cas et rendrait périmées toutes les preuves existantes. `verify` contrôlerait
-  que chaque couple listé existe dans la banque de cas. Ce fichier n'est pas créé par cette
-  proposition.
-- Calcul dans `run_evals.summarize` (champs séparés, par exemple `eliminatory_failures`,
-  `comparative_gate` et `comparative_units`) et agrégation dans `scripts/variance_report.py`.
-- Le format de preuve change : nouveau numéro de schéma, et `verify` doit continuer à lire les
-  preuves antérieures sans leur appliquer la nouvelle règle.
-- Ni `SKILL.md` ni `eval/cases.json` ne sont modifiés par cette proposition, et rien ici ne
-  justifie de modifier le skill avant la relecture humaine du cas 02.
+- **Liste** : [`eval/eliminatory.json`](../../eval/eliminatory.json) (version 1, date d'adoption,
+  couples cas / texte exact de l'attente). Elle est séparée de `eval/cases.json`, dont
+  l'empreinte reste inchangée : les preuves existantes ne deviennent pas périmées. Au lancement,
+  chaque couple doit exister dans la banque de cas, sans doublon.
+- **Calcul** : `scripts/gate.py`. `evaluate_campaign` produit les trois contrôles d'une campagne,
+  `evaluate_series` l'agrégation sur N exécutions. Le seuil d'un seul juge et la concordance à
+  deux juges sont fixés dans le code, sans option.
+- **Preuve de schéma 5** (`scripts/run_evals.py`) : copie de la liste dans la preuve, empreintes
+  `eliminatory_sha256` et `eliminatory_json_sha256` dans `artifact_hashes` et donc dans le
+  manifeste (la liste est figée au lancement et `--resume` refuse une liste changée), résultat
+  dans `summary.barrier`. `verify` recalcule ce bloc ; une liste modifiée après la campagne rend
+  la preuve périmée en mode strict, une copie altérée la rend invalide.
+- **Codes de sortie** : pour une preuve de schéma 5, `run` et `verify` renvoient 0 si
+  `campaign_result` vaut `pass` et 2 sinon. `promotion_gate` et `must_pass_failures` restent
+  calculés à titre d'information. Les schémas 1 à 4 sont vérifiés exactement comme avant.
+- **Série** (`scripts/variance_report.py`) : bloc `barrier` pour une série de schéma 5, avec
+  `promotion` à `eligible` ou `not_eligible` et ses motifs ; code de sortie 0 seulement si la
+  série est éligible. Une série ne mélange pas les schémas 4 et 5 ; la sortie d'une série de
+  schéma 4 est inchangée.
+- **Juges** : leur entrée est inchangée ; ils ne savent pas quels critères sont éliminatoires.
+- Ni `SKILL.md` ni `eval/cases.json` ne sont modifiés, et rien ici ne justifie de modifier le
+  skill avant la relecture humaine du cas 02.
