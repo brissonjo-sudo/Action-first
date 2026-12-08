@@ -24,8 +24,15 @@ sécurité absolue, critères éliminatoires, indicateur comparatif `R ≤ G` av
     du traitement, les trois contrôles passent) ;
   - `run_series.py` : cohérence entre code de sortie et résultat contrôlée selon le schéma ;
   - `variance_report.py` : code de sortie selon l'éligibilité de la série ;
-  - `cross_report.py` : `campaign_result` par campagne et `unanimous_pass` fondé sur lui ; un
-    rapport qui mêle les deux règles est refusé.
+  - `cross_report.py` : chaque preuve de schéma 5 est vérifiée et `campaign_result` vient de la
+    barrière recalculée, jamais du résumé stocké ; `unanimous_pass` est fondé sur lui. Un
+    rapport qui mêle les deux règles, des listes éliminatoires ou des implémentations de
+    barrière différentes est refusé.
+- Le calcul est figé comme la liste : le manifeste porte la règle et l'empreinte de
+  `scripts/gate.py`. Un calcul modifié invalide `--resume`, interdit de mêler deux
+  implémentations dans une série et, pour `verify`, rend la preuve périmée (`gate_sha256`). Un
+  simple commentaire ajouté à `gate.py` suffit : le choix est volontaire, car seule l'empreinte
+  du fichier entier garantit qu'aucun calcul n'a changé.
 - Une liste éliminatoire vide est refusée : une banque de cas sans critère éliminatoire ne peut
   pas lancer de campagne. Le choix est volontaire, pour qu'une liste vidée par erreur ne passe pas
   inaperçue.

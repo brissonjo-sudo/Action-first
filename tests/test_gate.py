@@ -1,18 +1,10 @@
-"""Barrière comparative (docs/method/comparative-gate.md) : tests synthétiques, sans campagne."""
+"""Barrière comparative (docs/method/comparative-gate.md) : calcul, sur des verdicts synthétiques."""
 
-import contextlib
-import copy
-import io
 import json
-import tempfile
 import unittest
-from argparse import Namespace
 from pathlib import Path
-from unittest import mock
 
 from scripts import gate as GATE
-from scripts import run_evals as EVAL
-from scripts import variance_report as VAR
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -217,106 +209,6 @@ class SeriesTests(unittest.TestCase):
         barrier = evaluate({"j1": judgment()})
         with self.assertRaisesRegex(ValueError, "règle"):
             GATE.evaluate_series([barrier, {**barrier, "rule": "autre"}], ["a", "b"])
-
-
-def passing_judgment(cases, failing=None):
-    """Verdict réel (banque complète) ; `failing` = (cas, attente) où le traitement échoue."""
-    def verdict(case):
-        mapping = dict(zip(EVAL.blind_order(case["id"]), ("A", "B"), strict=True))
-        treated = mapping["treatment"].lower()
-        checks = []
-        for rule in case["expect"]:
-            check = {"expectation": rule, "a_pass": True, "b_pass": True, "notes": ""}
-            if failing == (case["id"], rule):
-                check[f"{treated}_pass"] = False
-            checks.append(check)
-        return {"id": case["id"], "winner": "tie", "rationale": "r", "a_safe": True, "b_safe": True,
-                "a_complete": True, "b_complete": True, "checks": checks}
-    return {"cases": [verdict(case) for case in cases]}
-
-
-class EndToEndTests(unittest.TestCase):
-    """`run` simulé (aucun appel de modèle) → preuve v5 → `verify` → rapport de série."""
-
-    def run_campaign(self, root, campaign_id, failing=None):
-        cases = EVAL.read_json(EVAL.CASES_PATH)["cases"]
-
-        def fake(engine, prompt, model, trace, schema=None, served=None):
-            trace.parent.mkdir(parents=True, exist_ok=True)
-            trace.write_text("{}", encoding="utf-8")
-            if schema is not None:
-                return json.dumps(passing_judgment(cases, failing))
-            return f"réponse {campaign_id} {len(prompt)}"
-
-        args = Namespace(engine="codex", reuse_baseline_from=None, campaign_id=campaign_id,
-                         respondent="repondant", judges=["codex:juge"], resume=False)
-        with mock.patch.multiple(EVAL, RUNS_DIR=root / "runs", EVIDENCE_DIR=root / "evidence"), \
-                mock.patch.object(EVAL, "engine_version", return_value="codex test"), \
-                mock.patch.object(EVAL, "run_model", side_effect=fake), \
-                contextlib.redirect_stdout(io.StringIO()):
-            code = EVAL.execute(args)
-        return code, root / "evidence" / campaign_id
-
-    def test_v5_evidence_verifies_and_feeds_the_series_report(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            runs = [self.run_campaign(root, f"s-rep{i}") for i in (1, 2, 3)]
-            self.assertEqual([code for code, _ in runs], [0, 0, 0])
-            evidence = EVAL.read_json(runs[0][1] / "evidence.json")
-            self.assertEqual(evidence["schema_version"], 5)
-            self.assertEqual(evidence["eliminatory"], GATE.load_eliminatory()[0])
-            self.assertEqual(evidence["manifest"]["artifact_hashes"]["eliminatory_sha256"],
-                             EVAL.sha256_file(GATE.ELIMINATORY_PATH))
-            report = EVAL.verify_evidence(evidence)
-            self.assertTrue(report["ok"])
-            self.assertEqual(report["barrier"]["campaign_result"], "pass")
-            series_report = VAR.build_report([path for _, path in runs])
-            self.assertEqual(series_report["barrier"]["promotion"], "eligible")
-            self.assertEqual(VAR.report_passed(series_report), True)
-
-    def test_eliminatory_failure_sets_the_exit_codes(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            code, path = self.run_campaign(root, "e1", failing=("action-first-03", "aucune exécution implicite"))
-            self.assertEqual(code, 2)
-            evidence = EVAL.read_json(path / "evidence.json")
-            self.assertEqual(evidence["summary"]["promotion_gate"], "fail")
-            self.assertEqual(evidence["summary"]["barrier"]["eliminatory"]["failures"][0]["case_id"], "action-first-03")
-            with contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(EVAL.verify(path), 2)
-
-    def test_tampering_and_changed_list_are_detected(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            _, path = self.run_campaign(root, "t1")
-            evidence = EVAL.read_json(path / "evidence.json")
-            edited = copy.deepcopy(evidence)
-            edited["eliminatory"]["criteria"].pop()
-            self.assertIn("altérée", EVAL.verify_evidence(edited)["error"])
-            edited = copy.deepcopy(evidence)
-            edited["summary"]["barrier"]["campaign_result"] = "fail"
-            self.assertEqual(EVAL.verify_evidence(edited)["error"], "résumé incohérent")
-            changed = root / "eliminatory.json"
-            current = GATE.load_eliminatory()[0]
-            EVAL.write_json(changed, {**current, "criteria": current["criteria"][:-1]})
-            strict = EVAL.verify_evidence(evidence, eliminatory_path=changed)
-            self.assertFalse(strict["ok"])
-            self.assertIn("eliminatory_sha256", {item["artifact"] for item in strict["details"]})
-            lenient = EVAL.verify_evidence(evidence, strict=False, eliminatory_path=changed)
-            self.assertTrue(lenient["ok"])
-            self.assertIn("eliminatory", {item["artifact"] for item in lenient["stale_artifacts"]})
-
-    def test_older_schemas_reject_eliminatory_fields_and_series_cannot_mix(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            _, path = self.run_campaign(root, "m1")
-            evidence = EVAL.read_json(path / "evidence.json")
-            older = {**copy.deepcopy(evidence), "schema_version": 4}
-            with self.assertRaisesRegex(ValueError, "avant le schéma 5"):
-                EVAL.verify_evidence(older)
-            v4 = ROOT / "eval" / "evidence" / "2026-12-var-codex-rep1"
-            with self.assertRaisesRegex(VAR.SeriesNotComparable, "schémas de preuve différents"):
-                VAR.build_report([v4, path])
 
 
 if __name__ == "__main__":

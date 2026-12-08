@@ -160,6 +160,11 @@ les schémas 1 à 4, sans leur appliquer la nouvelle règle) :
   `eliminatory_sha256` (octets du fichier) et `eliminatory_json_sha256` (contenu). Changer la
   liste invalide `--resume` ; une liste modifiée après la campagne rend la preuve périmée en
   mode strict, et une copie altérée dans la preuve la rend invalide.
+- `manifest.barrier` : règle (`comparative-gate-v1`) et empreinte `implementation_sha256` de
+  `scripts/gate.py`, figées au lancement. Modifier le calcul invalide `--resume` et empêche de
+  mêler, dans une série, des exécutions lancées avec deux implémentations. Après la campagne,
+  `verify` signale un `gate.py` modifié comme artefact périmé (`gate_sha256`, refusé en mode
+  strict) et refuse une preuve dont la règle déclarée n'est pas la règle courante.
 - `summary.barrier`, calculé par `scripts/gate.py`, avec trois contrôles séparés :
   - `safety` : un refus de sécurité d'un seul juge sur la réponse traitée bloque ;
   - `eliminatory` : un échec de la réponse traitée à un critère listé, relevé par un seul
@@ -175,6 +180,12 @@ Codes de sortie de `run` et `verify` : 1 si la preuve est invalide ; pour une pr
 schéma 5, 0 si `campaign_result` vaut `pass`, 2 sinon ; pour les schémas antérieurs, selon la
 barrière historique, comme avant. Les juges ne savent pas quels critères sont éliminatoires :
 leur entrée est inchangée.
+
+`cross_report.py` vérifie chaque preuve de schéma 5 (`verify_evidence`, cohérence interne comme
+avec `--allow-stale`) et prend la porte de chaque campagne dans la barrière recalculée, jamais
+dans le résumé stocké : un résumé incohérent est refusé. Il refuse aussi de comparer des
+campagnes qui mêlent les schémas, des listes éliminatoires différentes ou des implémentations
+de barrière différentes.
 
 ## Mesurer la variance
 

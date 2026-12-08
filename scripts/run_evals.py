@@ -24,6 +24,8 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 CASES_PATH = ROOT / "eval" / "cases.json"
 ELIMINATORY_PATH = gate.ELIMINATORY_PATH
+# Implémentation de la barrière : son empreinte entre dans le manifeste (schéma 5).
+GATE_PATH = Path(gate.__file__).resolve()
 EVIDENCE_SCHEMA = 5
 SKILL_PATH = ROOT / "skills" / "action-first" / "SKILL.md"
 SCHEMA_PATH = ROOT / "eval" / "judge.schema.json"
@@ -623,6 +625,15 @@ def campaign_manifest(
     }
 
 
+def barrier_manifest(gate_path: Path | None = None) -> dict[str, str]:
+    return {"rule": gate.RULE, "implementation_sha256": sha256_file(gate_path or GATE_PATH)}
+
+
+def is_sha256(value: Any) -> bool:
+    return (isinstance(value, str) and len(value) == 64
+            and all(character in "0123456789abcdef" for character in value))
+
+
 def prepare_campaign(run_dir: Path, manifest: dict[str, Any], resume: bool) -> None:
     manifest_path = run_dir / "manifest.json"
     if run_dir.exists() and any(run_dir.iterdir()):
@@ -763,6 +774,9 @@ def execute(args: argparse.Namespace) -> int:
         {"source": reused_baseline_from, "sha256": json_digest(reused_baselines)}
         if reused_baselines else None
     )
+    # Règle et calcul de la barrière figés au lancement (schéma 5) : une reprise ou une
+    # série avec une autre implémentation de gate.py a un manifeste différent.
+    manifest["barrier"] = barrier_manifest()
     prepare_campaign(run_dir, manifest, args.resume)
     responses: dict[str, dict[str, str]] = {}
     blinded: dict[str, dict[str, str]] = {}
@@ -850,10 +864,12 @@ def stale_artifacts(
     skill_path: Path = SKILL_PATH,
     cases_path: Path = CASES_PATH,
     eliminatory_path: Path = ELIMINATORY_PATH,
+    gate_path: Path | None = None,
 ) -> list[dict[str, Any]]:
     """Compare les artefacts déclarés par la preuve à ceux du dépôt courant.
 
-    La liste éliminatoire n'est lue que pour une preuve qui en déclare une (schéma 5).
+    La liste éliminatoire et l'implémentation de la barrière ne sont lues que pour une
+    preuve qui en déclare (schéma 5).
     """
     hashes = evidence["artifact_hashes"]
     current = {
@@ -872,7 +888,27 @@ def stale_artifacts(
     if "eliminatory_sha256" in hashes and evidence.get("eliminatory") != read_json(eliminatory_path):
         stale.append({"artifact": "eliminatory", "declared": "liste éliminatoire de la preuve",
                       "current": "liste éliminatoire courante"})
+    declared_barrier = (evidence.get("manifest") or {}).get("barrier")
+    if isinstance(declared_barrier, dict):
+        current_gate = sha256_file(gate_path or GATE_PATH)
+        if declared_barrier["implementation_sha256"] != current_gate:
+            stale.append({"artifact": "gate_sha256", "declared": declared_barrier["implementation_sha256"],
+                          "current": current_gate})
     return stale
+
+
+def check_barrier_manifest(evidence: dict[str, Any], version: int) -> str | None:
+    """Règle et empreinte de la barrière dans le manifeste ; message d'erreur ou None."""
+    manifest = evidence.get("manifest")
+    declared = manifest.get("barrier") if isinstance(manifest, dict) else None
+    if version < 5:
+        return None if declared is None else "règle de barrière inattendue avant le schéma 5"
+    if (not isinstance(declared, dict) or set(declared) != {"rule", "implementation_sha256"}
+            or not isinstance(declared["rule"], str) or not is_sha256(declared["implementation_sha256"])):
+        return "règle de barrière absente ou invalide dans le manifeste"
+    if declared["rule"] != gate.RULE:
+        return f"règle de barrière de la preuve ({declared['rule']}) différente de la règle courante ({gate.RULE})"
+    return None
 
 
 def check_v4_fields(evidence: dict[str, Any], judges: list[str]) -> None:
@@ -926,6 +962,7 @@ def verify_evidence(
     skill_path: Path = SKILL_PATH,
     cases_path: Path = CASES_PATH,
     eliminatory_path: Path = ELIMINATORY_PATH,
+    gate_path: Path | None = None,
 ) -> dict[str, Any]:
     """Vérifie une preuve chargée, sans appel de modèle ni sortie console."""
     version = evidence_schema(evidence)
@@ -945,11 +982,14 @@ def verify_evidence(
     eliminatory = evidence.get("eliminatory") if version >= 5 else None
     if version >= 5 and hashes["eliminatory_json_sha256"] != json_digest(eliminatory):
         return {"ok": False, "error": "liste éliminatoire de la preuve altérée (eliminatory_json_sha256)"}
+    barrier_error = check_barrier_manifest(evidence, version)
+    if barrier_error:
+        return {"ok": False, "error": barrier_error}
     declared_cases_digest = hashes.get("cases_json_sha256")
     if ((declared_cases_digest is None and (version >= 3 or (version == 2 and strict)))
             or (declared_cases_digest is not None and declared_cases_digest != json_digest(evidence.get("cases")))):
         return {"ok": False, "error": "banque de cas de la preuve altérée (cases_json_sha256)"}
-    stale = stale_artifacts(evidence, skill_path, cases_path, eliminatory_path)
+    stale = stale_artifacts(evidence, skill_path, cases_path, eliminatory_path, gate_path)
     if stale and strict:
         return {"ok": False, "error": "artefacts de la preuve périmés par rapport au dépôt", "details": stale}
     cases = evidence["cases"]

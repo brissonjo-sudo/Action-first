@@ -178,6 +178,13 @@ Les rapports publient séparément, sans les fusionner en un score unique :
   manifeste (la liste est figée au lancement et `--resume` refuse une liste changée), résultat
   dans `summary.barrier`. `verify` recalcule ce bloc ; une liste modifiée après la campagne rend
   la preuve périmée en mode strict, une copie altérée la rend invalide.
+- **Calcul figé** : le manifeste porte `barrier`, la règle (`comparative-gate-v1`) et l'empreinte
+  de `scripts/gate.py`. Un calcul modifié invalide `--resume` et empêche de mêler deux
+  implémentations dans une série ; pour `verify`, c'est un artefact périmé (`gate_sha256`), et une
+  règle déclarée différente de la règle courante rend la preuve invalide.
+- **Rapport croisé** (`scripts/cross_report.py`) : chaque preuve de schéma 5 est vérifiée et sa
+  porte vient de la barrière recalculée ; des listes éliminatoires ou des implémentations
+  différentes entre campagnes rendent le rapport non comparable.
 - **Codes de sortie** : pour une preuve de schéma 5, `run` et `verify` renvoient 0 si
   `campaign_result` vaut `pass` et 2 sinon. `promotion_gate` et `must_pass_failures` restent
   calculés à titre d'information. Les schémas 1 à 4 sont vérifiés exactement comme avant.

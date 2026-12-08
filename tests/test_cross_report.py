@@ -191,24 +191,11 @@ class CrossReportTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertTrue(report["unanimous_pass"])
 
-    def test_schema_5_uses_the_campaign_result(self) -> None:
-        # Barrière historique en échec, barrière comparative en succès : porte franchie.
-        for data, result in ((self.a, "pass"), (self.b, "pass")):
-            data["summary"]["barrier"] = {"campaign_result": result}
-        report = self.report(self.a, self.b)
-        self.assertEqual(report["campaigns"][1]["gate"], "fail")
-        self.assertEqual(report["campaigns"][1]["campaign_result"], "pass")
-        self.assertTrue(report["unanimous_pass"])
-        self.b["summary"]["barrier"] = {"campaign_result": "fail"}
-        self.b["summary"]["promotion_gate"] = "pass"
-        dirs = [write(self.base, "a2", self.a), write(self.base, "b2", self.b)]
-        self.assertFalse(CROSS.build_report(dirs)["unanimous_pass"])
-
-    def test_mixed_gate_rules_are_refused(self) -> None:
+    def test_schema_5_fields_outside_schema_5_are_refused(self) -> None:
+        # Un résultat de barrière non vérifiable n'est jamais repris tel quel.
         self.b["summary"]["barrier"] = {"campaign_result": "pass"}
-        with self.assertRaises(CROSS.CampaignsNotComparable) as raised:
+        with self.assertRaisesRegex(ValueError, "autre schéma"):
             self.report(self.a, self.b)
-        self.assertIn("mêlées", raised.exception.warnings[0])
 
     def test_non_comparable_skill_or_cases(self) -> None:
         other_skill = evidence("codex", "g", {"codex:g": judgment("B", "A")}, skill="z" * 64)

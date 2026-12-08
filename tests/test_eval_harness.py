@@ -645,6 +645,7 @@ class EvalHarnessTests(unittest.TestCase):
         old["schema_version"] = schema
         del old["eliminatory"]
         del old["summary"]["barrier"]
+        del old["manifest"]["barrier"]
         for hashes in (old["artifact_hashes"], old["manifest"]["artifact_hashes"]):
             del hashes["eliminatory_sha256"], hashes["eliminatory_json_sha256"]
 
