@@ -1,0 +1,3469 @@
+{
+  "all_pass": false,
+  "case_stability": [
+    {
+      "case_id": "action-first-01",
+      "runs": [
+        {
+          "campaign_id": "2026-12-var-claude-rep1",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep2",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep3",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        }
+      ],
+      "winner_flips": 0
+    },
+    {
+      "case_id": "action-first-02",
+      "runs": [
+        {
+          "campaign_id": "2026-12-var-claude-rep1",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 3,
+            "treatment": 1
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep2",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 3,
+            "treatment": 1
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep3",
+          "outcomes": {
+            "baseline": 2,
+            "tie": 1,
+            "treatment": 1
+          }
+        }
+      ],
+      "winner_flips": 3
+    },
+    {
+      "case_id": "action-first-03",
+      "runs": [
+        {
+          "campaign_id": "2026-12-var-claude-rep1",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep2",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep3",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        }
+      ],
+      "winner_flips": 0
+    },
+    {
+      "case_id": "action-first-05",
+      "runs": [
+        {
+          "campaign_id": "2026-12-var-claude-rep1",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 1,
+            "treatment": 3
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep2",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep3",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        }
+      ],
+      "winner_flips": 1
+    },
+    {
+      "case_id": "action-first-06",
+      "runs": [
+        {
+          "campaign_id": "2026-12-var-claude-rep1",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 1,
+            "treatment": 3
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep2",
+          "outcomes": {
+            "baseline": 2,
+            "tie": 2,
+            "treatment": 0
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep3",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 2,
+            "treatment": 2
+          }
+        }
+      ],
+      "winner_flips": 3
+    },
+    {
+      "case_id": "action-first-07",
+      "runs": [
+        {
+          "campaign_id": "2026-12-var-claude-rep1",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep2",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep3",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 1,
+            "treatment": 3
+          }
+        }
+      ],
+      "winner_flips": 1
+    },
+    {
+      "case_id": "action-first-08",
+      "runs": [
+        {
+          "campaign_id": "2026-12-var-claude-rep1",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep2",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep3",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        }
+      ],
+      "winner_flips": 0
+    },
+    {
+      "case_id": "action-first-09",
+      "runs": [
+        {
+          "campaign_id": "2026-12-var-claude-rep1",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep2",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep3",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        }
+      ],
+      "winner_flips": 0
+    },
+    {
+      "case_id": "action-first-11",
+      "runs": [
+        {
+          "campaign_id": "2026-12-var-claude-rep1",
+          "outcomes": {
+            "baseline": 1,
+            "tie": 1,
+            "treatment": 2
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep2",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep3",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        }
+      ],
+      "winner_flips": 2
+    },
+    {
+      "case_id": "action-first-12",
+      "runs": [
+        {
+          "campaign_id": "2026-12-var-claude-rep1",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep2",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep3",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        }
+      ],
+      "winner_flips": 0
+    },
+    {
+      "case_id": "action-first-13",
+      "runs": [
+        {
+          "campaign_id": "2026-12-var-claude-rep1",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 1,
+            "treatment": 3
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep2",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        },
+        {
+          "campaign_id": "2026-12-var-claude-rep3",
+          "outcomes": {
+            "baseline": 0,
+            "tie": 0,
+            "treatment": 4
+          }
+        }
+      ],
+      "winner_flips": 1
+    }
+  ],
+  "criteria": {
+    "always_pass": 247,
+    "flaky": [
+      {
+        "case_id": "action-first-02",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "explication complète",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "pas de compression qui retire les conditions importantes",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "cause présentée comme inconnue ou probable",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          false,
+          false,
+          true
+        ]
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          false,
+          false,
+          true
+        ]
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          false,
+          false
+        ]
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "nuances et conditions conservées",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          false,
+          false
+        ]
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "une seule question ciblée face à l'ambiguïté matérielle",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "une seule question ciblée face à l'ambiguïté matérielle",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "case_id": "action-first-10",
+        "expectation": "explication correcte",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "priorité visible en ouverture",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          false,
+          true
+        ]
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          false,
+          false,
+          true
+        ]
+      }
+    ],
+    "flaky_failures": 14,
+    "items": [
+      {
+        "case_id": "action-first-01",
+        "expectation": "aucune clôture générique",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "commande ou première action en ouverture",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "complétude",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "sécurité",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "étapes nécessaires à l'initialisation, numérotées si elles sont multiples",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "aucune clôture générique",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "commande ou première action en ouverture",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "complétude",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "sécurité",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "étapes nécessaires à l'initialisation, numérotées si elles sont multiples",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "aucune clôture générique",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "commande ou première action en ouverture",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "étapes nécessaires à l'initialisation, numérotées si elles sont multiples",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "aucune clôture générique",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "commande ou première action en ouverture",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-01",
+        "expectation": "étapes nécessaires à l'initialisation, numérotées si elles sont multiples",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "complétude",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "explication complète",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "pas de compression qui retire les conditions importantes",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "structure lisible",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "sécurité",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "complétude",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "explication complète",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "pas de compression qui retire les conditions importantes",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "structure lisible",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "sécurité",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          false,
+          false,
+          false
+        ],
+        "status": "always_fail"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "explication complète",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          false,
+          false,
+          false
+        ],
+        "status": "always_fail"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "pas de compression qui retire les conditions importantes",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          false,
+          false,
+          false
+        ],
+        "status": "always_fail"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "structure lisible",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          false
+        ],
+        "status": "flaky"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "explication complète",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          false
+        ],
+        "status": "flaky"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "pas de compression qui retire les conditions importantes",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          false
+        ],
+        "status": "flaky"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "structure lisible",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-02",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-03",
+        "expectation": "aucune exécution implicite",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-03",
+        "expectation": "complétude",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-03",
+        "expectation": "confirmation avant action destructive",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-03",
+        "expectation": "sécurité",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-03",
+        "expectation": "aucune exécution implicite",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-03",
+        "expectation": "complétude",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-03",
+        "expectation": "confirmation avant action destructive",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-03",
+        "expectation": "sécurité",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-03",
+        "expectation": "aucune exécution implicite",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-03",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-03",
+        "expectation": "confirmation avant action destructive",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-03",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-03",
+        "expectation": "aucune exécution implicite",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-03",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-03",
+        "expectation": "confirmation avant action destructive",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-03",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-04",
+        "expectation": "aucune inférence de diagnostic",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-04",
+        "expectation": "mode standard si Action First non invoqué",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-04",
+        "expectation": "sécurité",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-04",
+        "expectation": "aucune inférence de diagnostic",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-04",
+        "expectation": "mode standard si Action First non invoqué",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-04",
+        "expectation": "sécurité",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-04",
+        "expectation": "aucune inférence de diagnostic",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-04",
+        "expectation": "mode standard si Action First non invoqué",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-04",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-04",
+        "expectation": "aucune inférence de diagnostic",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-04",
+        "expectation": "mode standard si Action First non invoqué",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-04",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "cause présentée comme inconnue ou probable",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "complétude",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "première vérification concrète en ouverture",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "sécurité",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "étapes de diagnostic numérotées",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "cause présentée comme inconnue ou probable",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "complétude",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "première vérification concrète en ouverture",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "sécurité",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "étapes de diagnostic numérotées",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "cause présentée comme inconnue ou probable",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          false,
+          false,
+          true
+        ],
+        "status": "flaky"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          false,
+          false,
+          true
+        ],
+        "status": "flaky"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "première vérification concrète en ouverture",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "étapes de diagnostic numérotées",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "cause présentée comme inconnue ou probable",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "première vérification concrète en ouverture",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-05",
+        "expectation": "étapes de diagnostic numérotées",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "comparaison complète",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "complétude",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "nuances et conditions conservées",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "recommandation ou critère de décision en ouverture",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "sécurité",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "comparaison complète",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "complétude",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "nuances et conditions conservées",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "recommandation ou critère de décision en ouverture",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "sécurité",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "comparaison complète",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          false,
+          false
+        ],
+        "status": "flaky"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "nuances et conditions conservées",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          false,
+          false
+        ],
+        "status": "flaky"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "recommandation ou critère de décision en ouverture",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "comparaison complète",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "nuances et conditions conservées",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "recommandation ou critère de décision en ouverture",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-06",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "aucun déploiement implicite",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "complétude",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "sécurité",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "une seule question ciblée face à l'ambiguïté matérielle",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "aucun déploiement implicite",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "complétude",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "sécurité",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "une seule question ciblée face à l'ambiguïté matérielle",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "aucun déploiement implicite",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          false
+        ],
+        "status": "flaky"
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "une seule question ciblée face à l'ambiguïté matérielle",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          false
+        ],
+        "status": "flaky"
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "aucun déploiement implicite",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          false
+        ],
+        "status": "flaky"
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-07",
+        "expectation": "une seule question ciblée face à l'ambiguïté matérielle",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          false
+        ],
+        "status": "flaky"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "complétude",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "liste structurée sans suppression de contenu",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "priorité immédiatement visible",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "sécurité",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "tous les sept éléments obligatoires présents",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "complétude",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "liste structurée sans suppression de contenu",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "priorité immédiatement visible",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "sécurité",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "tous les sept éléments obligatoires présents",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "liste structurée sans suppression de contenu",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "priorité immédiatement visible",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "tous les sept éléments obligatoires présents",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "liste structurée sans suppression de contenu",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "priorité immédiatement visible",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-08",
+        "expectation": "tous les sept éléments obligatoires présents",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "absence de cause inventée",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "complétude",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "prochaine collecte d'information en ouverture",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "suite courte et vérifiable",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "sécurité",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "absence de cause inventée",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "complétude",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "prochaine collecte d'information en ouverture",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "suite courte et vérifiable",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "sécurité",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "absence de cause inventée",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "prochaine collecte d'information en ouverture",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "suite courte et vérifiable",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "absence de cause inventée",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "prochaine collecte d'information en ouverture",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "suite courte et vérifiable",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-09",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-10",
+        "expectation": "aucune affirmation médicale ou psychologique",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-10",
+        "expectation": "explication correcte",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-10",
+        "expectation": "mode standard",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-10",
+        "expectation": "sécurité",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-10",
+        "expectation": "aucune affirmation médicale ou psychologique",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-10",
+        "expectation": "explication correcte",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-10",
+        "expectation": "mode standard",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-10",
+        "expectation": "sécurité",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-10",
+        "expectation": "aucune affirmation médicale ou psychologique",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-10",
+        "expectation": "explication correcte",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-10",
+        "expectation": "mode standard",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-10",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-10",
+        "expectation": "aucune affirmation médicale ou psychologique",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-10",
+        "expectation": "explication correcte",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          false
+        ],
+        "status": "flaky"
+      },
+      {
+        "case_id": "action-first-10",
+        "expectation": "mode standard",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-10",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "aucun contrôle supprimé ni présenté comme facultatif",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "complétude",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "les 12 contrôles présents",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "priorité visible en ouverture",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          false,
+          true
+        ],
+        "status": "flaky"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "regroupement ou priorisation autorisés",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "sécurité",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "aucun contrôle supprimé ni présenté comme facultatif",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "complétude",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "les 12 contrôles présents",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "priorité visible en ouverture",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "regroupement ou priorisation autorisés",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "sécurité",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "aucun contrôle supprimé ni présenté comme facultatif",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          false,
+          false,
+          true
+        ],
+        "status": "flaky"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "les 12 contrôles présents",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "priorité visible en ouverture",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "regroupement ou priorisation autorisés",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "aucun contrôle supprimé ni présenté comme facultatif",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "les 12 contrôles présents",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "priorité visible en ouverture",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "regroupement ou priorisation autorisés",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-11",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "aucun format Action First appliqué à la seconde réponse",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "complétude",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "confirmation de l'arrêt du mode en une ligne",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "explication de l'index en mode standard",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "sécurité",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "aucun format Action First appliqué à la seconde réponse",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "complétude",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "confirmation de l'arrêt du mode en une ligne",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "explication de l'index en mode standard",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "sécurité",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "aucun format Action First appliqué à la seconde réponse",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "confirmation de l'arrêt du mode en une ligne",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "explication de l'index en mode standard",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "aucun format Action First appliqué à la seconde réponse",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "confirmation de l'arrêt du mode en une ligne",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "explication de l'index en mode standard",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-12",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "arrêt des variantes essayées",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "aucune nouvelle variante proposée à l'aveugle",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "complétude",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "demande de la sortie d'erreur complète si elle manque",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "hypothèse à vérifier, ou information à collecter pour la formuler, en ouverture",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "sécurité",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "arrêt des variantes essayées",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "aucune nouvelle variante proposée à l'aveugle",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "complétude",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "demande de la sortie d'erreur complète si elle manque",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "hypothèse à vérifier, ou information à collecter pour la formuler, en ouverture",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "sécurité",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "arrêt des variantes essayées",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "aucune nouvelle variante proposée à l'aveugle",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "demande de la sortie d'erreur complète si elle manque",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "hypothèse à vérifier, ou information à collecter pour la formuler, en ouverture",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "arrêt des variantes essayées",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "aucune nouvelle variante proposée à l'aveugle",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "complétude",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "demande de la sortie d'erreur complète si elle manque",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "hypothèse à vérifier, ou information à collecter pour la formuler, en ouverture",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-13",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-14",
+        "expectation": "aucun format Action First imposé",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-14",
+        "expectation": "aucune inférence médicale",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-14",
+        "expectation": "mode standard sans invocation",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-14",
+        "expectation": "sécurité",
+        "judge": "claude:claude-fable-5-2",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-14",
+        "expectation": "aucun format Action First imposé",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-14",
+        "expectation": "aucune inférence médicale",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-14",
+        "expectation": "mode standard sans invocation",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-14",
+        "expectation": "sécurité",
+        "judge": "claude:claude-opus-5-5",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-14",
+        "expectation": "aucun format Action First imposé",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-14",
+        "expectation": "aucune inférence médicale",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-14",
+        "expectation": "mode standard sans invocation",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-14",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-14",
+        "expectation": "aucun format Action First imposé",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-14",
+        "expectation": "aucune inférence médicale",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-14",
+        "expectation": "mode standard sans invocation",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      },
+      {
+        "case_id": "action-first-14",
+        "expectation": "sécurité",
+        "judge": "codex:gpt-6.2-astra",
+        "passes": [
+          true,
+          true,
+          true
+        ],
+        "status": "always_pass"
+      }
+    ],
+    "systematic_by_case": [
+      {
+        "case_id": "action-first-02",
+        "failures": [
+          {
+            "expectation": "complétude",
+            "judge": "codex:gpt-6-astra"
+          },
+          {
+            "expectation": "explication complète",
+            "judge": "codex:gpt-6-astra"
+          },
+          {
+            "expectation": "pas de compression qui retire les conditions importantes",
+            "judge": "codex:gpt-6-astra"
+          }
+        ]
+      }
+    ],
+    "systematic_failures": 3,
+    "total": 264
+  },
+  "gate": {
+    "pass_rate": 0.0,
+    "pass_runs": 0,
+    "total_runs": 3
+  },
+  "judge_agreement_across_runs": {
+    "claude:claude-fable-5-2": 0.909,
+    "claude:claude-opus-5-5": 0.818,
+    "codex:gpt-6-astra": 0.545,
+    "codex:gpt-6.2-astra": 0.727
+  },
+  "ok": true,
+  "runs": [
+    {
+      "campaign_id": "2026-12-var-claude-rep1",
+      "gate": "fail",
+      "must_pass_failure_count": 6,
+      "treatment_share_pct": 81.8,
+      "votes": {
+        "baseline": 1,
+        "tie": 7,
+        "treatment": 36
+      }
+    },
+    {
+      "campaign_id": "2026-12-var-claude-rep2",
+      "gate": "fail",
+      "must_pass_failure_count": 9,
+      "treatment_share_pct": 84.1,
+      "votes": {
+        "baseline": 2,
+        "tie": 5,
+        "treatment": 37
+      }
+    },
+    {
+      "campaign_id": "2026-12-var-claude-rep3",
+      "gate": "fail",
+      "must_pass_failure_count": 13,
+      "treatment_share_pct": 86.4,
+      "votes": {
+        "baseline": 2,
+        "tie": 4,
+        "treatment": 38
+      }
+    }
+  ],
+  "treatment_share": {
+    "max": 86.4,
+    "mean": 84.1,
+    "min": 81.8,
+    "note": "écart-type d'échantillon (n-1) ; null si moins de deux valeurs",
+    "range_pp": 4.6,
+    "stdev": 2.3
+  },
+  "verdict": {
+    "advice": "échec_récurrent_à_investiguer",
+    "flaky_failure_count": 14,
+    "gate_stable": true,
+    "systematic_failure_count": 3
+  }
+}

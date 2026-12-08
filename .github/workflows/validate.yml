@@ -39,3 +39,10 @@ jobs:
           echo "$out"
           echo "$out" | python -c 'import json,sys; r=json.load(sys.stdin); sys.exit(0 if r["ok"] and r["promotion_gate"]=="fail" else 1)'
       - run: python scripts/cross_report.py eval/evidence/2026-12-cross-claude eval/evidence/2026-12-cross-codex --json-only > /dev/null || [ $? -eq 2 ]
+      - name: Séries de variance (rapports versionnés à jour, barrière fail tolérée)
+        run: |
+          for s in claude codex; do
+            out=$(mktemp)
+            python scripts/variance_report.py eval/evidence/2026-12-var-$s-rep1 eval/evidence/2026-12-var-$s-rep2 eval/evidence/2026-12-var-$s-rep3 --json-only > "$out" || [ $? -eq 2 ]
+            diff "$out" eval/evidence/2026-12-var-$s-report.json
+          done
