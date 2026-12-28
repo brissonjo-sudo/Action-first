@@ -32,7 +32,7 @@ The mode stays active for the session until you say `stop action first` or
 ## Validation status
 
 Action First's effectiveness is **not validated**. Automated judges mostly prefer the answers
-written with the skill, but version 0.1.3 fails the quality gate with a Claude respondent,
+written with the skill, but the skill evaluated in 0.1.3, unchanged in 0.1.4, fails the quality gate with a Claude respondent,
 including one unfavourable safety verdict. No test with users has been run. Details (in French):
 [cross-vendor campaigns](docs/audit/2026-12-07-cross-vendor.md) and
 [variance measurement](docs/audit/2026-12-08-variance.md).
