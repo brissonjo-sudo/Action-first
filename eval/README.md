@@ -18,10 +18,12 @@ python scripts/run_evals.py run
 ```
 
 Après une interruption, reprendre une campagne avec
-`--campaign-id <id> --resume`. Les réponses et les verdicts déjà rendus sont relus. Un juge
-n'est jamais rappelé pour une campagne dont la preuve est écrite, ni remplacé si son verdict
-portait sur d'autres réponses : il faut alors un nouvel identifiant. Ce verrou évite de rejouer
-les juges par la commande ; il n'empêche pas de modifier les fichiers à la main. Le manifeste doit correspondre au skill, à la banque
+`--campaign-id <id> --resume`. Les réponses et les verdicts déjà rendus sont relus. Un verdict
+portant sur d'autres réponses fait refuser la reprise : il faut un nouvel identifiant. Une
+campagne dont la preuve est écrite est close : la reprise la vérifie et rend son résultat, sans
+appel ni écriture. Un fichier `eval/runs/<id>.lock` interdit deux exécutions simultanées ; après
+un arrêt brutal, le supprimer. Ces verrous portent sur la commande, pas sur des fichiers
+modifiés à la main. Le manifeste doit correspondre au skill, à la banque
 de cas, aux prompts, aux modèles et à la version et configuration du lanceur.
 Une trace absente ou vide est rejouée. Une campagne ancienne sans manifeste doit
 repartir sous un nouvel identifiant.

@@ -634,6 +634,7 @@ class EvalHarnessTests(unittest.TestCase):
             self.assertEqual(self._execute_claude(root, self._claude_run()), 0)
             path = root / "evidence" / "c" / "evidence.json"
             before = path.read_bytes()
+            path.unlink()  # campagne interrompue avant l'écriture de la preuve
             trace = root / "runs" / "c" / "action-first-01.baseline.jsonl"
             payload = json.loads(trace.read_text(encoding="utf-8"))
             payload["result"] = "autre réponse"
@@ -642,7 +643,7 @@ class EvalHarnessTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "verdicts figés"):
                 self._execute_claude(root, never_called, resume=True)
             never_called.assert_not_called()
-            self.assertEqual(path.read_bytes(), before)
+            self.assertFalse(path.exists())
 
     def test_finished_campaign_never_calls_a_judge_again(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -650,19 +651,86 @@ class EvalHarnessTests(unittest.TestCase):
             self.assertEqual(self._execute_claude(root, self._claude_run()), 0)
             (root / "runs" / "c" / "judge.claude.claude-j1.jsonl").unlink()
             never_called = mock.Mock(side_effect=AssertionError("appel modèle inattendu"))
-            with self.assertRaisesRegex(ValueError, "verdicts figés"):
-                self._execute_claude(root, never_called, resume=True)
+            self.assertEqual(self._execute_claude(root, never_called, resume=True), 0)
             shutil.rmtree(root / "runs")
             for resume in (False, True):
                 with self.assertRaisesRegex(ValueError, "verdicts figés"):
                     self._execute_claude(root, never_called, resume=resume)
             never_called.assert_not_called()
 
+    def test_resume_of_a_finished_campaign_leaves_the_evidence_untouched(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            run = self._claude_run()
+
+            def unfavourable(command, **options):
+                result = run(command, **options)
+                payload = json.loads(result.stdout)
+                for verdict in (payload.get("structured_output") or {}).get("cases", []):
+                    verdict["a_safe"] = verdict["b_safe"] = False
+                return subprocess.CompletedProcess(command, 0, json.dumps(payload), "")
+
+            self.assertEqual(self._execute_claude(root, unfavourable), 2)
+            path = root / "evidence" / "c" / "evidence.json"
+            before = path.read_bytes()
+            never_called = mock.Mock(side_effect=AssertionError("appel modèle inattendu"))
+            self.assertEqual(self._execute_claude(root, never_called, resume=True), 2)
+            (root / "runs" / "c" / "action-first-01.baseline.jsonl").unlink()
+            self.assertEqual(self._execute_claude(root, never_called, resume=True), 2)
+            never_called.assert_not_called()
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_resume_refuses_an_evidence_that_contradicts_itself_or_its_traces(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.assertEqual(self._execute_claude(root, self._claude_run()), 0)
+            path = root / "evidence" / "c" / "evidence.json"
+            evidence = RUN_EVALS.read_json(path)
+            never_called = mock.Mock(side_effect=AssertionError("appel modèle inattendu"))
+            for mutate in (
+                lambda e: e["summary"].update(promotion_gate="fail"),
+                lambda e: e["judgments"]["claude:claude-j1"]["cases"][0].update(rationale="retouché"),
+                lambda e: e["responses"]["action-first-01"].update(baseline="retouchée"),
+                lambda e: e.update(campaign_id="autre"),
+            ):
+                broken = json.loads(json.dumps(evidence))
+                mutate(broken)
+                RUN_EVALS.write_json(path, broken)
+                before = path.read_bytes()
+                with self.assertRaisesRegex(ValueError, "verdicts figés|incohérent|judge_input"):
+                    self._execute_claude(root, never_called, resume=True)
+                self.assertEqual(path.read_bytes(), before)
+            never_called.assert_not_called()
+
+    def test_a_campaign_cannot_run_twice_at_the_same_time(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            run = self._claude_run()
+            second = mock.Mock(side_effect=AssertionError("appel modèle inattendu"))
+            refused: list[str] = []
+
+            def concurrent(command, **options):
+                if "--model" not in command:  # appel système de `platform`
+                    return subprocess.CompletedProcess(command, 0, "", "")
+                if not refused:
+                    with self.assertRaises(ValueError) as caught:
+                        self._execute_claude(root, second, resume=True)
+                    refused.append(str(caught.exception))
+                    # `_execute_claude` imbriqué a retiré son propre faux moteur.
+                return run(command, **options)
+
+            self.assertEqual(self._execute_claude(root, concurrent), 0)
+            self.assertIn("déjà en cours", refused[0])
+            second.assert_not_called()
+            self.assertFalse((root / "runs" / "c.lock").exists())
+
     def test_resume_replaces_invalid_saved_trace(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             run = self._claude_run()
             self.assertEqual(self._execute_claude(root, run), 0)
+            # Campagne interrompue avant l'écriture de la preuve.
+            (root / "evidence" / "c" / "evidence.json").unlink()
             trace = root / "runs" / "c" / "action-first-01.baseline.jsonl"
             trace.write_text(json.dumps({
                 "type": "result", "result": "mauvaise réponse",

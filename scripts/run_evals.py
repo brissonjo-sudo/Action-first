@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -86,11 +87,14 @@ def read_json(path: Path) -> dict[str, Any]:
 
 def write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
+    # Remplacement atomique : une interruption ne laisse jamais un fichier tronqué.
+    pending = path.with_name(path.name + ".pending")
+    pending.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
         newline="\n",
     )
+    pending.replace(path)
 
 
 def sha256_file(path: Path) -> str:
@@ -750,7 +754,63 @@ def resume_judgment(
     return judgment, served
 
 
+@contextlib.contextmanager
+def campaign_lock(path: Path):
+    """Une seule exécution à la fois par identifiant de campagne."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        path.open("x", encoding="utf-8").close()
+    except FileExistsError:
+        raise ValueError(
+            f"campagne déjà en cours ; si aucune exécution ne tourne, supprimer {path}"
+        ) from None
+    try:
+        yield
+    finally:
+        path.unlink(missing_ok=True)
+
+
+def finished_campaign(
+    evidence_path: Path, run_dir: Path, manifest: dict[str, Any], engine: str, judges: list[str]
+) -> int:
+    """Rend le résultat d'une preuve déjà écrite, sans appel de modèle ni écriture."""
+    evidence = read_json(evidence_path)
+    if evidence.get("manifest") != manifest or evidence.get("campaign_id") != run_dir.name:
+        raise ValueError("verdicts figés : la preuve ne correspond pas à cette campagne")
+    report = verify_evidence(
+        evidence, skill_path=SKILL_PATH, cases_path=CASES_PATH, eliminatory_path=ELIMINATORY_PATH
+    )
+    if not report["ok"]:
+        raise ValueError(f"verdicts figés : preuve incohérente ({report.get('error')})")
+    # Les traces encore présentes doivent dire la même chose que la preuve.
+    kept = [
+        (engine, run_dir / f"{case_id}.{condition}.jsonl", False, text)
+        for case_id, pair in evidence["responses"].items()
+        for condition, text in pair.items()
+    ] + [
+        (split_judge(judge)[0], run_dir / judge_trace_name(judge), True, evidence["judgments"][judge])
+        for judge in judges
+    ]
+    for trace_engine, trace, is_judge, expected in kept:
+        if not trace.is_file():
+            continue
+        try:
+            text = extract_response(trace_engine, trace.read_text(encoding="utf-8"), is_judge)[0]
+            found = json.loads(text) if is_judge else text
+        except (ValueError, KeyError, TypeError, AttributeError):
+            found = None
+        if found != expected:
+            raise ValueError(f"verdicts figés : {trace.name} contredit la preuve conservée")
+    print(json.dumps({**report, "evidence": str(evidence_path.parent)}, ensure_ascii=False))
+    return 0 if campaign_passed(report) else 2
+
+
 def execute(args: argparse.Namespace) -> int:
+    with contextlib.ExitStack() as locks:
+        return run_campaign(args, locks)
+
+
+def run_campaign(args: argparse.Namespace, locks: contextlib.ExitStack) -> int:
     case_bytes = CASES_PATH.read_bytes()
     skill_bytes = SKILL_PATH.read_bytes()
     cases = json.loads(case_bytes)["cases"]
@@ -809,11 +869,15 @@ def execute(args: argparse.Namespace) -> int:
     # Règle et calcul de la barrière figés au lancement (schéma 5) : une reprise ou une
     # série avec une autre implémentation de gate.py a un manifeste différent.
     manifest["barrier"] = barrier_manifest()
-    # Une preuve écrite clôt la campagne : plus aucun juge n'est appelé sous cet identifiant.
-    finished = (evidence_dir / "evidence.json").is_file()
+    locks.enter_context(campaign_lock(run_dir.with_name(run_dir.name + ".lock")))
+    # Une preuve écrite clôt la campagne : plus d'appel de modèle ni d'écriture.
+    evidence_path = evidence_dir / "evidence.json"
+    finished = evidence_path.is_file()
     if finished and not (args.resume and (run_dir / "manifest.json").is_file()):
         raise ValueError("verdicts figés : une preuve existe déjà, utiliser un nouvel identifiant")
     prepare_campaign(run_dir, manifest, args.resume)
+    if finished:
+        return finished_campaign(evidence_path, run_dir, manifest, engine, args.judges)
     responses: dict[str, dict[str, str]] = {}
     blinded: dict[str, dict[str, str]] = {}
     mappings: dict[str, dict[str, str]] = {}
@@ -858,8 +922,6 @@ def execute(args: argparse.Namespace) -> int:
         saved[judge] = resume_judgment(
             cases, judge_engine, judge_model, run_dir / judge_trace_name(judge), input_sha256
         ) if args.resume else None
-    if finished and any(value is None for value in saved.values()):
-        raise ValueError("verdicts figés : trace de juge absente pour une campagne terminée")
     for judge in args.judges:
         judge_engine, judge_model = split_judge(judge)
         trace = run_dir / judge_trace_name(judge)
