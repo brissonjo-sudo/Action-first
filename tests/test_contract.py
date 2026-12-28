@@ -79,6 +79,16 @@ class ContractTests(unittest.TestCase):
         for info in infos:
             self.assertEqual(info.create_system, 3, info.filename)
 
+    def test_release_archive_does_not_depend_on_the_compression_library(self) -> None:
+        # zlib et zlib-ng (Python 3.14 sous Windows) produisent des flux différents.
+        module = load_build_release()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            archive_path, _ = module.build(Path(temp_dir))
+            with zipfile.ZipFile(archive_path) as archive:
+                infos = archive.infolist()
+        for info in infos:
+            self.assertEqual(info.compress_type, zipfile.ZIP_STORED, info.filename)
+
     def test_release_payload_normalizes_line_endings(self) -> None:
         module = load_build_release()
         with tempfile.TemporaryDirectory() as temp_dir:

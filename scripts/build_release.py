@@ -57,7 +57,9 @@ def build(dist: Path = DIST) -> tuple[Path, str]:
         for path in skill_files():
             name = f"action-first/{path.relative_to(SKILL_DIR).as_posix()}"
             info = zipfile.ZipInfo(name, FIXED_TIME)
-            info.compress_type = zipfile.ZIP_DEFLATED
+            # Sans compression : la sortie de zlib dépend de la bibliothèque installée
+            # (zlib-ng avec Python 3.14 sous Windows), ce qui changerait l'empreinte.
+            info.compress_type = zipfile.ZIP_STORED
             info.external_attr = 0o100644 << 16
             # zipfile inscrit 0 (MS-DOS) sous Windows et 3 (Unix) ailleurs.
             info.create_system = ZIP_CREATE_SYSTEM_UNIX
