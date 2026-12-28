@@ -47,10 +47,12 @@ class EndToEndTests(unittest.TestCase):
 
         def fake(engine, prompt, model, trace, schema=None, served=None):
             trace.parent.mkdir(parents=True, exist_ok=True)
-            trace.write_text("{}", encoding="utf-8")
-            if schema is not None:
-                return json.dumps(passing_judgment(cases, failing))
-            return f"réponse {campaign_id} {len(prompt)}"
+            text = (json.dumps(passing_judgment(cases, failing)) if schema is not None
+                    else f"réponse {campaign_id} {len(prompt)}")
+            trace.write_text(json.dumps({"type": "item.completed",
+                                         "item": {"type": "agent_message", "text": text}}),
+                             encoding="utf-8")
+            return text
 
         args = Namespace(engine="codex", reuse_baseline_from=None, campaign_id=campaign_id,
                          respondent="repondant", judges=["codex:juge"], resume=resume)
