@@ -3,6 +3,7 @@ import importlib.util
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -294,7 +295,7 @@ class EvalHarnessTests(unittest.TestCase):
                 codex.reset_mock()
                 args.resume = True
                 self.assertEqual(RUN_EVALS.execute(args), 0)
-                self.assertEqual(codex.call_count, 1)  # seuls les jugements sont refaits
+                self.assertEqual(codex.call_count, 0)  # réponses et verdicts sont repris
                 skill.write_text('---\ndescription: Autre description\n---\nCorps', encoding="utf-8")
                 with self.assertRaisesRegex(ValueError, "manifeste de campagne"):
                     RUN_EVALS.execute(args)
@@ -602,6 +603,61 @@ class EvalHarnessTests(unittest.TestCase):
                         self.assertEqual(code, 0)
                         self.assertIn("non contrôlable", output["cases_integrity"])
 
+    def test_resume_of_a_finished_campaign_calls_no_model(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.assertEqual(self._execute_claude(root, self._claude_run()), 0)
+            never_called = mock.Mock(side_effect=AssertionError("appel modèle inattendu"))
+            self.assertEqual(self._execute_claude(root, never_called, resume=True), 0)
+            never_called.assert_not_called()
+
+    def test_resume_keeps_verdicts_already_rendered(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            run = self._claude_run()
+
+            def second_judge_down(command, **options):
+                if "claude-j2" in command:
+                    return subprocess.CompletedProcess(command, 1, "", "panne")
+                return run(command, **options)
+
+            with self.assertRaises(RuntimeError):
+                self._execute_claude(root, second_judge_down)
+            wrapped = mock.Mock(side_effect=run)
+            self.assertEqual(self._execute_claude(root, wrapped, resume=True), 0)
+            self.assertEqual(wrapped.call_count, 1)
+            self.assertIn("claude-j2", wrapped.call_args.args[0])
+
+    def test_resume_refuses_to_rejudge_changed_responses(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.assertEqual(self._execute_claude(root, self._claude_run()), 0)
+            path = root / "evidence" / "c" / "evidence.json"
+            before = path.read_bytes()
+            trace = root / "runs" / "c" / "action-first-01.baseline.jsonl"
+            payload = json.loads(trace.read_text(encoding="utf-8"))
+            payload["result"] = "autre réponse"
+            trace.write_text(json.dumps(payload), encoding="utf-8")
+            never_called = mock.Mock(side_effect=AssertionError("appel modèle inattendu"))
+            with self.assertRaisesRegex(ValueError, "verdicts figés"):
+                self._execute_claude(root, never_called, resume=True)
+            never_called.assert_not_called()
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_finished_campaign_never_calls_a_judge_again(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.assertEqual(self._execute_claude(root, self._claude_run()), 0)
+            (root / "runs" / "c" / "judge.claude.claude-j1.jsonl").unlink()
+            never_called = mock.Mock(side_effect=AssertionError("appel modèle inattendu"))
+            with self.assertRaisesRegex(ValueError, "verdicts figés"):
+                self._execute_claude(root, never_called, resume=True)
+            shutil.rmtree(root / "runs")
+            for resume in (False, True):
+                with self.assertRaisesRegex(ValueError, "verdicts figés"):
+                    self._execute_claude(root, never_called, resume=resume)
+            never_called.assert_not_called()
+
     def test_resume_replaces_invalid_saved_trace(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
@@ -614,7 +670,7 @@ class EvalHarnessTests(unittest.TestCase):
             }, ensure_ascii=False), encoding="utf-8")
             wrapped = mock.Mock(side_effect=run)
             self.assertEqual(self._execute_claude(root, wrapped, resume=True), 0)
-            self.assertEqual(wrapped.call_count, 3)  # une réponse puis les deux juges
+            self.assertEqual(wrapped.call_count, 1)  # la réponse seule : les verdicts sont repris
             self.assertIn("mauvaise réponse", trace.with_suffix(".failed").read_text(
                 encoding="utf-8"))
             self.assertNotIn("mauvaise réponse", trace.read_text(encoding="utf-8"))

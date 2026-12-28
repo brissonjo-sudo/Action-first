@@ -718,6 +718,38 @@ def resume_response(engine: str, model: str, trace: Path) -> tuple[str, str | No
         return None
 
 
+def resume_judgment(
+    cases: list[dict[str, Any]], engine: str, model: str, trace: Path, input_sha256: str
+) -> tuple[dict[str, Any], str | None] | None:
+    """Relit un verdict déjà rendu ; None s'il n'y en a pas d'exploitable.
+
+    Un verdict rendu est définitif : s'il porte sur d'autres entrées, la reprise est
+    refusée au lieu de rappeler le juge.
+    """
+    try:
+        content = trace.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return None
+    except UnicodeError:
+        trace.replace(trace.with_suffix(".failed"))
+        return None
+    try:
+        raw, served = extract_response(engine, content, True)
+        require_served_model(engine, model, served)
+        judgment = json.loads(raw)
+        validate_judgment(cases, judgment)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        trace.replace(trace.with_suffix(".failed"))
+        return None
+    marker = trace.with_suffix(".input")
+    if not marker.is_file() or marker.read_text(encoding="utf-8").strip() != input_sha256:
+        raise ValueError(
+            f"verdicts figés : {trace.name} ne porte pas sur les réponses actuelles ; "
+            "utiliser un nouvel identifiant"
+        )
+    return judgment, served
+
+
 def execute(args: argparse.Namespace) -> int:
     case_bytes = CASES_PATH.read_bytes()
     skill_bytes = SKILL_PATH.read_bytes()
@@ -777,6 +809,10 @@ def execute(args: argparse.Namespace) -> int:
     # Règle et calcul de la barrière figés au lancement (schéma 5) : une reprise ou une
     # série avec une autre implémentation de gate.py a un manifeste différent.
     manifest["barrier"] = barrier_manifest()
+    # Une preuve écrite clôt la campagne : plus aucun juge n'est appelé sous cet identifiant.
+    finished = (evidence_dir / "evidence.json").is_file()
+    if finished and not (args.resume and (run_dir / "manifest.json").is_file()):
+        raise ValueError("verdicts figés : une preuve existe déjà, utiliser un nouvel identifiant")
     prepare_campaign(run_dir, manifest, args.resume)
     responses: dict[str, dict[str, str]] = {}
     blinded: dict[str, dict[str, str]] = {}
@@ -814,15 +850,30 @@ def execute(args: argparse.Namespace) -> int:
 
     judgments: dict[str, dict[str, Any]] = {}
     judging_input = judge_prompt(cases, blinded)
+    input_sha256 = json_digest(judging_input)
+    # Tous les verdicts déjà rendus sont relus avant le moindre appel de juge.
+    saved = {}
+    for judge in args.judges:
+        judge_engine, judge_model = split_judge(judge)
+        saved[judge] = resume_judgment(
+            cases, judge_engine, judge_model, run_dir / judge_trace_name(judge), input_sha256
+        ) if args.resume else None
+    if finished and any(value is None for value in saved.values()):
+        raise ValueError("verdicts figés : trace de juge absente pour une campagne terminée")
     for judge in args.judges:
         judge_engine, judge_model = split_judge(judge)
         trace = run_dir / judge_trace_name(judge)
-        served: list[str] = []
-        raw = run_model(judge_engine, judging_input, judge_model, trace, SCHEMA_PATH, served=served)
+        if saved[judge] is not None:
+            judgment, served_model = saved[judge]
+        else:
+            served: list[str] = []
+            trace.with_suffix(".input").write_text(input_sha256, encoding="utf-8", newline="\n")
+            raw = run_model(judge_engine, judging_input, judge_model, trace, SCHEMA_PATH, served=served)
+            judgment = json.loads(raw)
+            validate_judgment(cases, judgment)
+            served_model = served[0] if served else None
         # Codex ne rapporte pas de modèle servi : None, accepté par verify pour ce moteur seul.
-        judge_served[judge] = served[0] if served else None
-        judgment = json.loads(raw)
-        validate_judgment(cases, judgment)
+        judge_served[judge] = served_model
         judgments[judge] = judgment
 
     summary = summarize(cases, mappings, judgments, eliminatory)
@@ -832,7 +883,7 @@ def execute(args: argparse.Namespace) -> int:
     )
     evidence = {
         "schema_version": EVIDENCE_SCHEMA,
-        "judge_input_sha256": json_digest(judging_input),
+        "judge_input_sha256": input_sha256,
         "campaign_id": campaign_id,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "artifact_hashes": hashes,
@@ -1069,7 +1120,7 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument(
         "--resume",
         action="store_true",
-        help="Réutiliser les traces de réponses non vides de la campagne.",
+        help="Reprendre une campagne : réponses et verdicts déjà rendus sont relus.",
     )
     verify_parser = subparsers.add_parser("verify")
     verify_parser.add_argument("evidence_dir", type=Path)

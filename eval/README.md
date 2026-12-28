@@ -17,8 +17,11 @@ modèles, correspondances aveugles et verdicts structurés.
 python scripts/run_evals.py run
 ```
 
-Après une interruption, reprendre les réponses d'une campagne avec
-`--campaign-id <id> --resume`. Le manifeste doit correspondre au skill, à la banque
+Après une interruption, reprendre une campagne avec
+`--campaign-id <id> --resume`. Les réponses et les verdicts déjà rendus sont relus. Un juge
+n'est jamais rappelé pour une campagne dont la preuve est écrite, ni remplacé si son verdict
+portait sur d'autres réponses : il faut alors un nouvel identifiant. Ce verrou évite de rejouer
+les juges par la commande ; il n'empêche pas de modifier les fichiers à la main. Le manifeste doit correspondre au skill, à la banque
 de cas, aux prompts, aux modèles et à la version et configuration du lanceur.
 Une trace absente ou vide est rejouée. Une campagne ancienne sans manifeste doit
 repartir sous un nouvel identifiant.

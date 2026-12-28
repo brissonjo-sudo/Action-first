@@ -1,5 +1,8 @@
 # Installation
 
+L'efficacité du skill n'est pas validée : voir « État de validation » dans le
+[README](README.md#état-de-validation).
+
 ## Archive de release
 
 Chaque release publie `action-first.zip` (dossier complet du skill, dont

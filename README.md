@@ -29,6 +29,14 @@ Pour une installation vérifiable, utilisez l'archive d'une release et contrôle
 Le mode reste actif pour la session jusqu'à « stop action first » ou « mode normal ».
 L'installation seule ne l'active pas.
 
+## État de validation
+
+L'efficacité d'Action First **n'est pas validée**. Des juges automatiques préfèrent le plus
+souvent les réponses avec le skill, mais la version 0.1.3 échoue à la barrière de qualité avec
+un répondant Claude, dont un jugement de sécurité défavorable. Aucun test avec des utilisateurs
+n'a été fait. Détail : [campagnes croisées](docs/audit/2026-12-07-cross-vendor.md) et
+[mesure de variance](docs/audit/2026-12-08-variance.md).
+
 ## Ce que cela change
 
 **Avant**
