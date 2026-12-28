@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Plugin Claude Code : la marketplace installe désormais la version 0.1.5 publiée (tag et commit épinglés).
+
 ## [0.1.5] - 2026-12-28
 
 Le skill est identique à celui de 0.1.3 : cette version porte sur la présentation du plugin et la construction de l'archive. Son efficacité n'est toujours pas validée.

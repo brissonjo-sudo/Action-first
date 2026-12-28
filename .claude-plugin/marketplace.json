@@ -11,12 +11,12 @@
       "source": {
         "source": "github",
         "repo": "brissonjo-sudo/action-first",
-        "ref": "0.1.4",
-        "sha": "ed88fe3ebed06941abfe221fa9eacf59b0ee9e4a"
+        "ref": "0.1.5",
+        "sha": "df8b45fe4bae5f04d8b36f306e2cb597efb2c568"
       },
       "displayName": "Action First",
       "description": "Lead with the result or next action, number multi-step work, preserve required information, and remove filler.",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "license": "MIT",
       "repository": "https://github.com/brissonjo-sudo/action-first"
     }
