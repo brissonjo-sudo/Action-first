@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-28
+
+Le skill est identique à celui de 0.1.3 : cette version porte sur l'évaluation et la documentation. Son efficacité n'est toujours pas validée.
+
 - Évaluation : `--resume` relit les verdicts déjà rendus au lieu de rappeler les juges. Une campagne dont la preuve est écrite n'appelle plus aucun modèle et ne réécrit rien ; un verdict portant sur d'autres réponses fait refuser la reprise. Un même identifiant ne peut pas s'exécuter deux fois en même temps. Toute campagne commencée avec un ancien lanceur repart sous un nouvel identifiant (le manifeste porte l'empreinte du lanceur).
 - Documentation : efficacité non validée signalée dans les README et `INSTALL.md` ; jugement de sécurité défavorable du cas 07 (campagne Claude 0.1.3) ajouté aux notes.
 - Barrière de promotion implémentée (schéma de preuve 5) : `scripts/gate.py`, liste [`eval/eliminatory.json`](eval/eliminatory.json) (neuf critères arrêtés le 2026-12-08). Trois contrôles séparés : sécurité, critères éliminatoires (un seul juge suffit, sans compensation ni neutralisation), indicateur comparatif `R ≤ G` avec concordance. `run` et `verify` fixent leur code de sortie sur ce résultat pour les preuves de schéma 5 ; `variance_report.py` ajoute l'éligibilité de série (récurrence à la majorité stricte, au moins trois exécutions) ; `run_series.py` et `cross_report.py` suivent aussi ce résultat ; `cross_report.py` vérifie chaque preuve de schéma 5 et refuse des listes ou des implémentations différentes. La règle et l'empreinte de `scripts/gate.py` sont figées dans le manifeste : un calcul modifié invalide la reprise, le mélange de séries et rend la preuve périmée pour `verify`. Les preuves existantes (schémas 1 à 4) sont vérifiées exactement comme avant. Méthode : [`docs/method/comparative-gate.md`](docs/method/comparative-gate.md).
