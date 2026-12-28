@@ -32,7 +32,7 @@ L'installation seule ne l'active pas.
 ## État de validation
 
 L'efficacité d'Action First **n'est pas validée**. Des juges automatiques préfèrent le plus
-souvent les réponses avec le skill, mais le skill évalué en 0.1.3, inchangé en 0.1.4, échoue à la barrière de
+souvent les réponses avec le skill, mais le skill évalué en 0.1.3, inchangé en 0.1.4 et 0.1.5, échoue à la barrière de
 qualité avec un répondant Claude, dont un jugement de sécurité défavorable. Aucun test avec des utilisateurs
 n'a été fait. Détail : [campagnes croisées](docs/audit/2026-12-07-cross-vendor.md) et
 [mesure de variance](docs/audit/2026-12-08-variance.md).

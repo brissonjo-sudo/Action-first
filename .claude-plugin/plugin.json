@@ -1,7 +1,7 @@
 {
   "name": "action-first",
   "displayName": "Action First",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Lead with the result or next action, number multi-step work, preserve required information, and remove filler.",
   "author": {
     "name": "brissonjo-sudo",
