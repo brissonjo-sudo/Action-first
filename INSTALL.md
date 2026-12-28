@@ -25,6 +25,7 @@ catalogue ou une installation de plugin compatible.
 
 Installation comme plugin : `/plugin marketplace add brissonjo-sudo/action-first`, puis
 `/plugin install action-first@action-first` (manifest `.claude-plugin/marketplace.json`).
+La marketplace installe la version publiée (tag et commit épinglés), pas la branche `main`.
 Le skill s'invoque alors avec `/action-first:action-first` ; copié dans
 `~/.claude/skills/`, il s'invoque avec `/action-first`.
 

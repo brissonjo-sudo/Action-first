@@ -1,9 +1,19 @@
 {
   "name": "action-first",
+  "displayName": "Action First",
   "version": "0.1.4",
   "description": "Lead with the result or next action, number multi-step work, preserve required information, and remove filler.",
   "author": {
     "name": "brissonjo-sudo",
     "url": "https://github.com/brissonjo-sudo"
-  }
+  },
+  "homepage": "https://github.com/brissonjo-sudo/action-first",
+  "repository": "https://github.com/brissonjo-sudo/action-first",
+  "license": "MIT",
+  "keywords": [
+    "action-first",
+    "output-style",
+    "productivity",
+    "accessibility"
+  ]
 }

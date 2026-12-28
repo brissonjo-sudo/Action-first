@@ -4,11 +4,21 @@
     "name": "brissonjo-sudo",
     "url": "https://github.com/brissonjo-sudo"
   },
+  "description": "Action First : résultat ou prochaine action en premier. Distribution épinglée sur la version publiée.",
   "plugins": [
     {
       "name": "action-first",
-      "source": "./",
-      "description": "Lead with the result or next action, number multi-step work, preserve required information, and remove filler."
+      "source": {
+        "source": "github",
+        "repo": "brissonjo-sudo/action-first",
+        "ref": "0.1.4",
+        "sha": "ed88fe3ebed06941abfe221fa9eacf59b0ee9e4a"
+      },
+      "displayName": "Action First",
+      "description": "Lead with the result or next action, number multi-step work, preserve required information, and remove filler.",
+      "version": "0.1.4",
+      "license": "MIT",
+      "repository": "https://github.com/brissonjo-sudo/action-first"
     }
   ]
 }

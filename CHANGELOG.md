@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Plugin Claude Code : icône, métadonnées et description de marketplace ; la marketplace installe désormais la version publiée (0.1.4, tag et commit épinglés) au lieu de `main`.
+
 ## [0.1.4] - 2026-12-28
 
 Le skill est identique à celui de 0.1.3 : cette version porte sur l'évaluation et la documentation. Son efficacité n'est toujours pas validée.
