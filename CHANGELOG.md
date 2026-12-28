@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Plugin Claude Code : icône, métadonnées et description de marketplace ; la marketplace installe désormais la version publiée (0.1.4, tag et commit épinglés) au lieu de `main`.
+- Archive de release : fichiers stockés sans compression, pour que l'empreinte ne dépende plus de la bibliothèque zlib (Python 3.14 sous Windows en produisait une autre). La prochaine version aura une empreinte différente de celle de 0.1.4, à skill égal ; les releases publiées sont inchangées.
 
 ## [0.1.4] - 2026-12-28
 
