@@ -46,3 +46,51 @@ jobs:
             python scripts/variance_report.py eval/evidence/2026-12-var-$s-rep1 eval/evidence/2026-12-var-$s-rep2 eval/evidence/2026-12-var-$s-rep3 --json-only > "$out" || [ $? -eq 2 ]
             diff "$out" eval/evidence/2026-12-var-$s-report.json
           done
+
+  # L'archive de release doit avoir la même empreinte sous Linux et Windows ; le
+  # défaut d'origine venait de Python 3.14 sous Windows (zlib-ng).
+  archive-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      empreintes: ${{ steps.build.outputs.empreintes }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.13"
+      - id: build
+        shell: bash
+        run: |
+          python scripts/build_release.py
+          python -c 'import hashlib,pathlib; print("empreintes=" + " ".join(hashlib.sha256(pathlib.Path("dist", n).read_bytes()).hexdigest() for n in ("action-first.zip", "SHA256SUMS")))' >> "$GITHUB_OUTPUT"
+
+  archive-windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    outputs:
+      empreintes: ${{ steps.build.outputs.empreintes }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.14"
+      - id: build
+        shell: bash
+        run: |
+          python scripts/build_release.py
+          python -c 'import hashlib,pathlib; print("empreintes=" + " ".join(hashlib.sha256(pathlib.Path("dist", n).read_bytes()).hexdigest() for n in ("action-first.zip", "SHA256SUMS")))' >> "$GITHUB_OUTPUT"
+
+  archive-identique:
+    needs: [archive-linux, archive-windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          LINUX: ${{ needs.archive-linux.outputs.empreintes }}
+          WINDOWS: ${{ needs.archive-windows.outputs.empreintes }}
+        run: |
+          echo "Linux   : $LINUX"
+          echo "Windows : $WINDOWS"
+          test -n "$LINUX"
+          test "$LINUX" = "$WINDOWS"
